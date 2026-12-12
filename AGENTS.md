@@ -1,0 +1,19 @@
+# Working on Phonetik
+
+Phonetik helps an English learner notice unexpected American pronunciations while reading ordinary webpages. AI assists development. The extension runs entirely offline.
+
+## Start here
+
+1. Read SPEC.md for accepted behavior and acceptance checks.
+2. Read ARCHITECTURE.md for implementation decisions, then ROADMAP.md for current status.
+3. Inspect git status and existing tests. Preserve unrelated edits. Work on the first unfinished milestone unless directed otherwise.
+
+## Working agreements
+
+- Keep changes small enough to review. Pair behavior changes with regression tests.
+- Keep pronunciation logic independent of Chrome and DOM APIs. Use deterministic fixtures that include expected IPA, punctuation and ambiguous entries.
+- Preserve page structure and original text. Never send page content off-device or store it in logs, analytics or persistent storage.
+- Keep generated dictionaries reproducible. Record upstream version, license, attribution and conversion rules. Avoid hand editing generated files.
+- Keep runtime dependencies minimal. Explain new permissions and any new dependencies.
+- Record runnable commands in README.md when adding tooling. Run relevant checks and distinguish observed results from untested assumptions.
+- Update ROADMAP.md as milestones are verified. Update SPEC.md when agreed behavior changes and ARCHITECTURE.md when implementation decisions change. Keep these files concise enough for a fresh session.
