@@ -19,3 +19,7 @@ Start with Arial, Helvetica, sans-serif for converted text. Inherit size, color 
 ## Verification
 
 Use unit tests for lookup and transcription. Use a local browser fixture for selections, page integrity and offline behavior, then test the unpacked extension in Chrome. Measure conversion separately from dictionary startup.
+
+### Dictionary conventions
+
+Use cmu-pronouncing-dictionary 3.0.0 (ISC wrapper, CMU license in public/). Map each ARPAbet phone in scripts/ipa.mjs. AH0 becomes ə, stressed AH becomes ʌ, ER0 becomes ɚ and stressed ER becomes ɝ. Use r, iː and uː, with short i for unstressed IY. Omit stress marks on single syllables. For longer words, place ˈ and ˌ before the longest plausible onset preceding the marked vowel (design → dɪˈzaɪn). This is an approximation across morpheme boundaries. Deduplicate variants after conversion.
