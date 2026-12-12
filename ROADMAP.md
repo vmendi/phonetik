@@ -1,16 +1,19 @@
 # Phonetik roadmap
 
-## Current status
+## V1 local build
 
-Project initialized. V1 behavior documented. Sample IPA glyph coverage checked on macOS. Extension implementation has not started.
+- [x] Manifest V3, context menu and configurable shortcut with one active passage per page.
+- [x] Reproducible offline IPA index, 126,046 dictionary keys, attribution and pronunciation tests.
+- [x] Hover details, variants, unknown markers, partial selections and multi-paragraph restoration.
+- [x] Automated Chrome checks, timing measurements and installation guide in README.md.
+- [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
-## Build order
+## Verification
 
-- [ ] Scaffold the unpacked extension and automated tests. Prove both toggle actions with a small dictionary fixture and a formatted paragraph.
-- [ ] Build the reproducible full dictionary, include license notices and test pronunciation conventions.
-- [ ] Complete hover details, alternatives, unknown words and multi-paragraph selection. Verify safe restoration and typography.
-- [ ] Run the acceptance checks in SPEC.md and document installation, limitations and timings.
+Chrome for Testing 160 on Apple M5 Pro loaded the unmodified unpacked folder and registered the shortcut without permanent site access. Offline callback tests used an instrumented copy as described in README.md. An initial short selection took 47 ms including dictionary startup. Ten warm conversions of a 120-word paragraph took approximately 2 ms each, measured from handler invocation through the menu update after DOM replacement, excluding browser UI and paint.
+
+An additional offline test converted 426 words from three paragraphs of Wikipedia's English language article and restored the exact original HTML in a local fixture. This check covers article markup, not the live website's scripts or styles.
 
 ## Later ideas
 
-Interlinear reading, audio playback, Sound Focus and optional contextual AI remain outside V1. Revisit after actual reading practice.
+Revisit interlinear reading, audio playback, Sound Focus and optional contextual AI after actual reading practice. Keep V1 entirely offline.

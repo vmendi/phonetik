@@ -11,7 +11,7 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Keep unknown words unchanged with a subtle distinct marker. Never invent a pronunciation.
 - Preserve size, color and spacing where practical. Prefer a locally available IPA-capable font. Verify legibility and allow normal reflow.
 - Restore only through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
-- Support one active passage per page. Proposed default while active is to use either action to restore, even if the selection changes. Select another passage after restoring.
+- Support one active passage per page. While active, either action restores the passage, even if the selection changes. Select another passage after restoring.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
 
 ## Acceptance checks

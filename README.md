@@ -1,0 +1,46 @@
+# Phonetik
+
+Read a selection in American IPA, then switch back to the original with one shortcut. All pronunciation lookups happen on your device.
+
+## Install in Chrome
+
+1. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
+2. Click **Load unpacked** and select the **dist** folder inside Phonetik. This is the folder containing manifest.json. Keep it in place.
+3. On an ordinary webpage, select a paragraph. Right-click the selection and choose **Convert to IPA**, or press **Option + Shift + P** on Mac (**Alt + Shift + P** elsewhere).
+4. Press the shortcut again or right-click and choose **Restore original text**. Restore before converting another passage. Escape and clicks leave the conversion in place.
+
+If the shortcut is unassigned or conflicts with another extension, set it in `chrome://extensions/shortcuts`. After rebuilding, click the extension's reload button at `chrome://extensions` and refresh any previously converted tabs.
+
+## Try it
+
+Select the following sentence on an ordinary webpage, or use any paragraph with a few familiar words.
+
+> I read about the design of the system.
+
+You should see “design” as **dɪˈzaɪn**. Hover over it for the spelling. A dotted underline on “read” reveals **/rɛd/** and **/riːd/**. A tan dashed underline marks an unknown word, which keeps its spelling.
+
+The first dictionary pronunciation may be wrong for a sentence. CMUdict gives “of” as /ʌv/ even where you might hear /əv/. The transcription uses approximate syllable boundaries and does not predict connected speech. Some proper names and contractions have no entry.
+
+## Scope and privacy
+
+- The extension uses activeTab and scripting to run on demand in the main page, and contextMenus for the right-click action. It requests no permanent website access. No network calls, accounts, analytics or saved passages.
+- Converted text is visible to the page like other page content. A site that rewrites its own article may remove the conversion. Refreshing the page clears the conversion.
+- Designed for ordinary webpage text. Editors, browser pages, the Chrome Web Store, PDF viewers, frames and shadow DOM are outside the supported scope. Only fully selected words within a text node are handled reliably. Words split by inline markup can be misread.
+- Layout can reflow. Converted words use local Arial or Helvetica with sans-serif fallback.
+
+## Development
+
+Use Node 22.12 or newer on the Node 22 line and npm. The prebuilt extension requires neither.
+
+```sh
+npm ci
+npm run build
+npx playwright install chromium --no-shell
+npm test
+```
+
+The build type-checks TypeScript, bundles the worker and reader, and generates the offline index in dist. The build includes the CMU and ISC notices from public. To regenerate icons with Playwright, run `node scripts/icons.mjs` before building.
+
+The browser tests use a temporary profile. One test loads the unmodified release. The interaction test invokes the registered callbacks in a temporary copy with access to a synthetic test origin. Native Chrome menus and physical shortcuts require a separate hands-on check. To exercise three paragraphs from a trusted local article snapshot, run `ARTICLE_HTML=/path/to/article.html node --test tests/browser.test.mjs` after building.
+
+See [SPEC.md](SPEC.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [ROADMAP.md](ROADMAP.md) for decisions and verification status.

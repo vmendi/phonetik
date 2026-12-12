@@ -78,6 +78,30 @@ test('offline reading and restore', async (t) => {
       return { title: globalThis.title, time: performance.now() - start }
     }, action)
   }
+  if (process.env.ARTICLE_HTML) {
+    // Optional offline regression check for an externally supplied article.
+    const html = readFileSync(process.env.ARTICLE_HTML, 'utf8')
+    const before = await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const paragraphs = Array.from(doc.querySelectorAll('p'))
+        .filter((p) => p.textContent.length > 200)
+        .slice(0, 3)
+      const article = document.querySelector('article')
+      article.replaceChildren(...paragraphs)
+      getSelection().selectAllChildren(article)
+      return article.innerHTML
+    }, html)
+    assert.equal(await page.locator('article p').count(), 3)
+    assert.equal((await trigger()).title, 'Restore original text')
+    const count = await page
+      .locator('article span[style*="font-family"]')
+      .count()
+    console.log('Article words converted', count)
+    assert.ok(count > 60)
+    assert.equal((await trigger('shortcut')).title, 'Convert to IPA')
+    assert.equal(await page.locator('article').innerHTML(), before)
+    return
+  }
   const original = await page.locator('article').innerHTML()
   await page.evaluate(() => {
     window.link = document.querySelector('a')
