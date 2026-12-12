@@ -11,7 +11,7 @@ test('stress and rhotic vowels', () => {
 })
 test('index preserves distinct readings and drops comments', () => {
   const index = globalThis.phonetikIndex
-  assert.deepEqual(index.read, ['rɛd','riːd'])
+  assert.deepEqual(index.read, ['rɛd', 'riːd'])
   assert.deepEqual(index.is, ['ɪz'])
   assert.deepEqual(index.system, ['ˈsɪstəm'])
   assert.equal(index.aalborg[0].includes('#'), false)

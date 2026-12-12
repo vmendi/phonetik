@@ -2,13 +2,19 @@
   "manifest_version": 3,
   "name": "Phonetik",
   "version": "0.1.0",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "minimum_chrome_version": "120",
   "description": "Read a selection in American IPA. Hover for spellings and variants. Use the same shortcut to restore.",
   "permissions": ["contextMenus", "scripting", "activeTab"],
-  "background": {"service_worker": "worker.js"},
+  "background": { "service_worker": "worker.js" },
   "commands": {
     "toggle-ipa": {
-      "suggested_key": {"default":"Alt+Shift+P","mac":"Alt+Shift+P"},
+      "suggested_key": { "default": "Alt+Shift+P", "mac": "Alt+Shift+P" },
       "description": "Convert selected text to IPA or restore the original"
     }
   }
