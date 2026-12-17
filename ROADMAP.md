@@ -13,13 +13,14 @@
 - [x] Phonon 31M streaming playback with Easton replaces system speech. Verified generation, interruption, restore, and idle restart offline in Chrome for Testing.
 - [x] Phonon 40M English Q8 is the default in 0.3.0. Verified offline playback, interruption and idle restart. See IDEAS.md for the listening comparison.
 - [x] Version 0.4.0 adds the toolbar panel. Verified four offline voice previews, saved settings, word and passage playback after idle, and pitch retention on a test tone. All seven tests passed.
+- [x] Version 0.5.0 adds the automatic selection menu. Verified mouse selection, Add, Remove, Hear, Stop, original spelling for IPA audio and editable-field exclusion offline.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification
 
 On an Apple M5 Pro in headless Chrome 160, Phonon 40M scheduled the first frame in 202 ms for the first word and 70 ms for a warm 120-word passage. All five tests passed. With 31M, an offline clean-build run scheduled the first audio after 188 ms for the first word and 55 ms for a warm 120-word passage. The passage began scheduling before synthesis completed. Measurements exclude the audio device, and voice quality still needs listening feedback.
 
-Chrome for Testing 160 on Apple M5 Pro loaded the unmodified unpacked folder and registered the shortcut without permanent site access. Offline callback tests used an instrumented copy as described in README.md. An initial short selection took 47 ms including dictionary startup. Ten warm conversions of a 120-word paragraph took approximately 2 ms each, measured from handler invocation through the menu update after DOM replacement, excluding browser UI and paint.
+Before the automatic selection menu, Chrome for Testing 160 on Apple M5 Pro loaded the unmodified unpacked folder and registered the shortcut without permanent site access. Offline callback tests used an instrumented copy as described in README.md. An initial short selection took 47 ms including dictionary startup. Ten warm conversions of a 120-word paragraph took approximately 2 ms each, measured from handler invocation through the menu update after DOM replacement, excluding browser UI and paint.
 
 An additional offline test converted 426 words from three paragraphs of Wikipedia's English language article and restored the exact original HTML in a local fixture. This check covers article markup, not the live website's scripts or styles.
 

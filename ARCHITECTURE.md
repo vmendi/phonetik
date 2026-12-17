@@ -4,7 +4,7 @@ The Chrome extension lives in `extension/`. All extension paths and commands bel
 
 ## Chrome integration
 
-Use Manifest V3, TypeScript and Vite. Route the context menu and one configurable shortcut through the same toggle logic. Start with activeTab, scripting and contextMenus permissions. Inject only on user action. Keep the active passage in the page context so worker suspension cannot lose restore state. Read current tab state when deciding which action applies.
+Use Manifest V3, TypeScript and Vite. Route the selection menu, context menu and shortcut through the same toggle logic. The automatic menu needs a static top-frame content script on HTTP and HTTPS pages. This replaces activeTab and scripting. The service worker supplies packaged lexicon JSON only on first conversion. Selection text stays local. A weak map recovers original spellings for selected IPA words. Keep the active passage in the page context so worker suspension cannot lose restore state. Read current tab state when deciding which action applies.
 
 ## Pronunciation
 

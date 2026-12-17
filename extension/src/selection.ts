@@ -1,0 +1,225 @@
+import { playback } from './speech'
+
+export function* selectedText(range: Range) {
+  const root = range.commonAncestorContainer
+  const walker = document.createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+    {
+      acceptNode(node) {
+        if (!range.intersectsNode(node)) return NodeFilter.FILTER_REJECT
+        return node instanceof Text
+          ? NodeFilter.FILTER_ACCEPT
+          : NodeFilter.FILTER_SKIP
+      },
+    },
+  )
+  for (
+    let n: Node | null = root instanceof Text ? root : walker.nextNode();
+    n;
+    n = walker.nextNode()
+  ) {
+    if (!(n instanceof Text)) continue
+    const parent = n.parentElement
+    if (
+      !(parent instanceof HTMLElement) ||
+      parent.isContentEditable ||
+      parent.closest(
+        'script,style,noscript,textarea,select,button,input,[hidden],[role=textbox],svg,math',
+      ) ||
+      !parent.checkVisibility({ visibilityProperty: true })
+    )
+      continue
+    const start = range.startContainer === n ? range.startOffset : 0
+    const end = range.endContainer === n ? range.endOffset : n.length
+    if (end > start) yield { node: n, parent, start, end }
+  }
+}
+
+// Read original English even when a range crosses IPA and plain text.
+function english(range: Range, originals: WeakMap<HTMLElement, string>) {
+  const parts: string[] = []
+  let block: Element | null = null
+  for (const { node: n, parent: el, start, end } of selectedText(range)) {
+    const text = n.data.slice(start, end)
+    const parent = el.closest(
+      'p,div,li,td,h1,h2,h3,h4,h5,h6,article,section,blockquote',
+    )
+    if (parent !== block || n.previousSibling instanceof HTMLBRElement)
+      parts.push(' ')
+    block = parent
+    parts.push(originals.get(el) ?? text)
+  }
+  return parts.join('').replace(/\s+/g, ' ').trim()
+}
+
+export function selectionMenu(
+  originals: WeakMap<HTMLElement, string>,
+  active: () => boolean,
+  hideHover: () => void,
+  toggle: () => Promise<void>,
+) {
+  const host = document.createElement('div')
+  host.popover = 'manual'
+  host.style.cssText =
+    'all:initial!important;position:fixed!important;inset:auto!important;pointer-events:auto!important'
+  const root = host.attachShadow({ mode: 'open' })
+  const style = document.createElement('style')
+  style.textContent = `
+    section{display:flex;align-items:center;gap:3px;background:#112f39;border:1px solid #38525b;border-radius:12px;padding:4px;box-shadow:0 4px 16px #00152238}
+    button{display:flex;align-items:center;gap:6px;background:transparent;border:0;border-radius:8px;color:white;cursor:pointer;padding:7px 11px;font:600 13px/18px system-ui;white-space:nowrap}
+    button:first-child{color:#112f39;background:#b9f7de}
+    button:hover{background:#28505b}button:first-child:hover{background:#90edc7}
+    button:focus-visible{outline:2px solid #fff}
+    svg{width:15px;height:15px;fill:currentColor}
+  `
+  const row = document.createElement('section')
+  row.setAttribute('aria-label', 'Phonetik')
+  const action = document.createElement('button')
+  const listen = document.createElement('button')
+  row.append(action, listen)
+  root.append(style, row)
+  const icons = {
+    Add: 'M7 1h2v6h6v2H9v6H7V9H1V7h6z',
+    Remove: 'M1 7h14v2H1z',
+    Hear: 'M3 1l12 7L3 15z',
+    Stop: 'M2 2h12v12H2z',
+    Retry: 'M7 1h2v9H7zm0 11h2v2H7z',
+  }
+  function label(button: HTMLButtonElement, name: keyof typeof icons) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.setAttribute('viewBox', '0 0 16 16')
+    svg.setAttribute('aria-hidden', 'true')
+    const path = document.createElementNS(svg.namespaceURI, 'path')
+    path.setAttribute('d', icons[name])
+    svg.append(path)
+    button.replaceChildren(svg, name)
+  }
+  let playing = false
+  const audio = playback((state) => {
+    playing = state === 'playing' || state === 'loading'
+    label(listen, playing ? 'Stop' : state === 'error' ? 'Retry' : 'Hear')
+  })
+  label(listen, 'Hear')
+  let timer = 0
+  let dragging = false
+  function dismiss() {
+    clearTimeout(timer)
+    host.remove()
+    if (playing) audio.stop()
+  }
+  function show() {
+    const sel = getSelection()
+    if (
+      !chrome.runtime.id ||
+      !sel?.rangeCount ||
+      sel.isCollapsed ||
+      !document.body
+    )
+      return
+    const range = sel.getRangeAt(0)
+    if (
+      !document.body.contains(range.commonAncestorContainer) ||
+      !sel.toString().trim()
+    )
+      return
+    for (const node of [range.startContainer, range.endContainer]) {
+      const el = node instanceof Element ? node : node.parentElement
+      if (
+        !(el instanceof HTMLElement) ||
+        el.isContentEditable ||
+        el.closest('input,textarea,select,button,[role=textbox]')
+      )
+        return
+    }
+    const rect = range.getBoundingClientRect()
+    if (!rect.height || rect.bottom < 0 || rect.top > innerHeight) return
+    hideHover()
+    label(action, active() ? 'Remove' : 'Add')
+    if (!host.isConnected) {
+      document.documentElement.append(host)
+      host.showPopover()
+    }
+    const x = rect.left + (rect.width - host.offsetWidth) / 2
+    const above = rect.top - host.offsetHeight - 8
+    host.style.setProperty(
+      'left',
+      Math.max(5, Math.min(x, innerWidth - host.offsetWidth - 5)) + 'px',
+      'important',
+    )
+    host.style.setProperty(
+      'top',
+      Math.max(
+        5,
+        above >= 5
+          ? above
+          : Math.min(rect.bottom + 8, innerHeight - host.offsetHeight - 5),
+      ) + 'px',
+      'important',
+    )
+  }
+  function queue() {
+    clearTimeout(timer)
+    if (!dragging && getSelection()?.isCollapsed === false)
+      timer = window.setTimeout(show, 80)
+  }
+  row.onmousedown = (e) => e.preventDefault()
+  action.onclick = (e) => {
+    if (e.isTrusted) void toggle()
+  }
+  listen.onclick = (e) => {
+    if (!e.isTrusted) return
+    if (playing) return audio.stop()
+    const selection = getSelection()
+    if (!selection?.rangeCount) return
+    const text = english(selection.getRangeAt(0), originals)
+    if (text) void audio.play(text, 'selection')
+  }
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.target === host) return
+      dragging = true
+      dismiss()
+    },
+    true,
+  )
+  document.addEventListener(
+    'pointerup',
+    () => {
+      if (!dragging) return
+      dragging = false
+      queue()
+    },
+    true,
+  )
+  document.addEventListener(
+    'pointercancel',
+    () => {
+      dragging = false
+    },
+    true,
+  )
+  document.addEventListener('selectionchange', () => {
+    dismiss()
+    queue()
+  })
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape') dismiss()
+    },
+    true,
+  )
+  document.addEventListener(
+    'scroll',
+    () => {
+      if (host.isConnected) queue()
+    },
+    true,
+  )
+  window.addEventListener('resize', () => {
+    if (host.isConnected) queue()
+  })
+  return { dismiss }
+}

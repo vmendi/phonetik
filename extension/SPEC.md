@@ -2,7 +2,7 @@
 
 ## Reading flow
 
-Select a passage on an ordinary Chrome webpage. Choose **Convert to IPA** from the context menu or use the extension shortcut. Replace the selected English with continuous American English IPA in place. Keep punctuation, whitespace, links and formatting. Omit enclosing slashes in the passage.
+Select a passage on an ordinary Chrome webpage. Click **Add** in the selection menu, choose **Convert to IPA** from the context menu or use the extension shortcut. Replace the selected English with continuous American English IPA in place. Keep punctuation, whitespace, links and formatting. Omit enclosing slashes in the passage.
 
 For example, “The design” could appear as “ðə dɪˈzaɪn” when using the weak form of “the”. The dictionary supplies pronunciations without sentence interpretation.
 
@@ -11,9 +11,13 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Show the first distinct dictionary pronunciation. Use a subtle dotted underline when alternatives exist and list all distinct forms on hover. Dictionary order cannot establish the intended meaning of “read”.
 - Keep unknown words unchanged with a subtle distinct marker. Never invent a pronunciation.
 - Preserve size, color and spacing where practical. Prefer a locally available IPA-capable font. Verify legibility and allow normal reflow.
-- Restore only through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
+- Select text and choose **Remove**, or restore through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
 - Support one active passage per page. While active, either action restores the passage, even if the selection changes. Select another passage after restoring.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
+
+## Selection menu
+
+Show Add and Hear near a nonempty selection on ordinary HTTP and HTTPS pages after dragging ends. When a conversion is active, replace Add with Remove for the active passage. Hear reads the original English of the selection, including converted words, and changes to Stop. Preserve the selection during playback. Dismiss on selection change or Escape and stop menu audio. Skip editable fields.
 
 ## Listening
 
@@ -30,7 +34,7 @@ Offer four US voices (Easton by default, Micah, Zoey, Juniper), a consistent spo
 - Try “design” and the whole selection offline. Check Stop, restoration during playback, offline restart after idle, and playback starting before the full passage is generated.
 
 - Load the unpacked build in Chrome. Try one paragraph and a selection spanning paragraphs on an ordinary article.
-- Verify both activation methods and both restore methods. Test Escape, normal clicks and changed selections.
+- Verify selection menu, context menu and shortcut activation and restoration. Test Escape, normal clicks and changed selections.
 - Check “design” → “dɪˈzaɪn”, both forms of “read”, an unknown token, original spelling on hover, punctuation, partial selections, emphasis and a working link.
 - Verify restoration preserves original text, element identity, formatting and link behavior.
 - With the article already loaded and networking disabled, repeat the workflow including first conversion.

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { transcribe } from '../scripts/ipa.mjs'
-import '../dist/lexicon.js'
+import { readFileSync } from 'node:fs'
 
 test('stress and rhotic vowels', () => {
   assert.equal(transcribe('D IH0 Z AY1 N'), 'dɪˈzaɪn')
@@ -10,7 +10,7 @@ test('stress and rhotic vowels', () => {
   assert.equal(transcribe('AH0 P R UW1 V'), 'əˈpruːv')
 })
 test('index preserves distinct readings and drops comments', () => {
-  const index = globalThis.phonetikIndex
+  const index = JSON.parse(readFileSync('dist/lexicon.json'))
   assert.deepEqual(index.read, ['rɛd', 'riːd'])
   assert.deepEqual(index.is, ['ɪz'])
   assert.deepEqual(index.system, ['ˈsɪstəm'])

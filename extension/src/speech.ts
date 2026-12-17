@@ -1,11 +1,15 @@
 // The offscreen document owns synthesis. A port ties playback to this passage.
-export function playback() {
+export function playback(onState: (state: string) => void = () => {}) {
   let connecting: Promise<chrome.runtime.Port> | undefined
   let port: chrome.runtime.Port | undefined
   let request = 0
   let state = ''
   let label = ''
-  let update = () => {}
+  let render = () => {}
+  function update() {
+    render()
+    onState(state)
+  }
   let disposed = false
 
   function connect() {
@@ -89,7 +93,7 @@ export function playback() {
     button('Hear word', () => hearWord(word))
     if (passage !== word) button('Hear passage', () => play(passage, 'passage'))
     const cancel = button('Stop', stop)
-    update = () => {
+    render = () => {
       cancel.hidden = state !== 'loading' && state !== 'playing'
       status.textContent =
         state === 'playing'
@@ -103,5 +107,5 @@ export function playback() {
     update()
     parent.append(row, status)
   }
-  return { controls, hearWord, warm, dispose }
+  return { controls, hearWord, warm, dispose, play, stop }
 }

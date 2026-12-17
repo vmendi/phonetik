@@ -1,9 +1,10 @@
+import { selectionMenu, selectedText } from './selection'
 import { playback } from './speech'
 import { words, type Index } from './words'
 
-declare global {
-  var phonetikIndex: Index
-}
+let index: Index | undefined
+const originals = new WeakMap<HTMLElement, string>()
+let hideHover: (() => void) | undefined
 
 function tooltip(sections: string[]) {
   let passage: string | undefined
@@ -55,7 +56,12 @@ function tooltip(sections: string[]) {
         : 'No dictionary entry',
     )
     if (variants.length) audio.warm()
-    if (variants.length) audio.controls(box, original, passage ??= sections.join('').replace(/\s+/g, ' ').trim())
+    if (variants.length)
+      audio.controls(
+        box,
+        original,
+        (passage ??= sections.join('').replace(/\s+/g, ' ').trim()),
+      )
     document.documentElement.append(host)
     host.showPopover()
     highlight(word)
@@ -73,10 +79,17 @@ function tooltip(sections: string[]) {
       'important',
     )
   }
-  return { show, hide, leave, hearWord: audio.hearWord, warm: audio.warm, dispose: audio.dispose }
+  return {
+    show,
+    hide,
+    leave,
+    hearWord: audio.hearWord,
+    warm: audio.warm,
+    dispose: audio.dispose,
+  }
 }
 
-function convert() {
+function convert(index: Index) {
   const selection = getSelection()
   if (!selection?.rangeCount || selection.isCollapsed || !document.body) return
   const range = selection.getRangeAt(0)
@@ -85,44 +98,19 @@ function convert() {
   const sections: string[] = []
   let block: Element | null = null
   const tip = tooltip(sections)
-  const originals = new Map<HTMLElement, string>()
   const changes: { node: Text; wrapper: HTMLElement; rendered: string }[] = []
-  const walker = document.createTreeWalker(
-    root,
-    NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
-    {
-      acceptNode(node) {
-        if (!range.intersectsNode(node)) return NodeFilter.FILTER_REJECT
-        return node instanceof Text
-          ? NodeFilter.FILTER_ACCEPT
-          : NodeFilter.FILTER_SKIP
-      },
-    },
-  )
-  for (
-    let n: Node | null = root instanceof Text ? root : walker.nextNode();
-    n;
-    n = walker.nextNode()
-  ) {
-    if (!(n instanceof Text)) continue
-    const parent = n.parentElement
-    if (
-      !(parent instanceof HTMLElement) ||
-      parent.isContentEditable ||
-      parent.closest(
-        'script,style,noscript,textarea,select,button,input,[hidden],[role=textbox],svg,math',
-      ) ||
-      !parent.checkVisibility({ visibilityProperty: true })
+  for (const { node: n, parent, start, end } of selectedText(range)) {
+    const container = parent.closest(
+      'p,div,li,td,h1,h2,h3,h4,h5,h6,article,section,blockquote',
     )
-      continue
-    const start = range.startContainer === n ? range.startOffset : 0
-    const end = range.endContainer === n ? range.endOffset : n.length
-    const container = parent.closest('p,div,li,td,h1,h2,h3,h4,h5,h6,article,section,blockquote')
-    if (sections.length && (block !== container || n.previousSibling instanceof HTMLBRElement))
+    if (
+      sections.length &&
+      (block !== container || n.previousSibling instanceof HTMLBRElement)
+    )
       sections.push(' ')
     block = container
     sections.push(n.data.slice(start, end))
-    const tokens = words(n.data, start, end, globalThis.phonetikIndex)
+    const tokens = words(n.data, start, end, index)
     if (!tokens.length) continue
     const wrapper = document.createElement('span')
     wrapper.style.cssText = 'all:unset!important;display:inline!important'
@@ -147,16 +135,30 @@ function convert() {
         )
         span.style.setProperty('text-underline-offset', '0.17em', 'important')
       }
-      if (variants.length && !parent.closest('a[href], [role="link"], [role="button"]')) {
+      if (
+        variants.length &&
+        !parent.closest('a[href], [role="link"], [role="button"]')
+      ) {
         span.style.setProperty('cursor', 'pointer', 'important')
         span.onclick = (event) => {
-          if (!event.isTrusted || event.button !== 0 || event.detail > 1 ||
-              event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-              !getSelection()?.isCollapsed) return
+          if (
+            !event.isTrusted ||
+            event.button !== 0 ||
+            event.detail > 1 ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            !getSelection()?.isCollapsed
+          )
+            return
           tip.hearWord(original)
         }
       }
-      span.onpointerenter = () => tip.show(span, original, variants)
+      span.onpointerenter = (event) => {
+        if (!event.buttons && getSelection()?.isCollapsed)
+          tip.show(span, original, variants)
+      }
       span.onpointerleave = tip.leave
       wrapper.append(n.data.slice(pos, offset), span)
       pos = offset + original.length
@@ -165,11 +167,13 @@ function convert() {
     changes.push({ node: n, wrapper, rendered: wrapper.textContent! })
   }
   if (!changes.length) return
+  hideHover = tip.hide
   tip.warm()
   selection.removeAllRanges()
   for (const { node, wrapper } of changes) node.replaceWith(wrapper)
   document.addEventListener('scroll', tip.hide, true)
   return () => {
+    hideHover = undefined
     tip.dispose()
     tip.hide()
     document.removeEventListener('scroll', tip.hide, true)
@@ -182,8 +186,7 @@ function convert() {
           if (!(child instanceof HTMLElement)) continue
           const source = originals.get(child)
           if (!source) continue
-          const forms =
-            globalThis.phonetikIndex[source.toLowerCase().replaceAll('’', "'")]
+          const forms = index[source.toLowerCase().replaceAll('’', "'")]
           if (child.textContent === (forms?.[0] ?? source))
             child.replaceWith(source)
           else child.replaceWith(...child.childNodes)
@@ -195,12 +198,42 @@ function convert() {
 }
 
 let restore: (() => void) | undefined
-chrome.runtime.onMessage.addListener((command, _, reply) => {
-  if (command === 'toggle') {
+let busy = false
+async function toggle() {
+  if (busy) return
+  busy = true
+  try {
+    menu.dismiss()
     if (restore) {
       restore()
       restore = undefined
-    } else restore = convert()
+      getSelection()?.removeAllRanges()
+    } else {
+      const selection = getSelection()
+      if (!selection?.rangeCount || selection.isCollapsed) return
+      const range = selection.getRangeAt(0)
+      index ??= JSON.parse(await chrome.runtime.sendMessage('dictionary'))
+      if (index && selection.rangeCount && selection.getRangeAt(0) === range)
+        restore = convert(index)
+    }
+  } finally {
+    busy = false
   }
-  reply(!!restore)
+}
+
+const menu = selectionMenu(
+  originals,
+  () => !!restore,
+  () => hideHover?.(),
+  async () => {
+    await toggle()
+    void chrome.runtime.sendMessage('passage-changed')
+  },
+)
+
+chrome.runtime.onMessage.addListener((command, _, reply) => {
+  if (command === 'status') reply(!!restore)
+  if (command !== 'toggle') return
+  toggle().finally(() => reply(!!restore))
+  return true
 })

@@ -16,7 +16,7 @@ async function ask(tab: number, command: string): Promise<boolean | undefined> {
   try {
     return await chrome.tabs.sendMessage(tab, command, { frameId: 0 })
   } catch {
-    return undefined // No listener before the first user gesture.
+    return undefined // Restricted or unloaded page.
   }
 }
 
@@ -45,13 +45,7 @@ async function toggle(tab?: chrome.tabs.Tab) {
   if (!target || busy.has(target)) return
   busy.add(target)
   try {
-    if ((await ask(target, 'toggle')) === undefined) {
-      await chrome.scripting.executeScript({
-        target: { tabId: target },
-        files: ['lexicon.js', 'reader.js'],
-      })
-      await ask(target, 'toggle')
-    }
+    await ask(target, 'toggle')
   } catch (error) {
     console.warn('Cannot run Phonetik on this page', error)
   } finally {
@@ -87,5 +81,16 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     () => reply(true),
     () => reply(false),
   )
+  return true
+})
+
+// Keep the dictionary private and load it only for a conversion.
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (!sender.tab || sender.frameId !== 0) return
+  if (message === 'passage-changed') void refresh()
+  if (message !== 'dictionary') return
+  fetch(chrome.runtime.getURL('lexicon.json'))
+    .then((response) => response.text())
+    .then(reply, () => reply(null))
   return true
 })

@@ -11,14 +11,10 @@ import {
 import { tmpdir } from 'node:os'
 
 test('offline reading and restore', async (t) => {
-  // Playwright cannot grant activeTab via native Chrome menus. Only the temporary
-  // copy gets access to the synthetic page and captures the registered callbacks.
+  // Capture the native command callbacks and audio timings in a temporary copy.
   const dir = mkdtempSync(tmpdir() + '/phonetik-')
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   cpSync('dist', dir, { recursive: true })
-  const manifest = JSON.parse(readFileSync(dir + '/manifest.json'))
-  manifest.host_permissions = ['https://example.org/*']
-  writeFileSync(dir + '/manifest.json', JSON.stringify(manifest))
   // Probe only the test copy. Count real PCM frames without storing the sound.
   const audio = dir + '/audio.js'
   writeFileSync(
@@ -31,8 +27,10 @@ test('offline reading and restore', async (t) => {
     let finishedAtFirstFrame = false
     const stream = PhononTTS.prototype.stream
     let voice
+    let originalSelection
     let finished = false
     PhononTTS.prototype.stream = function(...args) {
+      originalSelection = args[0] === "design"
       voice = args[1].voice
       finished = false
       const result = stream.apply(this,args)
@@ -54,7 +52,7 @@ test('offline reading and restore', async (t) => {
       return start.call(this,time)
     }
     AudioContext.prototype.close = function(){
-      chrome.runtime.sendMessage({probe:true, voice, speed:preferences().speed, frames, onset, first, gaps, finishedAtFirstFrame})
+      chrome.runtime.sendMessage({probe:true, originalSelection, voice, speed:preferences().speed, frames, onset, first, gaps, finishedAtFirstFrame})
       frames = first = gaps = next = 0
       onset = null
       return close.call(this)
@@ -88,7 +86,9 @@ test('offline reading and restore', async (t) => {
   const worker =
     context.serviceWorkers()[0] ??
     (await context.waitForEvent('serviceworker', { timeout: 5000 }))
-  const command = (await worker.evaluate(() => chrome.commands.getAll())).find(c => c.name === 'toggle-ipa')
+  const command = (await worker.evaluate(() => chrome.commands.getAll())).find(
+    (c) => c.name === 'toggle-ipa',
+  )
   assert.equal(command.name, 'toggle-ipa')
   assert.ok(command.shortcut)
   const page = context.pages()[0]
@@ -335,6 +335,24 @@ test('offline reading and restore', async (t) => {
   assert.equal(long.finishedAtFirstFrame, false)
   assert.notEqual(long.onset, null)
   await trigger()
+  await article.evaluate((el) => {
+    el.textContent = 'design'
+    getSelection().selectAllChildren(el)
+  })
+  const menuButton = (name) => page.getByRole('button', { name, exact: true })
+  await menuButton('Add').click({ timeout: 2000 })
+  await page.getByText('dɪˈzaɪn', { exact: true }).waitFor({ timeout: 2000 })
+  await select()
+  await menuButton('Hear').click({ timeout: 2000 })
+  await menuButton('Stop').waitFor({ timeout: 2000 })
+  await menuButton('Hear').waitFor({ timeout: 8000 })
+  assert.ok((await stats(6)).originalSelection)
+  await menuButton('Remove').click({ timeout: 2000 })
+  assert.equal(await article.innerText(), 'design')
+  await article.evaluate((el) => {
+    el.textContent =
+      'We need to design a better solution for our customers. '.repeat(12)
+  })
   const times = []
   for (let i = 0; i < 10; i++) {
     await select()
@@ -354,7 +372,7 @@ test('offline reading and restore', async (t) => {
   )
 })
 
-test('release folder loads without persistent website permissions', async (t) => {
+test('release selection menu on ordinary web pages', async (t) => {
   const dir = process.cwd() + '/dist'
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
@@ -369,6 +387,55 @@ test('release folder loads without persistent website permissions', async (t) =>
     permissions: await chrome.permissions.getAll(),
     commands: await chrome.commands.getAll(),
   }))
-  assert.deepEqual(result.permissions.origins, [])
-  assert.ok(result.commands.find(c => c.name === 'toggle-ipa')?.shortcut)
+  assert.deepEqual(result.permissions.origins.sort(), [
+    'http://*/*',
+    'https://*/*',
+  ])
+  assert.ok(result.commands.find((c) => c.name === 'toggle-ipa')?.shortcut)
+
+  const page = context.pages()[0]
+  page.setDefaultTimeout(3500)
+  await page.route('https://example.org/', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><style>body{margin:90px;font:24px/1.6 Georgia}</style><p>The design of the system.</p><div contenteditable>Editable design</div>`,
+    }),
+  )
+  await page.goto('https://example.org/')
+  await context.setOffline(true)
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const article = page.locator('p')
+  const box = await article.boundingBox()
+  await page.mouse.move(box.x + 1, box.y + 15)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 330, box.y + 15, { steps: 8 })
+  await page.mouse.up()
+  await button('Add').waitFor()
+  if (process.env.MENU_SHOT)
+    await page.screenshot({
+      path: process.env.MENU_SHOT,
+      clip: { x: 0, y: 0, width: 500, height: 210 },
+    })
+  await button('Hear').click()
+  await button('Stop').waitFor()
+  await page.waitForTimeout(500)
+  await button('Stop').click()
+  assert.equal(
+    await page.evaluate(() => String(getSelection())),
+    'The design of the system.',
+  )
+  await button('Add').click()
+  await page.getByText('dɪˈzaɪn', { exact: true }).waitFor()
+  await article.evaluate((el) => getSelection().selectAllChildren(el))
+  await button('Remove').waitFor()
+  assert.equal(await button('Add').count(), 0)
+  await button('Hear').click()
+  await button('Stop').waitFor()
+  await button('Remove').click()
+  assert.equal(await article.innerHTML(), 'The design of the system.')
+  await page
+    .locator('[contenteditable]')
+    .evaluate((el) => getSelection().selectAllChildren(el))
+  await page.waitForTimeout(180)
+  assert.equal(await button('Add').count(), 0)
 })

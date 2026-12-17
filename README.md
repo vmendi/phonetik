@@ -10,8 +10,8 @@ See the [roadmap](ROADMAP.md) for current work and [ideas and observations](IDEA
 
 1. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
 2. Click **Load unpacked** and select the `extension/dist` folder inside Phonetik. This is the folder containing manifest.json. Keep it in place.
-3. On an ordinary webpage, select a paragraph. Right-click the selection and choose **Convert to IPA**, or press **Option + Shift + P** on Mac (**Alt + Shift + P** elsewhere).
-4. Press the shortcut again or right-click and choose **Restore original text**. Restore before converting another passage. Escape and clicks leave the conversion in place.
+3. On an ordinary webpage, select a paragraph. Click **Add** to convert it or **Hear** to listen without converting. You can also right-click and choose **Convert to IPA**, or press **Option + Shift + P** on Mac (**Alt + Shift + P** elsewhere).
+4. Select text again and click **Remove** to restore the active passage. You can also press the shortcut again or right-click and choose **Restore original text**. Restore before converting another passage. Escape dismisses the menu without restoring IPA. Hear changes to Stop during playback. Changing the selection stops menu playback.
 
 If the shortcut is unassigned or conflicts with another extension, set it in `chrome://extensions/shortcuts`. After rebuilding, click the extension's reload button at `chrome://extensions` and refresh any previously converted tabs.
 
@@ -33,7 +33,7 @@ The first dictionary pronunciation may be wrong for a sentence. CMUdict gives â€
 
 ## Scope and privacy
 
-- The extension uses activeTab and scripting to run on demand in the main page, contextMenus for the right-click action and offscreen for local audio playback. It requests no permanent website access. No network calls, accounts, analytics or saved passages.
+- The automatic selection menu requires Chrome site access to read and change HTTP and HTTPS pages. The reader runs only in the main frame on allowed sites. It skips editable fields. The extension uses contextMenus for right-click actions and offscreen for local audio playback. No network calls, accounts, analytics or saved passages.
 - Converted text is visible to the page like other page content. A site that rewrites its own article may remove the conversion. Refreshing the page clears the conversion.
 - Designed for ordinary webpage text. Editors, browser pages, the Chrome Web Store, PDF viewers, frames and shadow DOM are outside the supported scope. Only fully selected words within a text node are handled reliably. Words split by inline markup can be misread.
 - Layout can reflow. Converted words use local Arial or Helvetica with sans-serif fallback.
