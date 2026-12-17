@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Recorder</string>
+<key>CFBundleName</key><string>Phonetik Recorder</string>
+<key>CFBundleIdentifier</key><string>local.phonetik.recorder</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>NSMicrophoneUsageDescription</key><string>Record pronunciation exercises locally for you to attach to a chat.</string>
+</dict></plist>

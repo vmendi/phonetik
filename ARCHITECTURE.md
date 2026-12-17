@@ -26,6 +26,10 @@ Use unit tests for lookup and transcription. Use a local browser fixture for sel
 
 Use cmu-pronouncing-dictionary 3.0.0 (ISC wrapper, CMU license in public/). Map each ARPAbet phone in scripts/ipa.mjs. AH0 becomes ə, stressed AH becomes ʌ, ER0 becomes ɚ and stressed ER becomes ɝ. Use r, iː and uː, with short i for unstressed IY. Omit stress marks on single syllables. For longer words, place ˈ and ˌ before the longest plausible onset preceding the marked vowel (design → dɪˈzaɪn). This is an approximation across morpheme boundaries. Deduplicate variants after conversion.
 
+## Mac companion
+
+The standalone Swift app in `recorder/` uses AppKit and AVFoundation. It records mono 24 kHz PCM WAV files in temporary storage and exposes file URLs through the clipboard and drag and drop. It has no connection to the Chrome extension or network.
+
 ## Offline listening
 
 The reader uses Web Speech synthesis with an explicit localService US English voice, preferring Samantha. Wait for voice discovery and fail visibly if unavailable. Never use an unspecified voice. Only keep original readable text in page memory. The voice interprets spelling independently of dictionary variants. No new permissions or dependencies.
