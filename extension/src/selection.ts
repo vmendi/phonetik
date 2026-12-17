@@ -37,7 +37,7 @@ export function* selectedText(range: Range) {
 }
 
 // Read original English even when a range crosses IPA and plain text.
-function english(range: Range, originals: WeakMap<HTMLElement, string>) {
+export function english(range: Range, originals: WeakMap<HTMLElement, string>) {
   const parts: string[] = []
   let block: Element | null = null
   for (const { node: n, parent: el, start, end } of selectedText(range)) {
@@ -53,11 +53,22 @@ function english(range: Range, originals: WeakMap<HTMLElement, string>) {
   return parts.join('').replace(/\s+/g, ' ').trim()
 }
 
+export function selectionKinds(range: Range, converted: WeakSet<HTMLElement>) {
+  let plain = false
+  let ipa = false
+  for (const { node, parent, start, end } of selectedText(range)) {
+    if (converted.has(parent)) ipa = true
+    else if (/[\p{L}\p{N}]/u.test(node.data.slice(start, end))) plain = true
+    if (plain && ipa) break
+  }
+  return { plain, ipa }
+}
+
 export function selectionMenu(
   originals: WeakMap<HTMLElement, string>,
-  active: () => boolean,
+  converted: WeakSet<HTMLElement>,
   hideHover: () => void,
-  toggle: () => Promise<void>,
+  change: (action: 'add' | 'remove') => Promise<void>,
 ) {
   const host = document.createElement('div')
   host.popover = 'manual'
@@ -75,9 +86,10 @@ export function selectionMenu(
   `
   const row = document.createElement('section')
   row.setAttribute('aria-label', 'Phonetik')
-  const action = document.createElement('button')
+  const add = document.createElement('button')
+  const remove = document.createElement('button')
   const listen = document.createElement('button')
-  row.append(action, listen)
+
   root.append(style, row)
   const icons = {
     Add: 'M7 1h2v6h6v2H9v6H7V9H1V7h6z',
@@ -100,6 +112,8 @@ export function selectionMenu(
     playing = state === 'playing' || state === 'loading'
     label(listen, playing ? 'Stop' : state === 'error' ? 'Retry' : 'Hear')
   })
+  label(add, 'Add')
+  label(remove, 'Remove')
   label(listen, 'Hear')
   let timer = 0
   let dragging = false
@@ -135,7 +149,11 @@ export function selectionMenu(
     const rect = range.getBoundingClientRect()
     if (!rect.height || rect.bottom < 0 || rect.top > innerHeight) return
     hideHover()
-    label(action, active() ? 'Remove' : 'Add')
+    const { plain, ipa } = selectionKinds(range, converted)
+    row.replaceChildren()
+    if (plain || !ipa) row.append(add)
+    if (ipa) row.append(remove)
+    row.append(listen)
     if (!host.isConnected) {
       document.documentElement.append(host)
       host.showPopover()
@@ -164,8 +182,11 @@ export function selectionMenu(
       timer = window.setTimeout(show, 80)
   }
   row.onmousedown = (e) => e.preventDefault()
-  action.onclick = (e) => {
-    if (e.isTrusted) void toggle()
+  add.onclick = (e) => {
+    if (e.isTrusted) void change('add')
+  }
+  remove.onclick = (e) => {
+    if (e.isTrusted) void change('remove')
   }
   listen.onclick = (e) => {
     if (!e.isTrusted) return

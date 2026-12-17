@@ -11,7 +11,7 @@ See the [roadmap](ROADMAP.md) for current work and [ideas and observations](IDEA
 1. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
 2. Click **Load unpacked** and select the `extension/dist` folder inside Phonetik. This is the folder containing manifest.json. Keep it in place.
 3. On an ordinary webpage, select a paragraph. Click **Add** to convert it or **Hear** to listen without converting. You can also right-click and choose **Convert to IPA**, or press **Option + Shift + P** on Mac (**Alt + Shift + P** elsewhere).
-4. Select text again and click **Remove** to restore the active passage. You can also press the shortcut again or right-click and choose **Restore original text**. Restore before converting another passage. Escape dismisses the menu without restoring IPA. Hear changes to Stop during playback. Changing the selection stops menu playback.
+4. Select IPA words and click **Remove** to restore only those words. Other conversions stay in place. A mixed selection offers **Add** for plain words and **Remove** for IPA words. The shortcut and right-click action favor removal on mixed selections. Clear the selection and use the shortcut to restore everything. Escape dismisses the menu without restoring IPA. Hear changes to Stop during playback. Changing the selection stops menu playback.
 
 If the shortcut is unassigned or conflicts with another extension, set it in `chrome://extensions/shortcuts`. After rebuilding, click the extension's reload button at `chrome://extensions` and refresh any previously converted tabs.
 

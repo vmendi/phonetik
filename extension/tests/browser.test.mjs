@@ -260,8 +260,11 @@ test('offline reading and restore', async (t) => {
   await page.evaluate(() =>
     getSelection().selectAllChildren(document.querySelector('a')),
   )
-  assert.equal((await trigger('shortcut')).title, 'Convert to IPA')
+  await trigger('shortcut')
   await stats(3)
+  assert.equal(await page.locator('a').innerText(), 'system')
+  assert.equal(await page.locator('em').innerText(), 'dɪˈzaɪn')
+  assert.equal((await trigger()).title, 'Convert to IPA')
   assert.equal(await page.locator('article').innerHTML(), original)
   assert.ok(
     await page.evaluate(() => window.link === document.querySelector('a')),
@@ -433,6 +436,61 @@ test('release selection menu on ordinary web pages', async (t) => {
   await button('Stop').waitFor()
   await button('Remove').click()
   assert.equal(await article.innerHTML(), 'The design of the system.')
+  // Match selected occurrences, even inside one original text node.
+  await article.evaluate((el) => {
+    el.textContent = 'design the design'
+  })
+  const selectOffsets = async (start, end) => {
+    await article.evaluate(
+      (el, [first, last]) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+        const range = document.createRange()
+        let pos = 0
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const limit = pos + n.length
+          if (first >= pos && first < limit) range.setStart(n, first - pos)
+          if (last > pos && last <= limit) {
+            range.setEnd(n, last - pos)
+            break
+          }
+          pos = limit
+        }
+        const sel = getSelection()
+        sel.removeAllRanges()
+        sel.addRange(range)
+      },
+      [start, end],
+    )
+  }
+  async function change(name, expected) {
+    await button(name).click()
+    await page.waitForFunction(
+      (text) => document.querySelector('p').textContent === text,
+      expected,
+    )
+  }
+  const ipa = 'dɪˈzaɪn'
+  await selectOffsets(0, 6)
+  await change('Add', ipa + ' the design')
+  await selectOffsets(ipa.length + 5, ipa.length + 11)
+  await button('Add').waitFor()
+  assert.equal(await button('Remove').count(), 0)
+  await change('Add', ipa + ' the ' + ipa)
+  await selectOffsets(0, ipa.length + 4)
+  await button('Add').waitFor()
+  await button('Remove').waitFor()
+  await change('Add', ipa + ' ðə ' + ipa)
+  await selectOffsets(1, 4)
+  await button('Remove').waitFor()
+  assert.equal(await button('Add').count(), 0)
+  await change('Remove', 'design ðə ' + ipa)
+  await selectOffsets(0, 9)
+  await button('Add').waitFor()
+  await change('Remove', 'design the ' + ipa)
+  await selectOffsets(11, 11 + ipa.length)
+  await change('Remove', 'design the design')
+  assert.equal(await article.innerHTML(), 'design the design')
+
   await page
     .locator('[contenteditable]')
     .evaluate((el) => getSelection().selectAllChildren(el))

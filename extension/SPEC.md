@@ -12,12 +12,12 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Keep unknown words unchanged with a subtle distinct marker. Never invent a pronunciation.
 - Preserve size, color and spacing where practical. Prefer a locally available IPA-capable font. Verify legibility and allow normal reflow.
 - Select text and choose **Remove**, or restore through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
-- Support one active passage per page. While active, either action restores the passage, even if the selection changes. Select another passage after restoring.
+- Allow multiple conversions. Add converts fully selected plain words and skips existing annotations. Remove restores each converted word touched by the selection, leaving all other words intact. The shortcut and context menu restore selected IPA if present, otherwise convert the selection. With no selection they restore all annotations.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
 
 ## Selection menu
 
-Show Add and Hear near a nonempty selection on ordinary HTTP and HTTPS pages after dragging ends. When a conversion is active, replace Add with Remove for the active passage. Hear reads the original English of the selection, including converted words, and changes to Stop. Preserve the selection during playback. Dismiss on selection change or Escape and stop menu audio. Skip editable fields.
+Show Add and Hear near a nonempty selection on ordinary HTTP and HTTPS pages after dragging ends. Show Add for plain words, Remove for converted words, and both for mixed selections. Unknown words with a dashed marker do not count as IPA. Hear reads the original English of the selection, including converted words, and changes to Stop. Preserve the selection during playback. Dismiss on selection change or Escape and stop menu audio. Skip editable fields.
 
 ## Listening
 
@@ -34,7 +34,7 @@ Offer four US voices (Easton by default, Micah, Zoey, Juniper), a consistent spo
 - Try “design” and the whole selection offline. Check Stop, restoration during playback, offline restart after idle, and playback starting before the full passage is generated.
 
 - Load the unpacked build in Chrome. Try one paragraph and a selection spanning paragraphs on an ordinary article.
-- Verify selection menu, context menu and shortcut activation and restoration. Test Escape, normal clicks and changed selections.
+- Verify selection menu, context menu and shortcut activation and restoration. Test Escape, normal clicks, disjoint additions, repeated words, and partial restoration across mixed selections.
 - Check “design” → “dɪˈzaɪn”, both forms of “read”, an unknown token, original spelling on hover, punctuation, partial selections, emphasis and a working link.
 - Verify restoration preserves original text, element identity, formatting and link behavior.
 - With the article already loaded and networking disabled, repeat the workflow including first conversion.

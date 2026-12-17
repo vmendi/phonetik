@@ -4,7 +4,7 @@
 
 - [x] Separated `extension/` and `recorder/`. Verified all four extension tests and the recorder build and self-test after the move.
 
-- [x] Manifest V3, context menu and configurable shortcut with one active passage per page.
+- [x] Manifest V3, context menu and configurable shortcut for IPA conversion.
 - [x] Reproducible offline IPA index, 126,046 dictionary keys, attribution and pronunciation tests.
 - [x] Hover details, variants, unknown markers, partial selections and multi-paragraph restoration.
 - [x] Highlight the word associated with the hover card. Chrome tests verify moving between words, using audio controls and clearing the highlight on dismissal.
@@ -14,6 +14,7 @@
 - [x] Phonon 40M English Q8 is the default in 0.3.0. Verified offline playback, interruption and idle restart. See IDEAS.md for the listening comparison.
 - [x] Version 0.4.0 adds the toolbar panel. Verified four offline voice previews, saved settings, word and passage playback after idle, and pitch retention on a test tone. All seven tests passed.
 - [x] Version 0.5.0 adds the automatic selection menu. Verified mouse selection, Add, Remove, Hear, Stop, original spelling for IPA audio and editable-field exclusion offline.
+- [x] Version 0.5.1 scopes Add and Remove to selected words. Verified mixed selections, repeated words, incremental conversions and link restoration.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification

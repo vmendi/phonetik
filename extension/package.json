@@ -1,6 +1,6 @@
 {
   "name": "phonetik",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Offline American IPA for selected text in Chrome",
   "scripts": {
     "test": "npm run build && node --test tests/*.test.mjs",

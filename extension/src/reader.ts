@@ -1,13 +1,20 @@
-import { selectionMenu, selectedText } from './selection'
+import {
+  selectionMenu,
+  selectedText,
+  selectionKinds,
+  english,
+} from './selection'
 import { playback } from './speech'
 import { words, type Index } from './words'
 
 let index: Index | undefined
 const originals = new WeakMap<HTMLElement, string>()
-let hideHover: (() => void) | undefined
+const converted = new WeakSet<HTMLElement>()
+// Reuse one wrapper for each original text node, even across disjoint additions.
+const wrappers = new Map<HTMLElement, Text>()
+let tip: ReturnType<typeof tooltip> | undefined
 
-function tooltip(sections: string[]) {
-  let passage: string | undefined
+function tooltip() {
   const audio = playback()
   let timer: number | undefined
   const keep = () => window.clearTimeout(timer)
@@ -43,7 +50,12 @@ function tooltip(sections: string[]) {
   }
   host.onpointerenter = keep
   host.onpointerleave = leave
-  function show(word: HTMLElement, original: string, variants: string[]) {
+  function show(
+    word: HTMLElement,
+    original: string,
+    variants: string[],
+    passage: string,
+  ) {
     keep()
     const title = document.createElement('strong')
     title.style.cssText =
@@ -56,12 +68,7 @@ function tooltip(sections: string[]) {
         : 'No dictionary entry',
     )
     if (variants.length) audio.warm()
-    if (variants.length)
-      audio.controls(
-        box,
-        original,
-        (passage ??= sections.join('').replace(/\s+/g, ' ').trim()),
-      )
+    if (variants.length) audio.controls(box, original, passage)
     document.documentElement.append(host)
     host.showPopover()
     highlight(word)
@@ -86,6 +93,7 @@ function tooltip(sections: string[]) {
     hearWord: audio.hearWord,
     warm: audio.warm,
     dispose: audio.dispose,
+    stop: audio.stop,
   }
 }
 
@@ -95,30 +103,19 @@ function convert(index: Index) {
   const range = selection.getRangeAt(0)
   const root = range.commonAncestorContainer
   if (!document.body.contains(root)) return
-  const sections: string[] = []
-  let block: Element | null = null
-  const tip = tooltip(sections)
-  const changes: { node: Text; wrapper: HTMLElement; rendered: string }[] = []
+  const passage = english(range, originals)
+  const changes: { node: Text; replacement: Node }[] = []
   for (const { node: n, parent, start, end } of selectedText(range)) {
-    const container = parent.closest(
-      'p,div,li,td,h1,h2,h3,h4,h5,h6,article,section,blockquote',
-    )
-    if (
-      sections.length &&
-      (block !== container || n.previousSibling instanceof HTMLBRElement)
-    )
-      sections.push(' ')
-    block = container
-    sections.push(n.data.slice(start, end))
+    if (originals.has(parent)) continue
     const tokens = words(n.data, start, end, index)
     if (!tokens.length) continue
-    const wrapper = document.createElement('span')
-    wrapper.style.cssText = 'all:unset!important;display:inline!important'
+    const wrapper = document.createDocumentFragment()
     let pos = 0
     for (const { original, offset, variants } of tokens) {
       const span = document.createElement('span')
       span.textContent = variants[0] ?? original
       originals.set(span, original)
+      if (variants.length) converted.add(span)
       span.style.cssText =
         'all:unset!important;display:inline!important;text-transform:none!important'
       if (variants.length)
@@ -152,88 +149,133 @@ function convert(index: Index) {
             !getSelection()?.isCollapsed
           )
             return
-          tip.hearWord(original)
+          tip?.hearWord(original)
         }
       }
       span.onpointerenter = (event) => {
         if (!event.buttons && getSelection()?.isCollapsed)
-          tip.show(span, original, variants)
+          tip?.show(span, original, variants, passage)
       }
-      span.onpointerleave = tip.leave
+      span.onpointerleave = () => tip?.leave()
       wrapper.append(n.data.slice(pos, offset), span)
       pos = offset + original.length
     }
     wrapper.append(n.data.slice(pos))
-    changes.push({ node: n, wrapper, rendered: wrapper.textContent! })
+    if (wrappers.has(parent)) {
+      changes.push({ node: n, replacement: wrapper })
+    } else {
+      const outer = document.createElement('span')
+      outer.style.cssText = 'all:unset!important;display:inline!important'
+      outer.append(wrapper)
+      wrappers.set(outer, n)
+      changes.push({ node: n, replacement: outer })
+    }
   }
   if (!changes.length) return
-  hideHover = tip.hide
+  if (!tip) {
+    tip = tooltip()
+    document.addEventListener('scroll', tip.hide, true)
+  }
   tip.warm()
   selection.removeAllRanges()
-  for (const { node, wrapper } of changes) node.replaceWith(wrapper)
-  document.addEventListener('scroll', tip.hide, true)
-  return () => {
-    hideHover = undefined
-    tip.dispose()
-    tip.hide()
-    document.removeEventListener('scroll', tip.hide, true)
-    for (const { node, wrapper, rendered } of changes) {
-      if (wrapper.textContent === rendered) wrapper.replaceWith(node)
-      else {
-        // The page edited the passage while it was converted. Undo only
-        // untouched words, and leave the site's replacement text alone.
-        for (const child of Array.from(wrapper.children)) {
-          if (!(child instanceof HTMLElement)) continue
-          const source = originals.get(child)
-          if (!source) continue
-          const forms = index[source.toLowerCase().replaceAll('’', "'")]
-          if (child.textContent === (forms?.[0] ?? source))
-            child.replaceWith(source)
-          else child.replaceWith(...child.childNodes)
-        }
-        wrapper.replaceWith(...wrapper.childNodes)
-      }
+  for (const { node, replacement } of changes) node.replaceWith(replacement)
+}
+
+function restore(range?: Range) {
+  const targets = range
+    ? new Set(Array.from(selectedText(range), (part) => part.parent))
+    : undefined
+  tip?.hide()
+  tip?.stop()
+  for (const [wrapper, node] of wrappers) {
+    if (!wrapper.isConnected) {
+      wrappers.delete(wrapper)
+      continue
     }
+    for (const child of Array.from(wrapper.children)) {
+      if (!(child instanceof HTMLElement) || (targets && !targets.has(child)))
+        continue
+      const source = originals.get(child)
+      if (!source) continue
+      const forms = index?.[source.toLowerCase().replaceAll('’', "'")]
+      if (child.textContent === (forms?.[0] ?? source))
+        child.replaceWith(source)
+      else child.replaceWith(...child.childNodes)
+    }
+    if (
+      Array.from(wrapper.children).some(
+        (el) => el instanceof HTMLElement && originals.has(el),
+      )
+    )
+      continue
+    wrappers.delete(wrapper)
+    if (!wrapper.childElementCount && node.data === wrapper.textContent)
+      wrapper.replaceWith(node)
+    else wrapper.replaceWith(...wrapper.childNodes)
+  }
+  getSelection()?.removeAllRanges()
+  if (!wrappers.size && tip) {
+    document.removeEventListener('scroll', tip.hide, true)
+    tip.dispose()
+    tip = undefined
   }
 }
 
-let restore: (() => void) | undefined
+function shouldRestore() {
+  if (!wrappers.size) return false
+  const sel = getSelection()
+  return (
+    !sel?.rangeCount ||
+    sel.isCollapsed ||
+    selectionKinds(sel.getRangeAt(0), converted).ipa
+  )
+}
+
 let busy = false
-async function toggle() {
+async function toggle(action?: 'add' | 'remove') {
   if (busy) return
   busy = true
   try {
     menu.dismiss()
-    if (restore) {
-      restore()
-      restore = undefined
-      getSelection()?.removeAllRanges()
-    } else {
-      const selection = getSelection()
-      if (!selection?.rangeCount || selection.isCollapsed) return
-      const range = selection.getRangeAt(0)
+    const selection = getSelection()
+    const range =
+      selection?.rangeCount && !selection.isCollapsed
+        ? selection.getRangeAt(0)
+        : undefined
+    // A stale popup must never turn a selection-only removal into restore-all.
+    if (action && !range) return
+    if (action === 'remove' || (!action && shouldRestore())) {
+      restore(range)
+    } else if (range && selection) {
       index ??= JSON.parse(await chrome.runtime.sendMessage('dictionary'))
       if (index && selection.rangeCount && selection.getRangeAt(0) === range)
-        restore = convert(index)
+        convert(index)
     }
   } finally {
     busy = false
   }
 }
 
+function refreshMenu() {
+  if (chrome.runtime.id) void chrome.runtime.sendMessage('passage-changed')
+}
 const menu = selectionMenu(
   originals,
-  () => !!restore,
-  () => hideHover?.(),
-  async () => {
-    await toggle()
-    void chrome.runtime.sendMessage('passage-changed')
+  converted,
+  () => tip?.hide(),
+  async (action) => {
+    await toggle(action)
+    refreshMenu()
   },
 )
-
+let menuTimer = 0
+document.addEventListener('selectionchange', () => {
+  clearTimeout(menuTimer)
+  if (wrappers.size) menuTimer = window.setTimeout(refreshMenu, 80)
+})
 chrome.runtime.onMessage.addListener((command, _, reply) => {
-  if (command === 'status') reply(!!restore)
+  if (command === 'status') reply(shouldRestore())
   if (command !== 'toggle') return
-  toggle().finally(() => reply(!!restore))
+  toggle().finally(() => reply(shouldRestore()))
   return true
 })
