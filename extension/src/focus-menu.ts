@@ -1,4 +1,4 @@
-import { ALL, VOWELS, SZ, VF, TH, SCHWAS, normalize } from './focus'
+import { ALL, VOWELS, SZ, VF, TH, ED, SCHWAS, normalize } from './focus'
 
 export async function savedFocus() {
   const { soundFocus } = await chrome.storage.local.get('soundFocus')
@@ -37,6 +37,7 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     [SZ, 'S and Z', 's · z'],
     [VF, 'V and F', 'v · f'],
     [TH, 'Voiced and unvoiced TH', 'ð · θ'],
+    [ED, '-ed endings', 't · d · ɪd / əd'],
     [SCHWAS, 'Schwas', 'ə · ʌ · ɚ'],
   ] as const) {
     const label = document.createElement('label')

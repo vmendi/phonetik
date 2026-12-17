@@ -9,11 +9,12 @@ import {
   SZ,
   VF,
   TH,
+  ED,
   SCHWAS,
 } from '../src/focus.ts'
 const index = JSON.parse(readFileSync('dist/lexicon.json'))
 function render(word, mask) {
-  const parts = focusParts(word, index[word.toLowerCase()][0], mask)
+  const parts = focusParts(word, index[word.toLowerCase()][0], mask, index)
   return (
     parts.map((p) => (p.sound ? '[' + p.text + ']' : p.text)).join('') || word
   )
@@ -44,7 +45,37 @@ test('focus matches sounds, not just letters', () => {
   assert.equal(render('people', SCHWAS), 'peop[ə]l')
   assert.equal(render('bird', SCHWAS), 'bird')
   assert.equal(render('system', VOWELS | SZ), '[s][ɪ][s]t[ə]m')
-  assert.deepEqual(focusParts('odd', 'zzzzz', SZ), [])
+  assert.deepEqual(focusParts('odd', 'zzzzz', SZ, index), [])
+})
+test('regular endings follow the dictionary and combine with sound filters', () => {
+  for (const [word, expected] of Object.entries({
+    walked: 'walk[t]',
+    played: 'play[d]',
+    wanted: 'want[ɪd]',
+    needed: 'need[əd]',
+    stopped: 'stopp[t]',
+    tried: 'tri[d]',
+    loved: 'lov[d]',
+    agreed: 'agree[d]',
+    watched: 'watch[t]',
+    changed: 'chang[d]',
+  }))
+    assert.equal(render(word, ED), expected, word)
+  for (const word of [
+    'red',
+    'bed',
+    'hundred',
+    'wicked',
+    'naked',
+    'feed',
+    'seed',
+    'speed',
+    'need',
+  ])
+    assert.equal(render(word, ED), word)
+  assert.equal(render('missed', SZ | ED), 'mi[s][t]')
+  assert.equal(render('needed', VOWELS | ED), 'n[iː]d[əd]')
+  assert.equal(normalize(ED | SCHWAS), ED | SCHWAS)
 })
 test('inclusive choices win', () => {
   assert.equal(normalize(TH | VF | SZ), TH | VF | SZ)

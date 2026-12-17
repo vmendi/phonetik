@@ -25,6 +25,8 @@ Select text, click the arrow beside **Add**, untick **All words**, choose one or
 
 Add, the shortcut and the context menu reuse your last choice. The storage permission lets the extension save that choice locally. No selected text is saved. Focus uses the first dictionary pronunciation. Matching letters to sounds is approximate, and words without a complete match stay unchanged.
 
+Choose **-ed endings** for walk**t**, play**d**, want**ɪd** and need**əd**. The filter checks for a matching base word. It can also mark participles and adjectives and may skip words with an unfamiliar base pronunciation.
+
 ## Voice and speed
 
 Click the Phonetik toolbar icon or open Phonetik from Chrome’s Extensions menu. Choose Easton, Micah, Zoey or Juniper and press **Preview voice**. The slider runs from 0.5× to 1.5× in 0.05× steps. Click **1× Normal** to reset speed. Settings save automatically on this device and apply on the next playback, including clicks on IPA words. Closing the popup stops a preview.

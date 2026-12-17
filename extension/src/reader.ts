@@ -125,7 +125,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
       if (mask === ALL) span.textContent = variants[0] ?? original
       else {
         if (!variants.length) continue
-        const parts = focusParts(original, variants[0], mask)
+        const parts = focusParts(original, variants[0], mask, index)
         if (!parts.length) continue
         for (const part of parts) {
           if (!part.sound) {

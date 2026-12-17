@@ -4,9 +4,10 @@ export const ALL = 8,
   SZ = 2,
   SCHWAS = 4,
   VF = 16,
-  TH = 32
+  TH = 32,
+  ED = 64
 // Keep the stored All words value (8) distinct from every filter combination.
-const filters = VOWELS | SZ | SCHWAS | VF | TH
+const filters = VOWELS | SZ | SCHWAS | VF | TH | ED
 export function normalize(mask: number) {
   if (!Number.isInteger(mask) || mask < 1 || mask > filters || mask & ALL)
     return ALL
@@ -56,7 +57,7 @@ const spellings: Record<string, string> = {
   ɔɪ: 'oi oy',
   ɔ: 'o a aw au ough augh al',
   uː: 'u oo ou ew ue ui o oe ough',
-  iː: 'e ee ea ie ei i ey y eo',
+  iː: 'ee e ea ie ei i ey y eo',
   i: 'y i ie ey ee e ea',
   ɑ: 'o a au ah',
   æ: 'a',
@@ -121,14 +122,53 @@ function align(word: string, ipa: string) {
   return visit(0, 0)
 }
 
+// A spelling ending in "ed" alone is insufficient (red, hundred, wicked).
+// Check possible base spellings against the pronunciation without the ending.
+type Lexicon = Record<string, string[]>
+function pastEnding(word: string, ipa: string, index: Lexicon) {
+  // See has an irregular past, so seeing cannot validate seed.
+  if (!word.endsWith('ed') || word === 'seed') return
+  const sound = ipa.match(/(?<=[td])[ɪə]d$|[td]$/)?.[0]
+  if (!sound) return
+  const stem = ipa.slice(0, -sound.length)
+  const root = word.slice(0, -2)
+  const bases = [root, root + 'e']
+  if (root.endsWith('i')) bases.push(root.slice(0, -1) + 'y')
+  if (/([^aeiou])\1$/.test(root)) bases.push(root.slice(0, -1))
+  // Keep both e's in agreed. Require an attested -ing form to avoid feed.
+  if (word.endsWith('eed') && !Object.hasOwn(index, root + 'eing')) return
+  if (
+    bases.some(
+      (base) =>
+        Object.hasOwn(index, base) &&
+        index[base].some((p) => p.replace(/[ˈˌ]/g, '') === stem),
+    )
+  ) {
+    return { sound, stem, length: word.endsWith('eed') ? 1 : 2 }
+  }
+}
+
 export function focusParts(
   original: string,
   pronunciation: string,
   mask: number,
+  index: Lexicon,
 ): Part[] {
   const ipa = pronunciation.replace(/[ˈˌ]/g, '')
   if (original.length > 80) return []
   const word = original.toLowerCase().replaceAll('’', "'")
+  if (mask & ED) {
+    const ending = pastEnding(word, ipa, index)
+    if (ending) {
+      const prefix = original.slice(0, -ending.length)
+      const parts =
+        mask === ED ? [] : focusParts(prefix, ending.stem, mask & ~ED, index)
+      if (!parts.length) parts.push({ text: prefix, sound: false })
+      parts.push({ text: ending.sound, sound: true })
+      return parts
+    }
+    if (mask === ED) return []
+  }
   let step = align(word, ipa)
   const parts: Part[] = []
   let offset = 0
