@@ -78,7 +78,8 @@ async function ensureAudio() {
   })
 }
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message !== 'prepare-audio' || !sender.tab) return
+  if (message !== 'prepare-audio') return
+  if (!sender.tab && sender.url !== chrome.runtime.getURL('popup.html')) return
   opening ??= ensureAudio().finally(() => {
     opening = undefined
   })

@@ -12,6 +12,7 @@
 - [x] Automated Chrome checks, timing measurements and installation guide in README.md.
 - [x] Phonon 31M streaming playback with Easton replaces system speech. Verified generation, interruption, restore, and idle restart offline in Chrome for Testing.
 - [x] Phonon 40M English Q8 is the default in 0.3.0. Verified offline playback, interruption and idle restart. See IDEAS.md for the listening comparison.
+- [x] Version 0.4.0 adds the toolbar panel. Verified four offline voice previews, saved settings, word and passage playback after idle, and pitch retention on a test tone. All seven tests passed.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification

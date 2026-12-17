@@ -4,13 +4,10 @@ Save ideas here when we decide to come back to them. Include what prompted the i
 
 ## Phonon features we deferred
 
-We prioritized fast offline streaming. Phonon 40M already loads on conversion, streams Easton, and stops on request or restore. Chrome can release the audio document after silence. We retired system speech intentionally.
+We prioritized fast offline streaming. Phonon 40M already loads on conversion, streams the selected voice, and stops on request or restore. Chrome can release the audio document after silence. We retired system speech intentionally.
 
 | Idea | What to try | How to evaluate it |
 | --- | --- | --- |
-| Voice selection | Offer four US voices, two female and two male. Preview the same word and sentence in each. | Which voice is easiest to imitate? Does it stay clear on isolated words? |
-| Toolbar settings | Put previews and speed in the extension popup. Remember preferences locally and keep the hover card simple. | Restart Chrome and check that both playback buttons honor the chosen settings offline. |
-| Playback speed | Try 0.5×–1.5× with a 1× reset. Preserve pitch. | Slow down “design” and a full sentence. Listen for distorted consonants and unnatural rhythm. |
 | Instant replay | Cache recently heard words in memory for the active passage. Clear on restore and never write audio or page text to disk. | Compare repeated clicks with fresh synthesis. Target under 50 ms for replay and check that changing voices never replays the old voice. |
 | Resource use | Measure memory after listening, restoring, and leaving Chrome idle. Consider explicit cleanup if the browser retains too much. | Compare memory savings against the delay on the next click. |
 

@@ -30,8 +30,10 @@ test('offline reading and restore', async (t) => {
     let onset = null
     let finishedAtFirstFrame = false
     const stream = PhononTTS.prototype.stream
+    let voice
     let finished = false
     PhononTTS.prototype.stream = function(...args) {
+      voice = args[1].voice
       finished = false
       const result = stream.apply(this,args)
       result.done.then(()=>{finished=true},()=>{})
@@ -52,7 +54,7 @@ test('offline reading and restore', async (t) => {
       return start.call(this,time)
     }
     AudioContext.prototype.close = function(){
-      chrome.runtime.sendMessage({probe:true, frames, onset, first, gaps, finishedAtFirstFrame})
+      chrome.runtime.sendMessage({probe:true, voice, speed:preferences().speed, frames, onset, first, gaps, finishedAtFirstFrame})
       frames = first = gaps = next = 0
       onset = null
       return close.call(this)
@@ -86,7 +88,7 @@ test('offline reading and restore', async (t) => {
   const worker =
     context.serviceWorkers()[0] ??
     (await context.waitForEvent('serviceworker', { timeout: 5000 }))
-  const [command] = await worker.evaluate(() => chrome.commands.getAll())
+  const command = (await worker.evaluate(() => chrome.commands.getAll())).find(c => c.name === 'toggle-ipa')
   assert.equal(command.name, 'toggle-ipa')
   assert.ok(command.shortcut)
   const page = context.pages()[0]
@@ -296,6 +298,12 @@ test('offline reading and restore', async (t) => {
     el.textContent =
       'We need to design a better solution for our customers. '.repeat(12)
   })
+  const popup = await context.newPage()
+  await popup.goto(await worker.evaluate(() => chrome.action.getPopup({})))
+  await popup.getByRole('radio', { name: 'Juniper' }).check()
+  await popup.getByRole('slider').press('Home')
+  await popup.close()
+  await page.bringToFront()
   // Simulate Chrome retiring the offscreen document after a period of silence.
   await worker.evaluate(() => chrome.offscreen.closeDocument())
   await select()
@@ -309,6 +317,8 @@ test('offline reading and restore', async (t) => {
   await stop.waitFor({ state: 'hidden', timeout: 10000 })
   const design = await stats(4)
   assert.notEqual(design.onset, null)
+  assert.equal(design.voice, 'Juniper')
+  assert.equal(design.speed, 0.5)
   await passage.click({ timeout: 1500 })
   await waitPlaying()
   const longStart = await page.evaluate(() => window.clickedAt)
@@ -320,6 +330,8 @@ test('offline reading and restore', async (t) => {
     long.first - longStart,
     long,
   )
+  assert.equal(long.voice, 'Juniper')
+  assert.equal(long.speed, 0.5)
   assert.equal(long.finishedAtFirstFrame, false)
   assert.notEqual(long.onset, null)
   await trigger()
@@ -358,6 +370,5 @@ test('release folder loads without persistent website permissions', async (t) =>
     commands: await chrome.commands.getAll(),
   }))
   assert.deepEqual(result.permissions.origins, [])
-  assert.equal(result.commands[0].name, 'toggle-ipa')
-  assert.ok(result.commands[0].shortcut)
+  assert.ok(result.commands.find(c => c.name === 'toggle-ipa')?.shortcut)
 })

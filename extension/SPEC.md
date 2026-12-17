@@ -17,9 +17,15 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 
 ## Listening
 
-For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Click a known converted word to hear it immediately. Links and interactive controls retain their normal behavior. Modified clicks and drag selections do not request playback. Stream original English with the bundled Phonon 40M Easton voice. Begin playback as soon as speech frames are available. Use no system voice fallback. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
+For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Click a known converted word to hear it immediately. Links and interactive controls retain their normal behavior. Modified clicks and drag selections do not request playback. Stream original English with the selected offline Phonon 40M voice. Begin playback as soon as speech frames are available. Use no system voice fallback. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
+
+## Toolbar settings
+
+Offer four US voices (Easton by default, Micah, Zoey, Juniper), a consistent spoken preview with Stop, and a pitch-preserving 0.5×–1.5× speed slider with a 1× reset. Remember preferences locally. Use them for each new word, passage or preview. Changing a setting stops the preview.
 
 ## Acceptance checks
+
+- Preview all voices offline. Reopen the panel and check that voice and speed persist. Verify both settings after the audio document restarts.
 
 - Try “design” and the whole selection offline. Check Stop, restoration during playback, offline restart after idle, and playback starting before the full passage is generated.
 

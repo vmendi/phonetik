@@ -13,8 +13,14 @@ const large = selected === '40m'
 const model = large
   ? 'phonon-40m-en/resolve/7f272ab628805f627d4551034d9b7be3555723e9/'
   : 'phonon-31m-en/resolve/0a1604157a6c659480e779361a61f809451d0d49/'
-const voice =
-  'phonon-voices/resolve/48cc4f312168a83651a71485b58640f09ad4bc36/voices/LMDIYE0Oa377Qh6Z.safetensors'
+const voiceBase =
+  'phonon-voices/resolve/48cc4f312168a83651a71485b58640f09ad4bc36/voices/'
+const ids = {
+  'Easton.safetensors': 'LMDIYE0Oa377Qh6Z',
+  'Micah.safetensors': '40QrMVgAxFiUnP9f',
+  'Zoey.safetensors': 'NbpkqMVS3CJeq2j8',
+  'Juniper.safetensors': 'NIWIOv5vTi5eRMj8',
+}
 const files = {
   'model.q8.gguf': large
     ? 'f6acc8f43cb296be31341b4428a6f01b6402659cd0039b624c4aea224936cf95'
@@ -26,6 +32,12 @@ const files = {
     : 'b5d0f88353638370d94035b7d73d7d6577c0554d78f8d7ecfd40490aae39ae85',
   'Easton.safetensors':
     '45c582673cb20edb04ddcca2b5a8865ddfb0a82599efadb269021e87d20fbdd4',
+  'Micah.safetensors':
+    '0de1098d1051686a138d068e83ff09deb5053328bc74ec9541a1fdb90bfc24da',
+  'Zoey.safetensors':
+    '97c7f8c253413574406ab80dd23f49c3ebb2517163b00a9bf86b9c4cf43e7e23',
+  'Juniper.safetensors':
+    '444378eb06b7c492b86e8fc7d13e4db1a3c0cf3e68891a960bf6f0a41a13ef35',
   LICENSE: 'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4',
 }
 const terms = 'https://creativecommons.org/licenses/by-nc/4.0/legalcode.txt'
@@ -46,14 +58,10 @@ for (const [name, expected] of Object.entries(files)) {
       : name === 'LICENSE' && large
         ? 'https://huggingface.co/gradium/phonon-31m-en/resolve/0a1604157a6c659480e779361a61f809451d0d49/LICENSE'
         : 'https://huggingface.co/gradium/' +
-          (name === 'Easton.safetensors' ? voice : model + name)
+          (ids[name] ? voiceBase + ids[name] + '.safetensors' : model + name)
   sources.push(url)
   const path =
-    cache +
-    (large && name !== 'Easton.safetensors' && name !== 'LICENSE'
-      ? '40m/'
-      : '') +
-    name
+    cache + (large && !ids[name] && name !== 'LICENSE' ? '40m/' : '') + name
   let bytes
   if (existsSync(path)) bytes = readFileSync(path)
   else if (gated && process.env.PHONETIK_MODEL_DIR) {
@@ -89,9 +97,29 @@ writeFileSync(
     large
       ? 'Gradium Phonon 40M English, unchanged, CC BY-NC 4.0 (noncommercial use only)'
       : 'Gradium Phonon 31M English, Apache 2.0',
-    'Gradium Easton voice, Apache 2.0',
+    'Gradium Easton, Micah, Zoey and Juniper voices, Apache 2.0',
     ...sources,
   ].join('\n'),
 )
 // Keep native ES modules and the WASM worker together. No runtime CDN.
 cpSync('node_modules/phonon-tts', 'dist/phonon', { recursive: true })
+
+const core = 'node_modules/@soundtouchjs/core/'
+mkdirSync('dist/stretch', { recursive: true })
+for (const name of [
+  'Stretch',
+  'AbstractSamplePipe',
+  'FifoSampleBuffer',
+  'CircularSampleBuffer',
+]) {
+  cpSync(core + '.dist/' + name + '.js', 'dist/stretch/' + name + '.js')
+}
+cpSync(core + 'LICENSE', 'dist/stretch/LICENSE')
+writeFileSync(
+  'dist/settings.js',
+  'export const modelName = ' +
+    JSON.stringify('Phonon ' + selected.toUpperCase()) +
+    '\nexport const voices = ' +
+    JSON.stringify(Object.keys(ids).map((file) => file.split('.')[0])) +
+    '\n',
+)

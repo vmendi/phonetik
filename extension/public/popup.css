@@ -1,0 +1,156 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  width: 332px;
+  margin: 0;
+  background: #f7faf9;
+  color: #13323a;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+header,
+.line,
+footer,
+.ticks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  background: #112f39;
+  color: white;
+  font-size: 18px;
+  letter-spacing: -0.5px;
+  font-weight: 650;
+  padding: 14px 20px;
+  gap: 8px;
+  justify-content: start;
+}
+header span {
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: #b9f7de;
+}
+header span:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: #7decc8;
+}
+main {
+  padding: 18px 20px;
+}
+fieldset,
+legend {
+  padding: 0;
+  border: 0;
+  margin: 0;
+}
+legend,
+.line {
+  font-weight: 650;
+}
+#voices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+#voices label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+  padding: 11px 12px;
+  background: white;
+  border: 1px solid #cedbd8;
+  border-radius: 10px;
+  font-weight: 500;
+}
+#voices label:hover {
+  border-color: #37947d;
+}
+#voices label:has(:checked) {
+  background: #dcf8ee;
+  border-color: #0b8069;
+  color: #075f50;
+}
+input {
+  cursor: pointer;
+  accent-color: #097660;
+  margin: 0;
+}
+input[type='radio'] {
+  width: 16px;
+  height: 16px;
+}
+output {
+  color: #096b5a;
+  font-variant-numeric: tabular-nums;
+}
+#speed {
+  width: 100%;
+  margin: 12px 0 2px;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  border: none;
+}
+.ticks,
+footer {
+  font-size: 12px;
+  color: #4d676d;
+}
+#reset {
+  background: none;
+  color: #096b5a;
+  padding: 3px 8px;
+  font-weight: 600;
+}
+#reset:hover {
+  text-decoration: underline;
+}
+#preview {
+  margin-top: 18px;
+  width: 100%;
+  border-radius: 10px;
+  background: #123842;
+  color: white;
+  font-weight: 600;
+  padding: 12px;
+}
+#preview:hover {
+  background: #17505b;
+}
+#preview:before {
+  content: '';
+  display: inline-block;
+  margin-right: 9px;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 10px solid #90f5ce;
+  vertical-align: -1px;
+}
+#preview.active:before {
+  border: 0;
+  background: #90f5ce;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+[role='status']:not(:empty) {
+  margin-top: 8px;
+  font-size: 12px;
+}
+footer {
+  border-top: 1px solid #dce7e4;
+  padding: 11px 20px;
+}

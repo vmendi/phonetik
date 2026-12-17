@@ -1,6 +1,6 @@
 {
   "name": "phonetik",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Offline American IPA for selected text in Chrome",
   "scripts": {
     "test": "npm run build && node --test tests/*.test.mjs",
@@ -17,6 +17,7 @@
   },
   "private": true,
   "dependencies": {
+    "@soundtouchjs/core": "2.1.1",
     "phonon-tts": "0.9.0"
   }
 }

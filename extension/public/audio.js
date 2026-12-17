@@ -1,5 +1,8 @@
 import { PhononTTS } from './phonon/index.js'
 
+import { voices, preferences } from './preferences.js'
+import { adjustTempo } from './tempo.js'
+
 let loading
 function load() {
   return (loading ??= PhononTTS.load({
@@ -11,7 +14,9 @@ function load() {
       weights: { q8: './model/model.q8.gguf' },
       tokenizer: './model/tokenizer.json',
       config: './model/config.json',
-      voices: { Easton: './model/Easton.safetensors' },
+      voices: Object.fromEntries(
+        voices.map((name) => [name, './model/' + name + '.safetensors']),
+      ),
     },
   }).catch((error) => {
     loading = undefined
@@ -33,14 +38,16 @@ async function play(port, { text, id }) {
   if (current) finish(current)
   const job = (current = { port, id, abort: new AbortController() })
   try {
+    const { voice, speed } = preferences()
     const audio = (job.audio = new AudioContext({ latencyHint: 'interactive' }))
     const [model] = await Promise.all([load(), audio.resume()])
     if (current !== job) return
     let next = 0
     let pending = 0
     let generated = false
-    const stream = model.stream(text, { signal: job.abort.signal })
-    for await (const samples of skipQuietStart(stream, model.sampleRate)) {
+    const stream = model.stream(text, { voice, signal: job.abort.signal })
+    const trimmed = skipQuietStart(stream, model.sampleRate)
+    for await (const samples of adjustTempo(trimmed, model.sampleRate, speed)) {
       if (current !== job) return
       const buffer = audio.createBuffer(1, samples.length, model.sampleRate)
       buffer.copyToChannel(samples, 0)
@@ -65,7 +72,12 @@ async function play(port, { text, id }) {
 }
 
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name !== 'phonetik-audio' || !port.sender?.tab) return
+  if (port.name !== 'phonetik-audio') return
+  if (
+    !port.sender?.tab &&
+    port.sender?.url !== chrome.runtime.getURL('popup.html')
+  )
+    return
   port.onDisconnect.addListener(() => {
     if (current?.port === port) {
       current.port = null
