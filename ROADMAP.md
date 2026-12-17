@@ -19,6 +19,7 @@
 - [x] Version 0.7.0 adds toolbar page conversion and removal. Verified filter replacement, scroll position, dynamic additions and restoration in Chrome. All ten tests passed.
 - [x] Version 0.7.1 adds V and F to both Sound Focus menus. Verified standalone and combined filters. All ten tests passed.
 - [x] Version 0.7.2 adds voiced and unvoiced TH to both Sound Focus menus. Verified /ð/ and /θ/ alone and with other filters. All ten tests passed.
+- [x] Version 0.7.3 groups /ə/, /ʌ/ and /ɚ/ under Schwas. Verified *above*, *handcuffs* and *butter*. All ten tests passed.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification

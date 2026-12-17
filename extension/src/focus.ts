@@ -139,7 +139,7 @@ export function focusParts(
     const vowel = vowels.has(phone) || phone === 'juː' || phone === 'jʊ'
     const match = Boolean(
       (mask & VOWELS && vowel) ||
-        (mask & SCHWAS && (phone === 'ə' || phone === 'ɚ')) ||
+        (mask & SCHWAS && ['ə', 'ʌ', 'ɚ'].includes(phone)) ||
         (mask & TH && (phone === 'ð' || phone === 'θ')) ||
         (mask & VF && (phone === 'v' || phone === 'f')) ||
         (mask & SZ && ['s', 'z', 'ks', 'ɡz'].includes(phone)),

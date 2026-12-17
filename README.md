@@ -21,7 +21,7 @@ Open Phonetik in the Chrome toolbar and click **Add IPA to page**. No selection 
 
 ## Sound Focus
 
-Select text, click the arrow beside **Add**, untick **All words**, choose one or more sounds and click **Apply**. Try **S and Z** on “design” to see de**z**ign. Try **V and F** on “of” and “phone” to see o**v** and **f**one. **Voiced and unvoiced TH** marks **ð**is in “this” and **θ**ink in “think”. The mint background also marks sounds whose spelling stays the same. **Vowels** includes **Schwas** (ə and ɚ). Choose **All words** again for full IPA.
+Select text, click the arrow beside **Add**, untick **All words**, choose one or more sounds and click **Apply**. Try **S and Z** on “design” to see de**z**ign. Try **V and F** on “of” and “phone” to see o**v** and **f**one. **Voiced and unvoiced TH** marks **ð**is in “this” and **θ**ink in “think”. The mint background also marks sounds whose spelling stays the same. **Vowels** includes **Schwas** (ə, ʌ and ɚ). Choose **All words** again for full IPA.
 
 Add, the shortcut and the context menu reuse your last choice. The storage permission lets the extension save that choice locally. No selected text is saved. Focus uses the first dictionary pronunciation. Matching letters to sounds is approximate, and words without a complete match stay unchanged.
 

@@ -37,7 +37,7 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     [SZ, 'S and Z', 's · z'],
     [VF, 'V and F', 'v · f'],
     [TH, 'Voiced and unvoiced TH', 'ð · θ'],
-    [SCHWAS, 'Schwas', 'ə · ɚ'],
+    [SCHWAS, 'Schwas', 'ə · ʌ · ɚ'],
   ] as const) {
     const label = document.createElement('label')
     const input = document.createElement('input')
