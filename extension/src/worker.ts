@@ -65,3 +65,26 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.commands.onCommand.addListener((name, tab) => {
   if (name === 'toggle-ipa') void toggle(tab)
 })
+
+// One audio document serves all tabs. Chrome can retire it after silence.
+let opening: Promise<void> | undefined
+async function ensureAudio() {
+  if (await chrome.offscreen.hasDocument()) return
+  await chrome.offscreen.createDocument({
+    url: 'audio.html',
+    reasons: [chrome.offscreen.Reason.AUDIO_PLAYBACK],
+    justification:
+      'Stream locally generated pronunciation audio when requested.',
+  })
+}
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message !== 'prepare-audio' || !sender.tab) return
+  opening ??= ensureAudio().finally(() => {
+    opening = undefined
+  })
+  opening.then(
+    () => reply(true),
+    () => reply(false),
+  )
+  return true
+})

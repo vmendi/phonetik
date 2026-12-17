@@ -19,20 +19,52 @@ test('offline reading and restore', async (t) => {
   const manifest = JSON.parse(readFileSync(dir + '/manifest.json'))
   manifest.host_permissions = ['https://example.org/*']
   writeFileSync(dir + '/manifest.json', JSON.stringify(manifest))
-  // Instrument only the isolated test reader. No audio leaves the fixture.
-  const reader = dir + '/reader.js'
-  writeFileSync(reader, `
-    const local = { name: 'Samantha', localService: true, lang: 'en-US' }
-    const remote = { name: 'Online', localService: false, lang: 'en-US' }
-    speechSynthesis.getVoices = () => document.body.hasAttribute('no-local') ? [remote] : [remote, local]
-    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
-    speechSynthesis.speak = u => document.body.dataset.spoken = u.voice.name + '|' + u.text
-    speechSynthesis.cancel = () => delete document.body.dataset.spoken
-  ;` + readFileSync(reader))
+  // Probe only the test copy. Count real PCM frames without storing the sound.
+  const audio = dir + '/audio.js'
+  writeFileSync(
+    audio,
+    `
+    const start = AudioBufferSourceNode.prototype.start
+    const close = AudioContext.prototype.close
+    let frames = 0
+    let onset = null
+    let finishedAtFirstFrame = false
+    const stream = PhononTTS.prototype.stream
+    let finished = false
+    PhononTTS.prototype.stream = function(...args) {
+      finished = false
+      const result = stream.apply(this,args)
+      result.done.then(()=>{finished=true},()=>{})
+      return result
+    }
+    let first = 0
+    let gaps = 0
+    let next = 0
+    AudioBufferSourceNode.prototype.start = function(time) {
+      if (!frames++) {
+        first = Date.now()
+        finishedAtFirstFrame = finished
+      }
+      if (time - next > 0.002 && next) gaps++
+      next = time + this.buffer.duration
+      const sample = this.buffer.getChannelData(0).findIndex(v=>Math.abs(v)>0.01)
+      if(sample>=0 && onset===null) onset = Math.round((time+sample/this.buffer.sampleRate)*1000)
+      return start.call(this,time)
+    }
+    AudioContext.prototype.close = function(){
+      chrome.runtime.sendMessage({probe:true, frames, onset, first, gaps, finishedAtFirstFrame})
+      frames = first = gaps = next = 0
+      onset = null
+      return close.call(this)
+    }
+  ` + readFileSync(audio, 'utf8'),
+  )
   const script = dir + '/worker.js'
   writeFileSync(
     script,
     `
+    globalThis.stats = []
+    chrome.runtime.onMessage.addListener(msg=>{if(msg.probe) globalThis.stats.push(msg)})
     for (const [key,event] of Object.entries({menu:chrome.contextMenus.onClicked,shortcut:chrome.commands.onCommand})) {
       const add = event.addListener.bind(event)
       event.addListener = fn => {globalThis[key] = fn; add(fn)}
@@ -135,7 +167,8 @@ test('offline reading and restore', async (t) => {
   assert.equal(await page.locator('em').innerText(), 'dɪˈzaɪn')
   const read = page.getByText('rɛd', { exact: true }).last()
   const unknown = page.locator('article').getByText('Zzqqvxx', { exact: true })
-  const background = (word) => word.evaluate(el => getComputedStyle(el).backgroundColor)
+  const background = (word) =>
+    word.evaluate((el) => getComputedStyle(el).backgroundColor)
   const normal = await background(read)
   await unknown.hover({ timeout: 1500 })
   const highlight = await background(unknown)
@@ -160,20 +193,61 @@ test('offline reading and restore', async (t) => {
     /riːd/,
   )
   const word = page.getByRole('button', { name: 'Hear word' })
-  const spoken = () => page.locator('body').getAttribute('data-spoken')
+  const status = page.getByRole('status')
+  const passage = page.getByRole('button', { name: 'Hear passage' })
+  const stop = page.getByRole('button', { name: 'Stop' })
+  const waitPlaying = async () => {
+    await page
+      .getByRole('status')
+      .filter({ hasText: /Playing|failed/ })
+      .waitFor({ timeout: 10000 })
+    assert.match(await status.innerText(), /Playing/)
+  }
+  const stats = async (count) => {
+    for (let i = 0; i < 100; i++) {
+      const result = await worker.evaluate(() => globalThis.stats)
+      if (result.length >= count) return result[count - 1]
+      await page.waitForTimeout(20)
+    }
+    assert.fail('Playback did not close')
+  }
+  await page.evaluate(() => {
+    document.addEventListener(
+      'click',
+      () => {
+        window.clickedAt = Date.now()
+      },
+      true,
+    )
+  })
   await word.click({ timeout: 1500 })
-  assert.equal(await spoken(), 'Samantha|read')
+  await waitPlaying()
   assert.equal(await background(read), highlight)
-  await page.getByRole('button', { name: 'Hear passage' }).click({ timeout: 1500 })
-  assert.equal(await spoken(), 'Samantha|The design of the system. I read, Zzqqvxx! Don’t.')
-  await page.getByRole('button', { name: 'Stop' }).click({ timeout: 1500 })
-  assert.equal(await spoken(), null)
-  await page.evaluate(() => document.body.setAttribute('no-local', ''))
-  await word.click({ timeout: 1500 })
-  assert.equal(await spoken(), null)
-  assert.match(await page.getByRole('status').innerText(), /No offline/)
-  await page.evaluate(() => document.body.removeAttribute('no-local'))
-  await word.click({ timeout: 1500 })
+  await stop.waitFor({ state: 'hidden', timeout: 10000 })
+  const wordResult = await stats(1)
+  assert.notEqual(wordResult.onset, null)
+  console.log(
+    'word click to scheduling ms',
+    wordResult.first - (await page.evaluate(() => window.clickedAt)),
+    wordResult,
+  )
+
+  await passage.click({ timeout: 1500 })
+  await waitPlaying()
+  const passageStart = await page.evaluate(() => window.clickedAt)
+  await page.waitForTimeout(250)
+  await stop.click({ timeout: 1500 })
+  const passageResult = await stats(2)
+  console.log(
+    'passage click to scheduling ms',
+    passageResult.first - passageStart,
+    passageResult,
+  )
+  assert.ok(passageResult.frames > 1)
+  assert.equal(passageResult.finishedAtFirstFrame, false)
+  assert.notEqual(passageResult.onset, null)
+  await passage.click({ timeout: 1500 })
+  await waitPlaying()
   await page.keyboard.press('Escape')
   await page.locator('a').click({ timeout: 1500 })
   assert.match(page.url(), /#test/)
@@ -182,7 +256,7 @@ test('offline reading and restore', async (t) => {
     getSelection().selectAllChildren(document.querySelector('a')),
   )
   assert.equal((await trigger('shortcut')).title, 'Convert to IPA')
-  assert.equal(await spoken(), null)
+  await stats(3)
   assert.equal(await page.locator('article').innerHTML(), original)
   assert.ok(
     await page.evaluate(() => window.link === document.querySelector('a')),
@@ -219,6 +293,33 @@ test('offline reading and restore', async (t) => {
     el.textContent =
       'We need to design a better solution for our customers. '.repeat(12)
   })
+  // Simulate Chrome retiring the offscreen document after a period of silence.
+  await worker.evaluate(() => chrome.offscreen.closeDocument())
+  await select()
+  await trigger()
+  await page
+    .getByText('dɪˈzaɪn', { exact: true })
+    .first()
+    .hover({ timeout: 2000 })
+  await word.click({ timeout: 1500 })
+  await waitPlaying()
+  await stop.waitFor({ state: 'hidden', timeout: 10000 })
+  const design = await stats(4)
+  assert.notEqual(design.onset, null)
+  await passage.click({ timeout: 1500 })
+  await waitPlaying()
+  const longStart = await page.evaluate(() => window.clickedAt)
+  await page.waitForTimeout(500)
+  await stop.click({ timeout: 1500 })
+  const long = await stats(5)
+  console.log(
+    '120-word passage click to scheduling ms',
+    long.first - longStart,
+    long,
+  )
+  assert.equal(long.finishedAtFirstFrame, false)
+  assert.notEqual(long.onset, null)
+  await trigger()
   const times = []
   for (let i = 0; i < 10; i++) {
     await select()

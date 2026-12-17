@@ -9,10 +9,13 @@
 - [x] Hover details, variants, unknown markers, partial selections and multi-paragraph restoration.
 - [x] Highlight the word associated with the hover card. Chrome tests verify moving between words, using audio controls and clearing the highlight on dismissal.
 - [x] Automated Chrome checks, timing measurements and installation guide in README.md.
-- [x] Offline word and passage playback. Browser tests simulate voice selection and stopping. A separate offline Chrome for Testing run received a real Samantha completion event for “design”. Listening quality remains unverified.
+- [x] Phonon 31M streaming playback with Easton replaces system speech. Verified generation, interruption, restore, and idle restart offline in Chrome for Testing.
+- [ ] Later, add four US voices with previews and speed controls in the toolbar popup.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification
+
+On an Apple M5 Pro in headless Chrome 160, an offline clean-build run scheduled the first audio after 188 ms for the first word and 55 ms for a warm 120-word passage. The passage began scheduling before synthesis completed. Measurements exclude the audio device, and voice quality still needs listening feedback.
 
 Chrome for Testing 160 on Apple M5 Pro loaded the unmodified unpacked folder and registered the shortcut without permanent site access. Offline callback tests used an instrumented copy as described in README.md. An initial short selection took 47 ms including dictionary startup. Ten warm conversions of a 120-word paragraph took approximately 2 ms each, measured from handler invocation through the menu update after DOM replacement, excluding browser UI and paint.
 

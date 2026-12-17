@@ -54,6 +54,7 @@ function tooltip(sections: string[]) {
         ? variants.map((v) => '/' + v + '/').join('  ·  ')
         : 'No dictionary entry',
     )
+    if (variants.length) audio.warm()
     if (variants.length) audio.controls(box, original, passage ??= sections.join('').replace(/\s+/g, ' ').trim())
     document.documentElement.append(host)
     host.showPopover()
@@ -72,7 +73,7 @@ function tooltip(sections: string[]) {
       'important',
     )
   }
-  return { show, hide, leave, stop: audio.stop }
+  return { show, hide, leave, warm: audio.warm, dispose: audio.dispose }
 }
 
 function convert() {
@@ -155,11 +156,12 @@ function convert() {
     changes.push({ node: n, wrapper, rendered: wrapper.textContent! })
   }
   if (!changes.length) return
+  tip.warm()
   selection.removeAllRanges()
   for (const { node, wrapper } of changes) node.replaceWith(wrapper)
   document.addEventListener('scroll', tip.hide, true)
   return () => {
-    tip.stop()
+    tip.dispose()
     tip.hide()
     document.removeEventListener('scroll', tip.hide, true)
     for (const { node, wrapper, rendered } of changes) {

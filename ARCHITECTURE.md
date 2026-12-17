@@ -10,7 +10,7 @@ Use Manifest V3, TypeScript and Vite. Route the context menu and one configurabl
 
 Build a local index from a pinned CMU Pronouncing Dictionary release. Preserve ordered variants. Document the ARPAbet mapping, syllable stress placement and rhotic vowel conventions with examples before generating the index. Use broad learner-friendly American IPA. Dictionary entries cannot reliably predict reductions, flaps or contextual readings. Use Cambridge as a presentation reference only.
 
-Keep lookup pure. Return original spelling, distinct IPA alternatives and unknown status. Compare normalized tokens while preserving exact source offsets. Keep punctuation outside replacements. No remote services, runtime downloads or model calls.
+Keep lookup pure. Return original spelling, distinct IPA alternatives and unknown status. Compare normalized tokens while preserving exact source offsets. Keep punctuation outside replacements. No remote services or runtime downloads. IPA lookup remains independent of audio synthesis.
 
 ## Rendering and restoration
 
@@ -32,4 +32,6 @@ The standalone Swift app in `recorder/` uses AppKit and AVFoundation. It records
 
 ## Offline listening
 
-The reader uses Web Speech synthesis with an explicit localService US English voice, preferring Samantha. Wait for voice discovery and fail visibly if unavailable. Never use an unspecified voice. Only keep original readable text in page memory. The voice interprets spelling independently of dictionary variants. No new permissions or dependencies.
+Phonon 31M English (Q8) with Easton is the only voice. The build pins Gradium revisions and SHA-256 hashes in extension/scripts/package-voice.mjs. Model and voice are Apache 2.0. The phonon-tts 0.9.0 browser runtime (MIT or Apache 2.0) supplies the streaming API and WASM worker. The extension CSP allows packaged WebAssembly and restricts fetches to its own origin.
+
+The offscreen permission gives the extension one shared audio document independent of website scripts. Start loading on conversion and reconnect on hover or play after Chrome retires the document. Only explicit playback sends text through an internal port. The renderer schedules PCM frames on the Web Audio clock, keeping 30 ms before detected speech. Stop, replacement, restore or a disconnected tab abort generation and close the audio context. No text or audio is persisted.

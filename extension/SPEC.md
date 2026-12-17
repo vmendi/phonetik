@@ -17,11 +17,11 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 
 ## Listening
 
-For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Only play on request. Read original English with a local US voice. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
+For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Only play on request. Stream original English with the bundled Phonon 31M Easton voice. Begin playback as soon as speech frames are available. Use no system voice fallback. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
 
 ## Acceptance checks
 
-- Try “design” and the whole selection offline. Check Stop, restoration during playback, and an unavailable local voice.
+- Try “design” and the whole selection offline. Check Stop, restoration during playback, offline restart after idle, and playback starting before the full passage is generated.
 
 - Load the unpacked build in Chrome. Try one paragraph and a selection spanning paragraphs on an ordinary article.
 - Verify both activation methods and both restore methods. Test Escape, normal clicks and changed selections.

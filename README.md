@@ -21,13 +21,13 @@ Select the following sentence on an ordinary webpage, or use any paragraph with 
 
 You should see “design” as **dɪˈzaɪn**. Hover over it for the spelling. A dotted underline on “read” reveals **/rɛd/** and **/riːd/**. A tan dashed underline marks an unknown word, which keeps its spelling.
 
-Hover over **dɪˈzaɪn** and choose **Hear word** or **Hear passage**. Hover again to stop playback. Chrome uses a local US English system voice, preferring Samantha on macOS. If none is available, install a US English system voice and restart Chrome. The voice reads the original English and may choose a different pronunciation of “read” than the IPA shown.
+Hover over **dɪˈzaɪn** and choose **Hear word** or **Hear passage**. Hover again to stop playback. Phonon 31M streams audio on the device using Easton, a US English voice. The model starts loading when you convert text. The first request after an idle period may take a little longer. Starting another request stops the previous one across tabs. The voice reads the original English and may choose a different pronunciation of “read” than the IPA shown.
 
 The first dictionary pronunciation may be wrong for a sentence. CMUdict gives “of” as /ʌv/ even where you might hear /əv/. The transcription uses approximate syllable boundaries and does not predict connected speech. Some proper names and contractions have no entry.
 
 ## Scope and privacy
 
-- The extension uses activeTab and scripting to run on demand in the main page, and contextMenus for the right-click action. It requests no permanent website access. No network calls, accounts, analytics or saved passages.
+- The extension uses activeTab and scripting to run on demand in the main page, contextMenus for the right-click action and offscreen for local audio playback. It requests no permanent website access. No network calls, accounts, analytics or saved passages.
 - Converted text is visible to the page like other page content. A site that rewrites its own article may remove the conversion. Refreshing the page clears the conversion.
 - Designed for ordinary webpage text. Editors, browser pages, the Chrome Web Store, PDF viewers, frames and shadow DOM are outside the supported scope. Only fully selected words within a text node are handled reliably. Words split by inline markup can be misread.
 - Layout can reflow. Converted words use local Arial or Helvetica with sans-serif fallback.
@@ -44,7 +44,7 @@ npx playwright install chromium --no-shell
 npm test
 ```
 
-The build type-checks TypeScript, bundles the worker and reader, and generates the offline index in dist. The build includes the CMU and ISC notices from public. To regenerate icons with Playwright, run `node scripts/icons.mjs` before building.
+The build type-checks TypeScript, bundles the worker and reader, and generates the offline index in dist. The first build after npm ci also downloads pinned Gradium Phonon weights and the Easton voice from Hugging Face. The build checks SHA-256 hashes and caches files under node_modules/.cache/phonon. The installed extension uses only packaged assets. See dist/model and dist/phonon for license notices. The build includes the CMU and ISC notices from public. To regenerate icons with Playwright, run `node scripts/icons.mjs` before building.
 
 The browser tests use a temporary profile. One test loads the unmodified release. The interaction test invokes the registered callbacks in a temporary copy with access to a synthetic test origin. Native Chrome menus and physical shortcuts require a separate hands-on check. To exercise three paragraphs from a trusted local article snapshot, run `ARTICLE_HTML=/path/to/article.html node --test tests/browser.test.mjs` after building.
 

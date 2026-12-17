@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Phonetik",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
@@ -10,12 +10,25 @@
   },
   "minimum_chrome_version": "120",
   "description": "For English learners. Read selected text in American IPA and hear words or passages with an offline US English voice.",
-  "permissions": ["contextMenus", "scripting", "activeTab"],
-  "background": { "service_worker": "worker.js" },
+  "permissions": [
+    "contextMenus",
+    "scripting",
+    "activeTab",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
   "commands": {
     "toggle-ipa": {
-      "suggested_key": { "default": "Alt+Shift+P", "mac": "Alt+Shift+P" },
+      "suggested_key": {
+        "default": "Alt+Shift+P",
+        "mac": "Alt+Shift+P"
+      },
       "description": "Convert selected text to IPA or restore the original"
     }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self'"
   }
 }
