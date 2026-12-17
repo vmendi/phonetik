@@ -15,6 +15,10 @@ See the [roadmap](ROADMAP.md) for current work and [ideas and observations](IDEA
 
 If the shortcut is unassigned or conflicts with another extension, set it in `chrome://extensions/shortcuts`. After rebuilding, click the extension's reload button at `chrome://extensions` and refresh any previously converted tabs.
 
+## Convert a whole page
+
+Open Phonetik in the Chrome toolbar and click **Add IPA to page**. No selection is needed. The arrow opens the same Sound Focus choices as the selection menu. Applying a filter replaces all earlier annotations on the page. Click Add again to include newly loaded text. **Remove IPA from page** restores all conversions, including individual selections. Reloading clears the annotations and keeps your preferred filter.
+
 ## Sound Focus
 
 Select text, click the arrow beside **Add**, untick **All words**, choose one or more sounds and click **Apply**. Try **S and Z** on “design” to see de**z**ign. The mint background also marks sounds whose spelling stays the same. **Vowels** includes **Schwas** (ə and ɚ). Choose **All words** again for full IPA.

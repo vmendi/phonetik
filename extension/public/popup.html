@@ -5,6 +5,7 @@
     <title>Phonetik settings</title>
     <link rel="stylesheet" href="popup.css" />
     <script type="module" src="popup.js"></script>
+    <script type="module" src="page-actions.js"></script>
   </head>
   <body>
     <header>
@@ -13,6 +14,16 @@
       >
     </header>
     <main>
+      <section id="page">
+        <div class="line">This page <small id="mode"></small></div>
+        <div id="split">
+          <button id="add" aria-label="Add IPA to page">Add IPA to page</button>
+        </div>
+        <button id="remove" aria-label="Remove IPA from page">
+          Remove IPA from page
+        </button>
+        <div id="result" aria-live="polite"></div>
+      </section>
       <fieldset>
         <legend>US English voice</legend>
         <div id="voices"></div>

@@ -6,6 +6,8 @@ The Chrome extension lives in `extension/`. All extension paths and commands bel
 
 Use Manifest V3, TypeScript and Vite. Route the selection menu, context menu and shortcut through the same toggle logic. The automatic menu needs a static top-frame content script on HTTP and HTTPS pages. This replaces activeTab and scripting. The service worker supplies packaged lexicon JSON only on first conversion. Selection text stays local. A weak map recovers original spellings for selected IPA words. Track IPA spans in a weak set separate from unknown words. Reuse a wrapper per original text node across additions. Restore only selected spans and return the original text node after its last annotation is removed, preserving intervening site edits. All selections share one hover card. Read current tab state when deciding which action applies.
 
+The toolbar sends page commands to frame zero of the active tab without extra permissions. Build its entry separately so shared Sound Focus code creates no module imports in the classic content script. Restore existing annotations before converting a detached body range. Use the original text node as the hover playback passage to avoid reading the entire page. Adjust scroll for reflow using a visible block when available.
+
 ## Pronunciation
 
 Build a local index from a pinned CMU Pronouncing Dictionary release. Preserve ordered variants. Document the ARPAbet mapping, syllable stress placement and rhotic vowel conventions with examples before generating the index. Use broad learner-friendly American IPA. Dictionary entries cannot reliably predict reductions, flaps or contextual readings. Use Cambridge as a presentation reference only.

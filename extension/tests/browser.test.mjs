@@ -538,3 +538,62 @@ test('release selection menu on ordinary web pages', async (t) => {
   await page.waitForTimeout(180)
   assert.equal(await button('Add').count(), 0)
 })
+
+test('toolbar applies and replaces page IPA without selecting text', async (t) => {
+  const dir = process.cwd() + '/dist'
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--disable-extensions-except=' + dir, '--load-extension=' + dir],
+  })
+  t.after(() => context.close())
+  const worker =
+    context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
+  const page = context.pages()[0]
+  await page.route('https://example.org/', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><p>design <a href="#test">system</a></p><button>design</button><div contenteditable>design</div><div hidden>design</div><section style="margin-top:1400px;height:1400px">design</section>',
+    }),
+  )
+  await page.goto('https://example.org/')
+  await context.setOffline(true)
+  const popup = await context.newPage()
+  popup.setDefaultTimeout(4000)
+  await popup.goto(await worker.evaluate(() => chrome.action.getPopup({})))
+  await page.bringToFront()
+  await page.evaluate(() => scrollTo(0, 1350))
+  const click = (name) =>
+    popup.getByRole('button', { name, exact: true }).click()
+  const run = async (name, expected) => {
+    await click(name)
+    await popup
+      .waitForFunction(
+        (text) => document.querySelector('#result').textContent === text,
+        expected,
+      )
+      .catch(async (e) => {
+        throw Error((await popup.locator('#result').innerText()) || e.message)
+      })
+  }
+  const add = () => run('Add IPA to page', 'IPA applied to this page.')
+  const html = () => page.locator('body').innerHTML()
+  const before = await html()
+  await add()
+  assert.equal(await page.locator('p').innerText(), 'dɪˈzaɪn ˈsɪstəm')
+  assert.equal(await page.locator('section').innerText(), 'dɪˈzaɪn')
+  assert.equal(await page.locator('button,div').locator('span').count(), 0)
+  await click('Sound Focus')
+  await popup.getByLabel('All words').uncheck()
+  await popup.getByLabel('S and Z').check()
+  await run('Apply', 'IPA applied to this page.')
+  assert.equal(await page.locator('p').innerText(), 'dezign system')
+  assert.equal(await page.evaluate(() => scrollY), 1350)
+  await page.evaluate(() => document.body.append('design'))
+  assert.ok((await html()).endsWith('design'))
+  await add()
+  assert.ok((await page.locator('body').textContent()).endsWith('dezign'))
+  await run('Remove IPA from page', 'Original text restored.')
+  assert.equal(await html(), before + 'design')
+  assert.equal(await page.evaluate(() => scrollY), 1350)
+})

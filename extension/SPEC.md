@@ -15,6 +15,10 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Allow multiple conversions. Add converts fully selected plain words and skips existing annotations. Remove restores each converted word touched by the selection, leaving all other words intact. The shortcut and context menu restore selected IPA if present, otherwise convert the selection. With no selection they restore all annotations.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
 
+## Toolbar page actions
+
+Add IPA to page replaces previous annotations using the shared Sound Focus choice across eligible top-level body text, regardless of selection. Remove IPA from page restores all annotations. Preserve the reading position and page interactions. Skip hidden text, editable areas and buttons. Verify switching filters, restoring links and including dynamically appended text only on the next Add. Never automatically reapply after navigation.
+
 ## Sound Focus
 
 The arrow beside Add opens checkboxes and Apply. Default to All words (full IPA), which includes and disables the other choices. Combine Vowels, S and Z, and Schwas by union. Vowels includes and disables Schwas (ə and ɚ). Disable Apply for an empty choice. Remember the applied choice locally for all conversion entry points.

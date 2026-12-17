@@ -1,10 +1,10 @@
 {
   "name": "phonetik",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Offline American IPA for selected text in Chrome",
   "scripts": {
     "test": "npm run build && node --test tests/*.test.mjs",
-    "build": "tsc --noEmit && vite build && node scripts/build-dictionary.mjs && node scripts/package-voice.mjs",
+    "build": "tsc --noEmit && vite build && vite build --mode popup && node scripts/build-dictionary.mjs && node scripts/package-voice.mjs",
     "prebuild": "node scripts/package-voice.mjs --prepare"
   },
   "type": "module",

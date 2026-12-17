@@ -1,0 +1,62 @@
+import { focusMenu, savedFocus } from './focus-menu'
+import { ALL, SZ, VOWELS, SCHWAS } from './focus'
+
+const section = document.querySelector<HTMLElement>('#page')!
+const add = document.querySelector<HTMLButtonElement>('#add')!
+const remove = document.querySelector<HTMLButtonElement>('#remove')!
+const result = document.querySelector('#result')!
+const focus = focusMenu(
+  (mask) => run('page-add', mask),
+  () => {},
+)
+document.querySelector('#split')!.append(focus.arrow)
+section.append(focus.panel)
+function display(mask: number) {
+  document.querySelector('#mode')!.textContent =
+    mask === ALL
+      ? 'All words'
+      : [
+          mask & VOWELS && 'Vowels',
+          mask & SZ && 'S and Z',
+          mask & SCHWAS && 'Schwas',
+        ]
+          .filter(Boolean)
+          .join(' + ')
+}
+void savedFocus().then(display)
+add.onclick = () => run('page-add')
+remove.onclick = () => run('page-remove')
+document.addEventListener('click', (e) => {
+  if (e.target !== focus.arrow && !focus.panel.contains(e.target as Node))
+    focus.close()
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !focus.panel.hidden) {
+    e.preventDefault()
+    focus.close()
+    focus.arrow.focus()
+  }
+})
+async function run(action: 'page-add' | 'page-remove', mask?: number) {
+  focus.close()
+  add.disabled = remove.disabled = focus.arrow.disabled = true
+  result.textContent = action === 'page-add' ? 'Adding IPA…' : 'Restoring text…'
+  try {
+    mask ??= await savedFocus()
+    display(mask)
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+    if (tab?.id === undefined) throw new Error()
+    const reply = await chrome.tabs.sendMessage(
+      tab.id,
+      { action, mask },
+      { frameId: 0 },
+    )
+    if (typeof reply !== 'string') throw new Error()
+    result.textContent = reply
+  } catch {
+    result.textContent =
+      'Open a regular webpage or refresh the tab and try again.'
+  } finally {
+    add.disabled = remove.disabled = focus.arrow.disabled = false
+  }
+}

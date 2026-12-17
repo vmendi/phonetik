@@ -16,6 +16,7 @@
 - [x] Version 0.5.0 adds the automatic selection menu. Verified mouse selection, Add, Remove, Hear, Stop, original spelling for IPA audio and editable-field exclusion offline.
 - [x] Version 0.5.1 scopes Add and Remove to selected words. Verified mixed selections, repeated words, incremental conversions and link restoration.
 - [x] Version 0.6.0 adds Sound Focus. Verified sound matching, combined filters, saved choices, full IPA and selective removal. All nine tests passed.
+- [x] Version 0.7.0 adds toolbar page conversion and removal. Verified filter replacement, scroll position, dynamic additions and restoration in Chrome. All ten tests passed.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification

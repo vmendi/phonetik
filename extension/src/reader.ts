@@ -101,16 +101,21 @@ function tooltip() {
   }
 }
 
-function convert(index: Index, mask: number) {
-  const selection = getSelection()
-  if (!selection?.rangeCount || selection.isCollapsed || !document.body) return
-  const range = selection.getRangeAt(0)
+function convert(index: Index, mask: number, range: Range, wholePage = false) {
   const root = range.commonAncestorContainer
   if (!document.body.contains(root)) return
-  const passage = english(range, originals)
+  const selectionText = wholePage ? undefined : english(range, originals)
   const changes: { node: Text; replacement: Node }[] = []
   for (const { node: n, parent, start, end } of selectedText(range)) {
     if (originals.has(parent)) continue
+    if (
+      wholePage &&
+      parent.closest(
+        'noscript,template,[inert],[aria-hidden="true"],[role="button"],[role="textbox"],[contenteditable]',
+      )
+    )
+      continue
+    const passage = selectionText ?? n.data.trim()
     const tokens = words(n.data, start, end, index)
     if (!tokens.length) continue
     const wrapper = document.createDocumentFragment()
@@ -200,7 +205,7 @@ function convert(index: Index, mask: number) {
     document.addEventListener('scroll', tip.hide, true)
   }
   tip.warm()
-  selection.removeAllRanges()
+  getSelection()?.removeAllRanges()
   for (const { node, replacement } of changes) node.replaceWith(replacement)
 }
 
@@ -271,7 +276,7 @@ async function toggle(action?: 'add' | 'remove', mask?: number) {
       mask ??= await savedFocus()
       index ??= JSON.parse(await chrome.runtime.sendMessage('dictionary'))
       if (index && selection.rangeCount && selection.getRangeAt(0) === range)
-        convert(index, mask)
+        convert(index, mask, range)
     }
   } finally {
     busy = false
@@ -295,7 +300,50 @@ document.addEventListener('selectionchange', () => {
   clearTimeout(menuTimer)
   if (wrappers.size) menuTimer = window.setTimeout(refreshMenu, 80)
 })
+// Keep the visible block in place even if earlier paragraphs wrap differently.
+async function changePage(add: boolean, mask: number) {
+  if (busy || !document.body) return 'Page is busy. Try again.'
+  busy = true
+  try {
+    menu.dismiss()
+    if (add)
+      index ??= JSON.parse(await chrome.runtime.sendMessage('dictionary'))
+    const x = scrollX,
+      y = scrollY
+    const anchor = document
+      .elementFromPoint(innerWidth / 2, innerHeight / 3)
+      ?.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote,article,section,div')
+    const top = anchor?.getBoundingClientRect().top ?? 0
+    const hadWords = wrappers.size > 0
+    restore()
+    if (add && index) {
+      const range = document.createRange()
+      range.selectNodeContents(document.body)
+      convert(index, mask, range, true)
+    }
+    const target =
+      y && anchor?.isConnected
+        ? scrollY + (anchor.getBoundingClientRect().top - top)
+        : y
+    scrollTo({ left: x, top: target, behavior: 'instant' })
+    refreshMenu()
+    if (add)
+      return wrappers.size
+        ? 'IPA applied to this page.'
+        : 'No matching words found.'
+    return hadWords ? 'Original text restored.' : 'No IPA to remove.'
+  } finally {
+    busy = false
+  }
+}
+
 chrome.runtime.onMessage.addListener((command, _, reply) => {
+  if (command?.action === 'page-add' || command?.action === 'page-remove') {
+    changePage(command.action === 'page-add', command.mask).then(reply, () =>
+      reply('Could not update this page. Try refreshing the tab.'),
+    )
+    return true
+  }
   if (command === 'status') reply(shouldRestore())
   if (command !== 'toggle') return
   toggle().finally(() => reply(shouldRestore()))
