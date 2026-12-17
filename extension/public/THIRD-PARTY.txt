@@ -1,0 +1,14 @@
+Phonetik uses the CMU Pronouncing Dictionary via cmu-pronouncing-dictionary.
+See CMU-LICENSE.txt and DICTIONARY-LICENSE.txt.
+
+Gradium Phonon model and voices
+See model/NOTICE.txt for source URLs and model-specific terms, and model/
+for the applicable licenses. The public 31M model and voices use Apache 2.0.
+
+phonon-tts 0.9.0
+See phonon/LICENSE-MIT, phonon/LICENSE-APACHE and phonon/THIRD_PARTY_LICENSES.md.
+
+SoundTouchJS @soundtouchjs/core 2.1.1
+The unmodified playback-speed modules in stretch/ are under MPL 2.0.
+See stretch/LICENSE. Source code is available at
+https://github.com/cutterbl/SoundTouchJS/tree/v2.1.1

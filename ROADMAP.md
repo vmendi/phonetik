@@ -40,3 +40,7 @@ An additional offline test converted 426 words from three paragraphs of Wikipedi
 ## Later ideas
 
 See [IDEAS.md](IDEAS.md) for deferred Phonon features, pronunciation discoveries such as *were*, and learning experiments.
+
+## Public distribution
+
+- [x] Prepared v0.7.6 with Apache-licensed Phonon 31M, four voices and third-party notices. All 13 tests passed. Verified the extracted Chrome ZIP with the Sound Focus demo offline. The local 40M build remains separate.
