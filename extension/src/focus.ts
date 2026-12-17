@@ -6,13 +6,16 @@ export const ALL = 8,
   VF = 16,
   TH = 32,
   ED = 64,
-  SZ_EXCEPTIONS = 128
+  SZ_EXCEPTIONS = 128,
+  VF_EXCEPTIONS = 256
 // Keep the stored All words value (8) distinct from every filter combination.
-const filters = VOWELS | SZ | SCHWAS | VF | TH | ED | SZ_EXCEPTIONS
+const filters =
+  VOWELS | SZ | SCHWAS | VF | TH | ED | SZ_EXCEPTIONS | VF_EXCEPTIONS
 export function normalize(mask: number) {
   if (!Number.isInteger(mask) || mask < 1 || mask > filters || mask & ALL)
     return ALL
   if (!(mask & SZ)) mask &= ~SZ_EXCEPTIONS
+  if (!(mask & VF)) mask &= ~VF_EXCEPTIONS
   if (!mask) return ALL
   return mask & VOWELS ? mask & ~SCHWAS : mask
 }
@@ -23,7 +26,7 @@ const vowels = new Set('ɑ æ ʌ ɔ aʊ aɪ ɛ ɝ eɪ ɪ iː oʊ ɔɪ ʊ uː ə 
 const spellings: Record<string, string> = {
   b: 'b bb',
   d: 'd dd ed',
-  f: 'f ff ph gh',
+  f: 'f ff ph gh v',
   ɡ: 'g gg gu gh',
   h: 'h wh',
   k: 'k c ck ch q cc kh qu',
@@ -152,6 +155,16 @@ function pastEnding(word: string, ipa: string, index: Lexicon) {
   }
 }
 
+function matchesVF(phone: string, letters: string, mask: number) {
+  if (!(mask & VF)) return false
+  if (mask & VF_EXCEPTIONS) {
+    return (
+      (phone === 'v' && letters === 'f') || (phone === 'f' && letters === 'v')
+    )
+  }
+  return phone === 'v' || phone === 'f'
+}
+
 function matchesSZ(phone: string, letters: string, mask: number) {
   if (!(mask & SZ)) return false
   if (mask & SZ_EXCEPTIONS) {
@@ -197,7 +210,7 @@ export function focusParts(
       (mask & VOWELS && vowel) ||
         (mask & SCHWAS && ['ə', 'ʌ', 'ɚ'].includes(phone)) ||
         (mask & TH && (phone === 'ð' || phone === 'θ')) ||
-        (mask & VF && (phone === 'v' || phone === 'f')) ||
+        matchesVF(phone, letters, mask) ||
         matchesSZ(phone, letters, mask),
     )
     if (phone === 'əl' && mask & (VOWELS | SCHWAS)) {

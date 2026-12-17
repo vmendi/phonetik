@@ -22,6 +22,7 @@
 - [x] Version 0.7.3 groups /ə/, /ʌ/ and /ɚ/ under Schwas. Verified *above*, *handcuffs* and *butter*. All ten tests passed.
 - [x] Version 0.7.4 adds -ed endings to both Sound Focus menus. Verified single consonants, extra syllables, combined filters and restoration. All eleven tests passed.
 - [x] Version 0.7.5 adds optional S and Z exceptions in both menus. Verified spelling swaps, mixed filters and saved choices. All twelve tests passed.
+- [x] Version 0.7.6 adds independent V and F exceptions in both menus. Verified spelling swaps and combined filters. All thirteen tests passed.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification

@@ -497,10 +497,10 @@ test('release selection menu on ordinary web pages', async (t) => {
   assert.ok(await choose('All words').isChecked())
   assert.ok(await choose('Vowels').isDisabled())
   await choose('All words').uncheck()
-  assert.ok(await choose('Exceptions only').isHidden())
+  assert.ok(await choose('Exceptions only for S and Z').isHidden())
   await choose('S and Z').check()
-  assert.ok(!(await choose('Exceptions only').isChecked()))
-  await choose('Exceptions only').check()
+  assert.ok(!(await choose('Exceptions only for S and Z').isChecked()))
+  await choose('Exceptions only for S and Z').check()
   await change('Apply', 'dezign the dezign')
   assert.equal(await article.getByText('z', { exact: true }).count(), 2)
   await selectOffsets(2, 3)
@@ -515,8 +515,8 @@ test('release selection menu on ordinary web pages', async (t) => {
   await selectOffsets(0, 6)
   await button('Sound Focus').click()
   assert.ok(await choose('S and Z').isChecked())
-  assert.ok(await choose('Exceptions only').isChecked())
-  await choose('Exceptions only').uncheck()
+  assert.ok(await choose('Exceptions only for S and Z').isChecked())
+  await choose('Exceptions only for S and Z').uncheck()
   await choose('Vowels').check()
   assert.ok(await choose('Schwas').isChecked())
   assert.ok(await choose('Schwas').isDisabled())
@@ -547,12 +547,22 @@ test('release selection menu on ordinary web pages', async (t) => {
   await change('Apply', 'ov fone')
   await selectOffsets(0, 7)
   await change('Remove', 'of phone')
+  await selectOffsets(0, 8)
+  await button('Sound Focus').click()
+  const vfOnly = choose('Exceptions only for V and F')
+  assert.ok(!(await vfOnly.isChecked()))
+  await vfOnly.check()
+  await change('Apply', 'ov phone')
+  await selectOffsets(0, 8)
+  await change('Remove', 'of phone')
   await article.evaluate((el) => {
     el.textContent = 'this think'
   })
   await selectOffsets(0, 10)
   await button('Sound Focus').click()
+  assert.ok(await vfOnly.isChecked())
   await choose('V and F').uncheck()
+  assert.ok(await vfOnly.isHidden())
   await choose('Voiced and unvoiced TH').check()
   await change('Apply', 'ðis θink')
   await selectOffsets(0, 8)
@@ -620,9 +630,10 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
   assert.equal(await page.locator('button,div').locator('span').count(), 0)
   await click('Sound Focus')
   await popup.getByLabel('All words').uncheck()
-  await popup.getByLabel('S and Z').check()
-  await popup.getByLabel('Exceptions only').check()
-  await popup.getByLabel('V and F').check()
+  await popup.getByLabel('S and Z', { exact: true }).check()
+  await popup.getByLabel('Exceptions only for S and Z').check()
+  await popup.getByLabel('V and F', { exact: true }).check()
+  await popup.getByLabel('Exceptions only for V and F').check()
   await popup.getByLabel('Voiced and unvoiced TH').check()
   await popup.getByLabel('-ed endings').check()
   await run('Apply', 'IPA applied to this page.')
@@ -631,17 +642,19 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
   assert.equal(await page.evaluate(() => scrollY), 1350)
   assert.equal(
     await popup.locator('#mode').innerText(),
-    'S/Z exceptions + V and F + TH + -ed',
+    'S/Z exceptions + V/F exceptions + TH + -ed',
   )
-  await page.evaluate(() => document.body.append('walked this think of design'))
+  await page.evaluate(() =>
+    document.body.append('walked this think of phone design'),
+  )
   assert.ok((await html()).endsWith('design'))
   await add()
   assert.ok(
     (await page.locator('body').textContent()).endsWith(
-      'walkt ðis θink ov dezign',
+      'walkt ðis θink ov phone dezign',
     ),
   )
   await run('Remove IPA from page', 'Original text restored.')
-  assert.equal(await html(), before + 'walked this think of design')
+  assert.equal(await html(), before + 'walked this think of phone design')
   assert.equal(await page.evaluate(() => scrollY), 1350)
 })

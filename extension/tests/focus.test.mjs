@@ -9,6 +9,7 @@ import {
   SZ,
   SZ_EXCEPTIONS,
   VF,
+  VF_EXCEPTIONS,
   TH,
   ED,
   SCHWAS,
@@ -104,6 +105,18 @@ test('S and Z exceptions only marks swapped spellings', () => {
   assert.equal(render('system', mode | VOWELS), 's[ɪ]st[ə]m')
   assert.equal(normalize(SZ_EXCEPTIONS | VF), VF)
   assert.equal(normalize(mode), mode)
+})
+test('V and F exceptions only marks swaps independently of S and Z', () => {
+  const mode = VF | VF_EXCEPTIONS
+  assert.equal(render('of', mode), 'o[v]')
+  assert.equal(render('Gustav', mode), 'Gusta[f]')
+  for (const word of ['off', 'five', 'phone', 'laugh', 'have'])
+    assert.equal(render(word, mode), word)
+  assert.equal(render('vase', mode | SZ), 'va[s]e')
+  assert.equal(render('vase', mode | SZ | SZ_EXCEPTIONS), 'vase')
+  assert.equal(render('five', VF | SZ | SZ_EXCEPTIONS), '[f]i[v]e')
+  assert.equal(normalize(VF_EXCEPTIONS | SZ), SZ)
+  assert.equal(normalize(mode | SZ | SZ_EXCEPTIONS), mode | SZ | SZ_EXCEPTIONS)
 })
 test('inclusive choices win', () => {
   assert.equal(normalize(TH | VF | SZ), TH | VF | SZ)

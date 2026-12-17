@@ -27,6 +27,8 @@ Add, the shortcut and the context menu reuse your last choice. The storage permi
 
 When **S and Z** is selected, check **Exceptions only** to focus on swaps like de**z**ign and quart**s**. This leaves *system*, *city* and *zoo* plain unless another filter applies. Uncheck it to practice all /s/ and /z/ sounds.
 
+**V and F** has its own **Exceptions only** checkbox. It marks o**v** and Gusta**f**, leaving *five*, *off*, *phone* and *laugh* plain. It reads each word independently, so *have to* keeps the dictionary pronunciation of *have*.
+
 Choose **-ed endings** for walk**t**, play**d**, want**ɪd** and need**əd**. The filter checks for a matching base word. It can also mark participles and adjectives and may skip words with an unfamiliar base pronunciation.
 
 ## Voice and speed

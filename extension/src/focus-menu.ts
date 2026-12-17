@@ -4,6 +4,7 @@ import {
   SZ,
   SZ_EXCEPTIONS,
   VF,
+  VF_EXCEPTIONS,
   TH,
   ED,
   SCHWAS,
@@ -30,12 +31,17 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
   const choices = new Map<number, HTMLInputElement>()
   const submit = document.createElement('button')
   submit.textContent = 'Apply'
+  const parents = new Map([
+    [SZ_EXCEPTIONS, SZ],
+    [VF_EXCEPTIONS, VF],
+  ])
   let mask = ALL
   function render() {
     for (const [flag, input] of choices) {
-      if (flag === SZ_EXCEPTIONS) {
-        input.parentElement!.style.display = mask & SZ ? 'flex' : 'none'
-        input.checked = Boolean(mask & SZ_EXCEPTIONS)
+      const parent = parents.get(flag)
+      if (parent) {
+        input.parentElement!.style.display = mask & parent ? 'flex' : 'none'
+        input.checked = Boolean(mask & flag)
         continue
       }
       const included =
@@ -52,15 +58,22 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     [SZ, 'S and Z', 's · z'],
     [SZ_EXCEPTIONS, 'Exceptions only', 's ↔ z'],
     [VF, 'V and F', 'v · f'],
+    [VF_EXCEPTIONS, 'Exceptions only', 'v ↔ f'],
     [TH, 'Voiced and unvoiced TH', 'ð · θ'],
     [ED, '-ed endings', 't · d · ɪd / əd'],
     [SCHWAS, 'Schwas', 'ə · ʌ · ɚ'],
   ] as const) {
     const label = document.createElement('label')
-    if (flag === SZ_EXCEPTIONS) label.style.marginLeft = '20px'
+    const parent = parents.get(flag)
+    if (parent) label.style.marginLeft = '20px'
     const input = document.createElement('input')
     input.type = 'checkbox'
-    input.setAttribute('aria-label', name)
+    input.setAttribute(
+      'aria-label',
+      parent
+        ? name + ' for ' + choices.get(parent)!.getAttribute('aria-label')
+        : name,
+    )
     const note = document.createElement('small')
     note.textContent = sample
     label.append(input, name, note)
@@ -69,7 +82,8 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     input.onchange = (e) => {
       if (!e.isTrusted) return
       mask = input.checked ? normalize(mask | flag) : mask & ~flag
-      if (!(mask & SZ)) mask &= ~SZ_EXCEPTIONS
+      for (const [option, group] of parents)
+        if (!(mask & group)) mask &= ~option
       render()
     }
   }

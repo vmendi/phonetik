@@ -1,5 +1,15 @@
 import { focusMenu, savedFocus } from './focus-menu'
-import { ALL, SZ, SZ_EXCEPTIONS, VF, TH, ED, VOWELS, SCHWAS } from './focus'
+import {
+  ALL,
+  SZ,
+  SZ_EXCEPTIONS,
+  VF,
+  VF_EXCEPTIONS,
+  TH,
+  ED,
+  VOWELS,
+  SCHWAS,
+} from './focus'
 
 const section = document.querySelector<HTMLElement>('#page')!
 const add = document.querySelector<HTMLButtonElement>('#add')!
@@ -18,7 +28,7 @@ function display(mask: number) {
       : [
           mask & VOWELS && 'Vowels',
           mask & SZ && (mask & SZ_EXCEPTIONS ? 'S/Z exceptions' : 'S and Z'),
-          mask & VF && 'V and F',
+          mask & VF && (mask & VF_EXCEPTIONS ? 'V/F exceptions' : 'V and F'),
           mask & TH && 'TH',
           mask & ED && '-ed',
           mask & SCHWAS && 'Schwas',

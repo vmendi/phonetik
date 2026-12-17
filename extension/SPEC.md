@@ -25,6 +25,8 @@ The arrow beside Add opens checkboxes and Apply. Default to All words (full IPA)
 
 Show **Exceptions only** under S and Z when selected. Default it off, remember it on Apply and clear it when S and Z is deselected. Restrict only that filter to s/ss pronounced /z/ and z pronounced /s/, including the /s/ in zz pronounced /ts/. Verify *design*, *blitz*, *quartz* and *pizza* while skipping *city*, *system* and *zoo*.
 
+V and F has an independent **Exceptions only** option with the same visibility, default and persistence rules. Match f pronounced /v/ in *of* and v pronounced /f/ in *Gustav*. Skip *five*, *off*, *phone* and *laugh*.
+
 For **-ed endings**, mark /t/ in *walked*, /d/ in *played* and the extra syllable in *wanted* /ɪd/ or *needed* /əd/. Require a plausible dictionary base. Leave *red* and *seed* alone. Mark each ending once when combined with Vowels.
 
 Use the first pronunciation. Highlight only matching sounds in mint IPA within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.

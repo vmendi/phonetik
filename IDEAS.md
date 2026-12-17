@@ -39,6 +39,7 @@ Choosing *read* from sentence context is a separate, deferred question. Choosing
 
 - **Voice Lab.** If the choice of voice remains unclear, compare Phonon voices, the previous 31M model and Kokoro offline using the same material. Check licensing before distribution. Include *design, business, comfortable, women, thought*, minimal pairs like *ship/sheep*, and full passages. Score clarity, ease of imitation and delay to the first audible sound separately.
 - **Context for -ed.** Compare *she learned* with *a learned scholar*. The first dictionary reading applies to both today. Test whether a user-selected variant should also change the highlighted ending.
+- **V and F in context.** Compare *I have to go* (often /hæf tə/) with *I have two dogs* (/hæv/). Check whether a phrase rule can recognize obligation and preserve the standalone reading.
 - **Sound Focus refinements.** Compare focused vowels in *business* and *design* with a coach’s preferred handling of silent letters. Test *water* and *better* before adding American flap T. Explore stress separately.
 - **Reading modes.** Try aligned spelling and IPA, then a mode that annotates only surprising pronunciations. Compare how often the reader needs to stop to recover the spelling.
 - **Personal practice.** Explore an explicitly saved word list, spaced repetition and hiding annotations for mastered words. Decide privacy and deletion behavior before introducing storage.
