@@ -1,4 +1,8 @@
+import { focusMenu } from './focus-menu'
 import { playback } from './speech'
+
+// Nested highlights still belong to a single clickable, removable word.
+export const owner = new WeakMap<HTMLElement, HTMLElement>()
 
 export function* selectedText(range: Range) {
   const root = range.commonAncestorContainer
@@ -32,15 +36,21 @@ export function* selectedText(range: Range) {
       continue
     const start = range.startContainer === n ? range.startOffset : 0
     const end = range.endContainer === n ? range.endOffset : n.length
-    if (end > start) yield { node: n, parent, start, end }
+    if (end > start)
+      yield { node: n, parent: owner.get(parent) ?? parent, start, end }
   }
 }
 
 // Read original English even when a range crosses IPA and plain text.
 export function english(range: Range, originals: WeakMap<HTMLElement, string>) {
   const parts: string[] = []
+  const seen = new Set<HTMLElement>()
   let block: Element | null = null
   for (const { node: n, parent: el, start, end } of selectedText(range)) {
+    if (originals.has(el)) {
+      if (seen.has(el)) continue
+      seen.add(el)
+    }
     const text = n.data.slice(start, end)
     const parent = el.closest(
       'p,div,li,td,h1,h2,h3,h4,h5,h6,article,section,blockquote',
@@ -68,7 +78,7 @@ export function selectionMenu(
   originals: WeakMap<HTMLElement, string>,
   converted: WeakSet<HTMLElement>,
   hideHover: () => void,
-  change: (action: 'add' | 'remove') => Promise<void>,
+  change: (action: 'add' | 'remove', mask?: number) => Promise<void>,
 ) {
   const host = document.createElement('div')
   host.popover = 'manual'
@@ -81,6 +91,23 @@ export function selectionMenu(
     button{display:flex;align-items:center;gap:6px;background:transparent;border:0;border-radius:8px;color:white;cursor:pointer;padding:7px 11px;font:600 13px/18px system-ui;white-space:nowrap}
     button:first-child{color:#112f39;background:#b9f7de}
     button:hover{background:#28505b}button:first-child:hover{background:#90edc7}
+    .split{display:flex;gap:1px}
+    .split button{background:#b9f7de;color:#112f39;border-radius:8px 0 0 8px;padding-right:8px}
+    .split .arrow{border-radius:0 8px 8px 0;padding:0 10px}
+    .arrow:before{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg)}
+    .arrow[aria-expanded=true]:before{transform:translateY(2px) rotate(225deg)}
+    .split button:hover,.split .arrow[aria-expanded=true]{background:#90edc7}
+    .focus{background:#112f39;color:white;border-radius:12px;box-shadow:0 6px 18px #00152240;padding:10px;margin-top:4px;font:500 14px/1.4 system-ui;min-width:202px;max-height:calc(100vh - 86px);overflow:auto}
+    .focus strong{display:block;font-size:12px;color:#b9f7de;padding:2px 7px 6px}
+    .focus label{display:flex;align-items:center;gap:9px;padding:8px 7px;cursor:pointer;border-radius:6px}
+    .focus label:hover{background:#28505b}
+    .focus label:has(:disabled){opacity:.58;cursor:default}
+    .focus label:first-of-type{border-bottom:1px solid #39525b;border-radius:0}
+    .focus input{accent-color:#90edc7;width:16px;height:16px;margin:0;cursor:inherit}
+    .focus small{margin-left:auto;color:#c5d9dd;font:13px Arial}
+    .focus button{width:100%;justify-content:center;background:#b9f7de;color:#112f39;margin-top:8px}
+    .focus button:hover{background:#90edc7}
+    .focus button:disabled{opacity:.45;cursor:default}
     button:focus-visible{outline:2px solid #fff}
     svg{width:15px;height:15px;fill:currentColor}
   `
@@ -90,7 +117,11 @@ export function selectionMenu(
   const remove = document.createElement('button')
   const listen = document.createElement('button')
 
-  root.append(style, row)
+  const focus = focusMenu((mask) => void change('add', mask), show)
+  const split = document.createElement('div')
+  split.className = 'split'
+  split.append(add, focus.arrow)
+  root.append(style, row, focus.panel)
   const icons = {
     Add: 'M7 1h2v6h6v2H9v6H7V9H1V7h6z',
     Remove: 'M1 7h14v2H1z',
@@ -119,6 +150,7 @@ export function selectionMenu(
   let dragging = false
   function dismiss() {
     clearTimeout(timer)
+    focus.close()
     host.remove()
     if (playing) audio.stop()
   }
@@ -151,7 +183,7 @@ export function selectionMenu(
     hideHover()
     const { plain, ipa } = selectionKinds(range, converted)
     row.replaceChildren()
-    if (plain || !ipa) row.append(add)
+    if (plain || !ipa) row.append(split)
     if (ipa) row.append(remove)
     row.append(listen)
     if (!host.isConnected) {

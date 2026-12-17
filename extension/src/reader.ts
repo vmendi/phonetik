@@ -1,4 +1,7 @@
+import { ALL, focusParts } from './focus'
+import { savedFocus } from './focus-menu'
 import {
+  owner,
   selectionMenu,
   selectedText,
   selectionKinds,
@@ -9,6 +12,7 @@ import { words, type Index } from './words'
 
 let index: Index | undefined
 const originals = new WeakMap<HTMLElement, string>()
+const rendered = new WeakMap<HTMLElement, string>()
 const converted = new WeakSet<HTMLElement>()
 // Reuse one wrapper for each original text node, even across disjoint additions.
 const wrappers = new Map<HTMLElement, Text>()
@@ -97,7 +101,7 @@ function tooltip() {
   }
 }
 
-function convert(index: Index) {
+function convert(index: Index, mask: number) {
   const selection = getSelection()
   if (!selection?.rangeCount || selection.isCollapsed || !document.body) return
   const range = selection.getRangeAt(0)
@@ -113,12 +117,30 @@ function convert(index: Index) {
     let pos = 0
     for (const { original, offset, variants } of tokens) {
       const span = document.createElement('span')
-      span.textContent = variants[0] ?? original
+      if (mask === ALL) span.textContent = variants[0] ?? original
+      else {
+        if (!variants.length) continue
+        const parts = focusParts(original, variants[0], mask)
+        if (!parts.length) continue
+        for (const part of parts) {
+          if (!part.sound) {
+            span.append(part.text)
+            continue
+          }
+          const mark = document.createElement('span')
+          mark.style.cssText =
+            'all:unset!important;display:inline!important;background:#b9f7de!important;color:#103b36!important;border-radius:.18em!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important'
+          mark.textContent = part.text
+          owner.set(mark, span)
+          span.append(mark)
+        }
+      }
+      rendered.set(span, span.textContent!)
       originals.set(span, original)
       if (variants.length) converted.add(span)
       span.style.cssText =
         'all:unset!important;display:inline!important;text-transform:none!important'
-      if (variants.length)
+      if (variants.length && mask === ALL)
         span.style.setProperty(
           'font-family',
           'Arial,Helvetica,sans-serif',
@@ -160,6 +182,7 @@ function convert(index: Index) {
       wrapper.append(n.data.slice(pos, offset), span)
       pos = offset + original.length
     }
+    if (!pos) continue
     wrapper.append(n.data.slice(pos))
     if (wrappers.has(parent)) {
       changes.push({ node: n, replacement: wrapper })
@@ -197,9 +220,7 @@ function restore(range?: Range) {
         continue
       const source = originals.get(child)
       if (!source) continue
-      const forms = index?.[source.toLowerCase().replaceAll('’', "'")]
-      if (child.textContent === (forms?.[0] ?? source))
-        child.replaceWith(source)
+      if (child.textContent === rendered.get(child)) child.replaceWith(source)
       else child.replaceWith(...child.childNodes)
     }
     if (
@@ -232,7 +253,7 @@ function shouldRestore() {
 }
 
 let busy = false
-async function toggle(action?: 'add' | 'remove') {
+async function toggle(action?: 'add' | 'remove', mask?: number) {
   if (busy) return
   busy = true
   try {
@@ -247,9 +268,10 @@ async function toggle(action?: 'add' | 'remove') {
     if (action === 'remove' || (!action && shouldRestore())) {
       restore(range)
     } else if (range && selection) {
+      mask ??= await savedFocus()
       index ??= JSON.parse(await chrome.runtime.sendMessage('dictionary'))
       if (index && selection.rangeCount && selection.getRangeAt(0) === range)
-        convert(index)
+        convert(index, mask)
     }
   } finally {
     busy = false
@@ -263,8 +285,8 @@ const menu = selectionMenu(
   originals,
   converted,
   () => tip?.hide(),
-  async (action) => {
-    await toggle(action)
+  async (action, mask) => {
+    await toggle(action, mask)
     refreshMenu()
   },
 )

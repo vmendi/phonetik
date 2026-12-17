@@ -12,6 +12,8 @@ Build a local index from a pinned CMU Pronouncing Dictionary release. Preserve o
 
 Keep lookup pure. Return original spelling, distinct IPA alternatives and unknown status. Compare normalized tokens while preserving exact source offsets. Keep punctuation outside replacements. No remote services or runtime downloads. IPA lookup remains independent of audio synthesis.
 
+The selection menu saves only a numeric Sound Focus mask in chrome.storage.local so content scripts can share the preference across sites. The pure focus module uses memoized alignment of spelling groups to stress-free IPA, penalizing silent letters. Require a complete path before rendering any marks. A weak map connects nested marks to the annotated word for selection and restoration.
+
 ## Rendering and restoration
 
 Map selection offsets to text nodes before changing the page. Keep original nodes and offsets in memory. Use safe DOM methods and scoped styles for inline annotations and hover text. Avoid rewriting parent HTML. Verify restoration across inline elements and avoid overwriting unrelated edits by the site.

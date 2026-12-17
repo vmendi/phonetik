@@ -38,7 +38,7 @@ Choosing *read* from sentence context is a separate, deferred question. Choosing
 ## Other experiments worth keeping
 
 - **Voice Lab.** If the choice of voice remains unclear, compare Phonon voices, the previous 31M model and Kokoro offline using the same material. Check licensing before distribution. Include *design, business, comfortable, women, thought*, minimal pairs like *ship/sheep*, and full passages. Score clarity, ease of imitation and delay to the first audible sound separately.
-- **Sound Focus.** Use the coach’s weekly target to highlight phonemes such as /s/ and /z/ in ordinary reading. Try *sign* and *design* first. Later consider schwa, stress and American flap T.
+- **Sound Focus refinements.** Compare focused vowels in *business* and *design* with a coach’s preferred handling of silent letters. Test *water* and *better* before adding American flap T. Explore stress separately.
 - **Reading modes.** Try aligned spelling and IPA, then a mode that annotates only surprising pronunciations. Compare how often the reader needs to stop to recover the spelling.
 - **Personal practice.** Explore an explicitly saved word list, spaced repetition and hiding annotations for mastered words. Decide privacy and deletion behavior before introducing storage.
 - **Connected speech and context.** Compare careful and conversational readings of one sentence. Explore local rules first. Any cloud processing would require revisiting the offline commitment.

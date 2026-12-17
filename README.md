@@ -15,6 +15,12 @@ See the [roadmap](ROADMAP.md) for current work and [ideas and observations](IDEA
 
 If the shortcut is unassigned or conflicts with another extension, set it in `chrome://extensions/shortcuts`. After rebuilding, click the extension's reload button at `chrome://extensions` and refresh any previously converted tabs.
 
+## Sound Focus
+
+Select text, click the arrow beside **Add**, untick **All words**, choose one or more sounds and click **Apply**. Try **S and Z** on “design” to see de**z**ign. The mint background also marks sounds whose spelling stays the same. **Vowels** includes **Schwas** (ə and ɚ). Choose **All words** again for full IPA.
+
+Add, the shortcut and the context menu reuse your last choice. The storage permission lets the extension save that choice locally. No selected text is saved. Focus uses the first dictionary pronunciation. Matching letters to sounds is approximate, and words without a complete match stay unchanged.
+
 ## Voice and speed
 
 Click the Phonetik toolbar icon or open Phonetik from Chrome’s Extensions menu. Choose Easton, Micah, Zoey or Juniper and press **Preview voice**. The slider runs from 0.5× to 1.5× in 0.05× steps. Click **1× Normal** to reset speed. Settings save automatically on this device and apply on the next playback, including clicks on IPA words. Closing the popup stops a preview.
@@ -40,7 +46,7 @@ The first dictionary pronunciation may be wrong for a sentence. CMUdict gives �
 
 ## Extension development
 
-Use Node 22.12 or newer on the Node 22 line and npm. The prebuilt extension requires neither.
+Use Node 22.18 or newer on the Node 22 line and npm. The prebuilt extension requires neither.
 
 ```sh
 cd extension

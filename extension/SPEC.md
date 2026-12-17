@@ -15,6 +15,12 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Allow multiple conversions. Add converts fully selected plain words and skips existing annotations. Remove restores each converted word touched by the selection, leaving all other words intact. The shortcut and context menu restore selected IPA if present, otherwise convert the selection. With no selection they restore all annotations.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
 
+## Sound Focus
+
+The arrow beside Add opens checkboxes and Apply. Default to All words (full IPA), which includes and disables the other choices. Combine Vowels, S and Z, and Schwas by union. Vowels includes and disables Schwas (ə and ɚ). Disable Apply for an empty choice. Remember the applied choice locally for all conversion entry points.
+
+Use the first pronunciation. Highlight only matching sounds in mint IPA within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
+
 ## Selection menu
 
 Show Add and Hear near a nonempty selection on ordinary HTTP and HTTPS pages after dragging ends. Show Add for plain words, Remove for converted words, and both for mixed selections. Unknown words with a dashed marker do not count as IPA. Hear reads the original English of the selection, including converted words, and changes to Stop. Preserve the selection during playback. Dismiss on selection change or Escape and stop menu audio. Skip editable fields.
