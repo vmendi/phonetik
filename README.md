@@ -4,6 +4,8 @@ Phonetik helps English learners hear American pronunciation while reading. Selec
 
 The Chrome extension lives in [extension/](extension/). The standalone Mac app lives in [recorder/](recorder/).
 
+See the [roadmap](ROADMAP.md) for current work and [ideas and observations](IDEAS.md) for deferred features and pronunciation discoveries.
+
 ## Install in Chrome
 
 1. Open `chrome://extensions` in Chrome and turn on **Developer mode**.

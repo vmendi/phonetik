@@ -17,3 +17,4 @@ Phonetik helps an English learner notice unexpected American pronunciations whil
 - Keep runtime dependencies minimal. Explain new permissions and any new dependencies.
 - Record runnable commands in README.md when adding tooling. Run relevant checks and distinguish observed results from untested assumptions.
 - Update ROADMAP.md as milestones are verified. Update extension/SPEC.md when agreed behavior changes and ARCHITECTURE.md when implementation decisions change. Keep these files concise enough for a fresh session.
+- When we defer an idea or notice a pronunciation issue, capture the example and a useful next test in [IDEAS.md](IDEAS.md). Keep speculative ideas separate from accepted requirements.

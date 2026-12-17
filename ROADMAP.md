@@ -10,7 +10,6 @@
 - [x] Highlight the word associated with the hover card. Chrome tests verify moving between words, using audio controls and clearing the highlight on dismissal.
 - [x] Automated Chrome checks, timing measurements and installation guide in README.md.
 - [x] Phonon 31M streaming playback with Easton replaces system speech. Verified generation, interruption, restore, and idle restart offline in Chrome for Testing.
-- [ ] Later, add four US voices with previews and speed controls in the toolbar popup.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification
@@ -27,4 +26,4 @@ An additional offline test converted 426 words from three paragraphs of Wikipedi
 
 ## Later ideas
 
-Revisit interlinear reading, Sound Focus and optional contextual AI after actual reading practice. Keep V1 entirely offline.
+See [IDEAS.md](IDEAS.md) for deferred Phonon features, pronunciation discoveries such as *were*, and learning experiments.
