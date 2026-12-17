@@ -49,8 +49,6 @@ Combine filters for a practice session. **Vowels** includes **Schwas**. **S and 
 
 ## Practice with a whole article
 
-<img src="docs/toolbar.png" width="280" align="right" alt="Phonetik toolbar with whole-page controls, four US English voices and a playback speed slider">
-
 Open the Phonetik toolbar and click **Add IPA to page**. Use the arrow to change your focus across the whole page. Click Add again to include newly loaded text.
 
 Choose **Easton**, **Micah**, **Zoey** or **Juniper**. Slow playback down to hear a tricky ending, imitate it, then return to normal speed.
@@ -59,7 +57,9 @@ Choose **Easton**, **Micah**, **Zoey** or **Juniper**. Slow playback down to hea
 
 For quick practice, select text and press **Option + Shift + P** on Mac or **Alt + Shift + P** elsewhere. The shortcut restores selected IPA when present. With no selection, it clears all annotations. You can change it at `chrome://extensions/shortcuts`.
 
-<br clear="right">
+| Main menu | Sound Focus options |
+| :---: | :---: |
+| <img src="docs/toolbar.png" width="280" alt="Phonetik toolbar with whole-page controls, four US English voices and a playback speed slider"> | <img src="docs/sound-focus.png" width="280" alt="Sound Focus menu showing all filters with Exceptions only checked for both S and Z and V and F"> |
 
 ## Why I built Phonetik
 
