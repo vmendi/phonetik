@@ -7,6 +7,7 @@ Select a passage on an ordinary Chrome webpage. Choose **Convert to IPA** from t
 For example, “The design” could appear as “ðə dɪˈzaɪn” when using the weak form of “the”. The dictionary supplies pronunciations without sentence interpretation.
 
 - Hover over a converted word to see the original spelling and IPA in slashes.
+- Highlight only the word associated with the open popup, including while using its audio controls. Clear the highlight when the popup closes.
 - Show the first distinct dictionary pronunciation. Use a subtle dotted underline when alternatives exist and list all distinct forms on hover. Dictionary order cannot establish the intended meaning of “read”.
 - Keep unknown words unchanged with a subtle distinct marker. Never invent a pronunciation.
 - Preserve size, color and spacing where practical. Prefer a locally available IPA-capable font. Verify legibility and allow normal reflow.

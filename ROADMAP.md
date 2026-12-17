@@ -5,6 +5,7 @@
 - [x] Manifest V3, context menu and configurable shortcut with one active passage per page.
 - [x] Reproducible offline IPA index, 126,046 dictionary keys, attribution and pronunciation tests.
 - [x] Hover details, variants, unknown markers, partial selections and multi-paragraph restoration.
+- [x] Highlight the word associated with the hover card. Chrome tests verify moving between words, using audio controls and clearing the highlight on dismissal.
 - [x] Automated Chrome checks, timing measurements and installation guide in README.md.
 - [x] Offline word and passage playback. Browser tests simulate voice selection and stopping. A separate offline Chrome for Testing run received a real Samantha completion event for “design”. Listening quality remains unverified.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.

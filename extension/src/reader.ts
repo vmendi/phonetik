@@ -23,8 +23,21 @@ function tooltip(sections: string[]) {
   box.style.cssText =
     'background:#142c34;color:#b9f7de;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;max-width:min(310px,80vw);overflow-wrap:anywhere;text-align:left'
   root.append(box)
+  let activeWord: HTMLElement | undefined
+  function highlight(word?: HTMLElement) {
+    if (activeWord) {
+      for (const property of ['background-color', 'color', 'border-radius'])
+        activeWord.style.removeProperty(property)
+    }
+    activeWord = word
+    if (!word) return
+    word.style.setProperty('background-color', '#b9f7de', 'important')
+    word.style.setProperty('color', '#142c34', 'important')
+    word.style.setProperty('border-radius', '0.15em', 'important')
+  }
   const hide = () => {
     keep()
+    highlight()
     host.remove()
   }
   host.onpointerenter = keep
@@ -44,6 +57,7 @@ function tooltip(sections: string[]) {
     if (variants.length) audio.controls(box, original, passage ??= sections.join('').replace(/\s+/g, ' ').trim())
     document.documentElement.append(host)
     host.showPopover()
+    highlight(word)
     const r = word.getBoundingClientRect()
     const x = r.left + (r.width - host.offsetWidth) / 2
     const y = r.top - host.offsetHeight - 8
