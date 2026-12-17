@@ -8,6 +8,7 @@ import {
   VOWELS,
   SZ,
   VF,
+  TH,
   SCHWAS,
 } from '../src/focus.ts'
 const index = JSON.parse(readFileSync('dist/lexicon.json'))
@@ -30,6 +31,11 @@ test('focus matches sounds, not just letters', () => {
   assert.equal(render('laugh', VF), 'lau[f]')
   assert.equal(render('five', VF), '[f]i[v]e')
   assert.equal(render('vase', VF | SZ), '[v]a[s]e')
+  assert.equal(render('this', TH), '[ð]is')
+  assert.equal(render('think', TH), '[θ]ink')
+  assert.equal(render('Thomas', TH), 'Thomas')
+  assert.equal(render('bath', TH), 'ba[θ]')
+  assert.equal(render('mother', TH | SCHWAS), 'mo[ð][ɚ]')
   assert.equal(render('side', VOWELS), 's[aɪ]d')
   assert.equal(render('butter', SCHWAS), 'butt[ɚ]')
   assert.equal(render('about', SCHWAS), '[ə]bout')
@@ -39,6 +45,8 @@ test('focus matches sounds, not just letters', () => {
   assert.deepEqual(focusParts('odd', 'zzzzz', SZ), [])
 })
 test('inclusive choices win', () => {
+  assert.equal(normalize(TH | VF | SZ), TH | VF | SZ)
+  assert.equal(normalize(ALL | TH), ALL)
   assert.equal(normalize(8), ALL)
   assert.equal(normalize(ALL | VF), ALL)
   assert.equal(normalize(VF | SZ), VF | SZ)

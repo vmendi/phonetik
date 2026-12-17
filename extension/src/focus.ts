@@ -3,9 +3,10 @@ export const ALL = 8,
   VOWELS = 1,
   SZ = 2,
   SCHWAS = 4,
-  VF = 16
+  VF = 16,
+  TH = 32
 // Keep the stored All words value (8) distinct from every filter combination.
-const filters = VOWELS | SZ | SCHWAS | VF
+const filters = VOWELS | SZ | SCHWAS | VF | TH
 export function normalize(mask: number) {
   if (!Number.isInteger(mask) || mask < 1 || mask > filters || mask & ALL)
     return ALL
@@ -139,6 +140,7 @@ export function focusParts(
     const match = Boolean(
       (mask & VOWELS && vowel) ||
         (mask & SCHWAS && (phone === 'ə' || phone === 'ɚ')) ||
+        (mask & TH && (phone === 'ð' || phone === 'θ')) ||
         (mask & VF && (phone === 'v' || phone === 'f')) ||
         (mask & SZ && ['s', 'z', 'ks', 'ɡz'].includes(phone)),
     )

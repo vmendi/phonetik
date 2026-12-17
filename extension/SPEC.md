@@ -21,7 +21,7 @@ Add IPA to page replaces previous annotations using the shared Sound Focus choic
 
 ## Sound Focus
 
-The arrow beside Add opens checkboxes and Apply. Default to All words (full IPA), which includes and disables the other choices. Combine any of **Vowels**, **S and Z**, **V and F** and **Schwas** by union. Verify V and F marks /v/ in *of* and /f/ in *phone* in both menus. Vowels includes and disables Schwas (ə and ɚ). Disable Apply for an empty choice. Remember the applied choice locally for all conversion entry points.
+The arrow beside Add opens checkboxes and Apply. Default to All words (full IPA), which includes and disables the other choices. Combine any of **Vowels**, **S and Z**, **V and F**, **Voiced and unvoiced TH** and **Schwas** by union. Verify V and F marks /v/ in *of* and /f/ in *phone* in both menus. TH marks /ð/ in *this* and /θ/ in *think*, leaving *Thomas* unchanged. Vowels includes and disables Schwas (ə and ɚ). Disable Apply for an empty choice. Remember the applied choice locally for all conversion entry points.
 
 Use the first pronunciation. Highlight only matching sounds in mint IPA within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
 

@@ -542,6 +542,16 @@ test('release selection menu on ordinary web pages', async (t) => {
   await change('Apply', 'ov fone')
   await selectOffsets(0, 7)
   await change('Remove', 'of phone')
+  await article.evaluate((el) => {
+    el.textContent = 'this think'
+  })
+  await selectOffsets(0, 10)
+  await button('Sound Focus').click()
+  await choose('V and F').uncheck()
+  await choose('Voiced and unvoiced TH').check()
+  await change('Apply', 'ðis θink')
+  await selectOffsets(0, 8)
+  await change('Remove', 'this think')
   await page
     .locator('[contenteditable]')
     .evaluate((el) => getSelection().selectAllChildren(el))
@@ -597,15 +607,21 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
   await popup.getByLabel('All words').uncheck()
   await popup.getByLabel('S and Z').check()
   await popup.getByLabel('V and F').check()
+  await popup.getByLabel('Voiced and unvoiced TH').check()
   await run('Apply', 'IPA applied to this page.')
   assert.equal(await page.locator('p').innerText(), 'dezign system')
   assert.equal(await page.evaluate(() => scrollY), 1350)
-  assert.equal(await popup.locator('#mode').innerText(), 'S and Z + V and F')
-  await page.evaluate(() => document.body.append('of design'))
+  assert.equal(
+    await popup.locator('#mode').innerText(),
+    'S and Z + V and F + TH',
+  )
+  await page.evaluate(() => document.body.append('this think of design'))
   assert.ok((await html()).endsWith('design'))
   await add()
-  assert.ok((await page.locator('body').textContent()).endsWith('ov dezign'))
+  assert.ok(
+    (await page.locator('body').textContent()).endsWith('ðis θink ov dezign'),
+  )
   await run('Remove IPA from page', 'Original text restored.')
-  assert.equal(await html(), before + 'of design')
+  assert.equal(await html(), before + 'this think of design')
   assert.equal(await page.evaluate(() => scrollY), 1350)
 })
