@@ -2,9 +2,13 @@
 export const ALL = 8,
   VOWELS = 1,
   SZ = 2,
-  SCHWAS = 4
+  SCHWAS = 4,
+  VF = 16
+// Keep the stored All words value (8) distinct from every filter combination.
+const filters = VOWELS | SZ | SCHWAS | VF
 export function normalize(mask: number) {
-  if (!Number.isInteger(mask) || mask < 1 || mask >= ALL) return ALL
+  if (!Number.isInteger(mask) || mask < 1 || mask > filters || mask & ALL)
+    return ALL
   return mask & VOWELS ? mask & ~SCHWAS : mask
 }
 
@@ -24,7 +28,7 @@ const spellings: Record<string, string> = {
   p: 'p pp',
   r: 'r rr wr rh',
   t: 't tt ed th bt',
-  v: 'v f vv',
+  v: 'v f vv ph',
   w: 'w wh u o',
   s: 's ss c sc ps st',
   z: 's z zz ss x',
@@ -135,6 +139,7 @@ export function focusParts(
     const match = Boolean(
       (mask & VOWELS && vowel) ||
         (mask & SCHWAS && (phone === 'ə' || phone === 'ɚ')) ||
+        (mask & VF && (phone === 'v' || phone === 'f')) ||
         (mask & SZ && ['s', 'z', 'ks', 'ɡz'].includes(phone)),
     )
     if (phone === 'əl' && mask & (VOWELS | SCHWAS)) {

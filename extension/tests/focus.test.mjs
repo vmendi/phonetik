@@ -1,7 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { focusParts, normalize, ALL, VOWELS, SZ, SCHWAS } from '../src/focus.ts'
+import {
+  focusParts,
+  normalize,
+  ALL,
+  VOWELS,
+  SZ,
+  VF,
+  SCHWAS,
+} from '../src/focus.ts'
 const index = JSON.parse(readFileSync('dist/lexicon.json'))
 function render(word, mask) {
   const parts = focusParts(word, index[word.toLowerCase()][0], mask)
@@ -16,6 +24,12 @@ test('focus matches sounds, not just letters', () => {
   assert.equal(render('business', SZ), 'bu[z]ine[s]')
   assert.equal(render('shoes', SZ), 'shoe[z]')
   assert.equal(render('island', SZ), 'island')
+  assert.equal(render('of', VF), 'o[v]')
+  assert.equal(render('off', VF), 'o[f]')
+  assert.equal(render('phone', VF), '[f]one')
+  assert.equal(render('laugh', VF), 'lau[f]')
+  assert.equal(render('five', VF), '[f]i[v]e')
+  assert.equal(render('vase', VF | SZ), '[v]a[s]e')
   assert.equal(render('side', VOWELS), 's[aɪ]d')
   assert.equal(render('butter', SCHWAS), 'butt[ɚ]')
   assert.equal(render('about', SCHWAS), '[ə]bout')
@@ -25,6 +39,9 @@ test('focus matches sounds, not just letters', () => {
   assert.deepEqual(focusParts('odd', 'zzzzz', SZ), [])
 })
 test('inclusive choices win', () => {
+  assert.equal(normalize(8), ALL)
+  assert.equal(normalize(ALL | VF), ALL)
+  assert.equal(normalize(VF | SZ), VF | SZ)
   assert.equal(normalize(ALL | VOWELS), ALL)
   assert.equal(normalize(SCHWAS | SZ | VOWELS), VOWELS | SZ)
   assert.equal(normalize(SCHWAS | SZ), SCHWAS | SZ)
