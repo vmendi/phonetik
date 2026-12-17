@@ -224,6 +224,8 @@ footer {
 .focus {
   position: absolute;
   top: 74px;
+  max-height: calc(100vh - 164px);
+  overflow-y: auto;
   width: 100%;
   z-index: 1;
   padding: 14px;

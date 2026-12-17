@@ -25,6 +25,8 @@ Select text, click the arrow beside **Add**, untick **All words**, choose one or
 
 Add, the shortcut and the context menu reuse your last choice. The storage permission lets the extension save that choice locally. No selected text is saved. Focus uses the first dictionary pronunciation. Matching letters to sounds is approximate, and words without a complete match stay unchanged.
 
+When **S and Z** is selected, check **Exceptions only** to focus on swaps like de**z**ign and quart**s**. This leaves *system*, *city* and *zoo* plain unless another filter applies. Uncheck it to practice all /s/ and /z/ sounds.
+
 Choose **-ed endings** for walk**t**, play**d**, want**ɪd** and need**əd**. The filter checks for a matching base word. It can also mark participles and adjectives and may skip words with an unfamiliar base pronunciation.
 
 ## Voice and speed

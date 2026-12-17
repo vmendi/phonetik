@@ -5,12 +5,15 @@ export const ALL = 8,
   SCHWAS = 4,
   VF = 16,
   TH = 32,
-  ED = 64
+  ED = 64,
+  SZ_EXCEPTIONS = 128
 // Keep the stored All words value (8) distinct from every filter combination.
-const filters = VOWELS | SZ | SCHWAS | VF | TH | ED
+const filters = VOWELS | SZ | SCHWAS | VF | TH | ED | SZ_EXCEPTIONS
 export function normalize(mask: number) {
   if (!Number.isInteger(mask) || mask < 1 || mask > filters || mask & ALL)
     return ALL
+  if (!(mask & SZ)) mask &= ~SZ_EXCEPTIONS
+  if (!mask) return ALL
   return mask & VOWELS ? mask & ~SCHWAS : mask
 }
 
@@ -32,7 +35,8 @@ const spellings: Record<string, string> = {
   t: 't tt ed th bt',
   v: 'v f vv ph',
   w: 'w wh u o',
-  s: 's ss c sc ps st',
+  s: 's ss c sc ps st z',
+  ts: 'zz',
   z: 's z zz ss x',
   ʃ: 'sh ti ci si ss ch s c sci sch',
   ʒ: 's si g z',
@@ -148,6 +152,18 @@ function pastEnding(word: string, ipa: string, index: Lexicon) {
   }
 }
 
+function matchesSZ(phone: string, letters: string, mask: number) {
+  if (!(mask & SZ)) return false
+  if (mask & SZ_EXCEPTIONS) {
+    return (
+      (phone === 'z' && (letters === 's' || letters === 'ss')) ||
+      (phone === 's' && letters === 'z') ||
+      phone === 'ts'
+    )
+  }
+  return ['s', 'z', 'ks', 'ɡz', 'ts'].includes(phone)
+}
+
 export function focusParts(
   original: string,
   pronunciation: string,
@@ -182,13 +198,16 @@ export function focusParts(
         (mask & SCHWAS && ['ə', 'ʌ', 'ɚ'].includes(phone)) ||
         (mask & TH && (phone === 'ð' || phone === 'θ')) ||
         (mask & VF && (phone === 'v' || phone === 'f')) ||
-        (mask & SZ && ['s', 'z', 'ks', 'ɡz'].includes(phone)),
+        matchesSZ(phone, letters, mask),
     )
     if (phone === 'əl' && mask & (VOWELS | SCHWAS)) {
       parts.push({ text: 'ə', sound: true }, { text: text[0], sound: false })
     } else if (
       match &&
-      (phone === 'ks' || phone === 'ɡz' || phone.startsWith('j'))
+      (phone === 'ts' ||
+        phone === 'ks' ||
+        phone === 'ɡz' ||
+        phone.startsWith('j'))
     ) {
       parts.push(
         { text: phone[0], sound: false },

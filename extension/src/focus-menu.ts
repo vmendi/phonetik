@@ -1,4 +1,14 @@
-import { ALL, VOWELS, SZ, VF, TH, ED, SCHWAS, normalize } from './focus'
+import {
+  ALL,
+  VOWELS,
+  SZ,
+  SZ_EXCEPTIONS,
+  VF,
+  TH,
+  ED,
+  SCHWAS,
+  normalize,
+} from './focus'
 
 export async function savedFocus() {
   const { soundFocus } = await chrome.storage.local.get('soundFocus')
@@ -23,6 +33,11 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
   let mask = ALL
   function render() {
     for (const [flag, input] of choices) {
+      if (flag === SZ_EXCEPTIONS) {
+        input.parentElement!.style.display = mask & SZ ? 'flex' : 'none'
+        input.checked = Boolean(mask & SZ_EXCEPTIONS)
+        continue
+      }
       const included =
         (flag !== ALL && mask === ALL) ||
         (flag === SCHWAS && Boolean(mask & VOWELS))
@@ -35,12 +50,14 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     [ALL, 'All words', 'Full IPA'],
     [VOWELS, 'Vowels', 'ɪ · æ · aɪ'],
     [SZ, 'S and Z', 's · z'],
+    [SZ_EXCEPTIONS, 'Exceptions only', 's ↔ z'],
     [VF, 'V and F', 'v · f'],
     [TH, 'Voiced and unvoiced TH', 'ð · θ'],
     [ED, '-ed endings', 't · d · ɪd / əd'],
     [SCHWAS, 'Schwas', 'ə · ʌ · ɚ'],
   ] as const) {
     const label = document.createElement('label')
+    if (flag === SZ_EXCEPTIONS) label.style.marginLeft = '20px'
     const input = document.createElement('input')
     input.type = 'checkbox'
     input.setAttribute('aria-label', name)
@@ -52,6 +69,7 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     input.onchange = (e) => {
       if (!e.isTrusted) return
       mask = input.checked ? normalize(mask | flag) : mask & ~flag
+      if (!(mask & SZ)) mask &= ~SZ_EXCEPTIONS
       render()
     }
   }

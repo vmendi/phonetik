@@ -23,6 +23,8 @@ Add IPA to page replaces previous annotations using the shared Sound Focus choic
 
 The arrow beside Add opens checkboxes and Apply. Default to All words (full IPA), which includes and disables the other choices. Combine any of **Vowels**, **S and Z**, **V and F**, **Voiced and unvoiced TH**, **-ed endings** and **Schwas** by union. Verify V and F marks /v/ in *of* and /f/ in *phone* in both menus. TH marks /ð/ in *this* and /θ/ in *think*, leaving *Thomas* unchanged. Vowels includes and disables Schwas (ə, ʌ and ɚ). Disable Apply for an empty choice. Remember the applied choice locally for all conversion entry points.
 
+Show **Exceptions only** under S and Z when selected. Default it off, remember it on Apply and clear it when S and Z is deselected. Restrict only that filter to s/ss pronounced /z/ and z pronounced /s/, including the /s/ in zz pronounced /ts/. Verify *design*, *blitz*, *quartz* and *pizza* while skipping *city*, *system* and *zoo*.
+
 For **-ed endings**, mark /t/ in *walked*, /d/ in *played* and the extra syllable in *wanted* /ɪd/ or *needed* /əd/. Require a plausible dictionary base. Leave *red* and *seed* alone. Mark each ending once when combined with Vowels.
 
 Use the first pronunciation. Highlight only matching sounds in mint IPA within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.

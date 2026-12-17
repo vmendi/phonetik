@@ -7,6 +7,7 @@ import {
   ALL,
   VOWELS,
   SZ,
+  SZ_EXCEPTIONS,
   VF,
   TH,
   ED,
@@ -76,6 +77,33 @@ test('regular endings follow the dictionary and combine with sound filters', () 
   assert.equal(render('missed', SZ | ED), 'mi[s][t]')
   assert.equal(render('needed', VOWELS | ED), 'n[iː]d[əd]')
   assert.equal(normalize(ED | SCHWAS), ED | SCHWAS)
+})
+test('S and Z exceptions only marks swapped spellings', () => {
+  const mode = SZ | SZ_EXCEPTIONS
+  for (const word of [
+    'city',
+    'zoo',
+    'amazing',
+    'simple',
+    'system',
+    'glass',
+    'box',
+  ])
+    assert.equal(render(word, mode), word)
+  for (const [word, marked] of Object.entries({
+    design: 'de[z]ign',
+    music: 'mu[z]ic',
+    quartz: 'quart[s]',
+    blitz: 'blit[s]',
+    waltz: 'walt[s]',
+    pizza: 'pit[s]a',
+  })) {
+    assert.equal(render(word, mode), marked, word)
+    assert.equal(render(word, SZ), marked, word)
+  }
+  assert.equal(render('system', mode | VOWELS), 's[ɪ]st[ə]m')
+  assert.equal(normalize(SZ_EXCEPTIONS | VF), VF)
+  assert.equal(normalize(mode), mode)
 })
 test('inclusive choices win', () => {
   assert.equal(normalize(TH | VF | SZ), TH | VF | SZ)
