@@ -220,8 +220,11 @@ test('offline reading and restore', async (t) => {
       true,
     )
   })
-  await word.click({ timeout: 1500 })
+  await read.click({ modifiers: ['Alt'], timeout: 1500 })
+  assert.equal(await stop.isVisible(), false)
+  await read.click({ timeout: 1500 })
   await waitPlaying()
+  assert.equal(await status.innerText(), 'Playing · read')
   assert.equal(await background(read), highlight)
   await stop.waitFor({ state: 'hidden', timeout: 10000 })
   const wordResult = await stats(1)

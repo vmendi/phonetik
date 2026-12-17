@@ -73,7 +73,7 @@ function tooltip(sections: string[]) {
       'important',
     )
   }
-  return { show, hide, leave, warm: audio.warm, dispose: audio.dispose }
+  return { show, hide, leave, hearWord: audio.hearWord, warm: audio.warm, dispose: audio.dispose }
 }
 
 function convert() {
@@ -146,6 +146,15 @@ function convert() {
           'important',
         )
         span.style.setProperty('text-underline-offset', '0.17em', 'important')
+      }
+      if (variants.length && !parent.closest('a[href], [role="link"], [role="button"]')) {
+        span.style.setProperty('cursor', 'pointer', 'important')
+        span.onclick = (event) => {
+          if (!event.isTrusted || event.button !== 0 || event.detail > 1 ||
+              event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+              !getSelection()?.isCollapsed) return
+          tip.hearWord(original)
+        }
       }
       span.onpointerenter = () => tip.show(span, original, variants)
       span.onpointerleave = tip.leave

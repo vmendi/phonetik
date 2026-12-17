@@ -23,7 +23,7 @@ Select the following sentence on an ordinary webpage, or use any paragraph with 
 
 You should see “design” as **dɪˈzaɪn**. Hover over it for the spelling. A dotted underline on “read” reveals **/rɛd/** and **/riːd/**. A tan dashed underline marks an unknown word, which keeps its spelling.
 
-Hover over **dɪˈzaɪn** and choose **Hear word** or **Hear passage**. Hover again to stop playback. Phonon 40M streams audio on the device using Easton, a US English voice. The model starts loading when you convert text. The first request after an idle period may take a little longer. Starting another request stops the previous one across tabs. The voice reads the original English and may choose a different pronunciation of “read” than the IPA shown.
+Click **dɪˈzaɪn** to hear “design”. Links still open normally. For linked words or longer passages, hover and choose **Hear word** or **Hear passage**. Hover again to stop playback. Phonon 40M streams audio on the device using Easton, a US English voice. The model starts loading when you convert text. The first request after an idle period may take a little longer. Starting another request stops the previous one across tabs. The voice reads the original English and may choose a different pronunciation of “read” than the IPA shown.
 
 The first dictionary pronunciation may be wrong for a sentence. CMUdict gives “of” as /ʌv/ even where you might hear /əv/. The transcription uses approximate syllable boundaries and does not predict connected speech. Some proper names and contractions have no entry.
 

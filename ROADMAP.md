@@ -8,6 +8,7 @@
 - [x] Reproducible offline IPA index, 126,046 dictionary keys, attribution and pronunciation tests.
 - [x] Hover details, variants, unknown markers, partial selections and multi-paragraph restoration.
 - [x] Highlight the word associated with the hover card. Chrome tests verify moving between words, using audio controls and clearing the highlight on dismissal.
+- [x] Click a converted word for offline pronunciation. Verified direct playback, modified clicks and link navigation in Chrome for Testing.
 - [x] Automated Chrome checks, timing measurements and installation guide in README.md.
 - [x] Phonon 31M streaming playback with Easton replaces system speech. Verified generation, interruption, restore, and idle restart offline in Chrome for Testing.
 - [x] Phonon 40M English Q8 is the default in 0.3.0. Verified offline playback, interruption and idle restart. See IDEAS.md for the listening comparison.

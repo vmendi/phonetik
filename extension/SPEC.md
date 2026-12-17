@@ -17,7 +17,7 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 
 ## Listening
 
-For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Only play on request. Stream original English with the bundled Phonon 40M Easton voice. Begin playback as soon as speech frames are available. Use no system voice fallback. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
+For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Click a known converted word to hear it immediately. Links and interactive controls retain their normal behavior. Modified clicks and drag selections do not request playback. Stream original English with the bundled Phonon 40M Easton voice. Begin playback as soon as speech frames are available. Use no system voice fallback. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
 
 ## Acceptance checks
 

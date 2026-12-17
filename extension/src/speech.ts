@@ -63,6 +63,9 @@ export function playback() {
       }
     }
   }
+  function hearWord(word: string) {
+    void play(word, word)
+  }
   function controls(parent: HTMLElement, word: string, passage: string) {
     const row = document.createElement('div')
     row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'
@@ -83,7 +86,7 @@ export function playback() {
       return b
     }
 
-    button('Hear word', () => play(word, word))
+    button('Hear word', () => hearWord(word))
     if (passage !== word) button('Hear passage', () => play(passage, 'passage'))
     const cancel = button('Stop', stop)
     update = () => {
@@ -100,5 +103,5 @@ export function playback() {
     update()
     parent.append(row, status)
   }
-  return { controls, warm, dispose }
+  return { controls, hearWord, warm, dispose }
 }
