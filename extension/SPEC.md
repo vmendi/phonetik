@@ -14,7 +14,13 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Support one active passage per page. While active, either action restores the passage, even if the selection changes. Select another passage after restoring.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
 
+## Listening
+
+For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Only play on request. Read original English with a local US voice. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
+
 ## Acceptance checks
+
+- Try “design” and the whole selection offline. Check Stop, restoration during playback, and an unavailable local voice.
 
 - Load the unpacked build in Chrome. Try one paragraph and a selection spanning paragraphs on an ordinary article.
 - Verify both activation methods and both restore methods. Test Escape, normal clicks and changed selections.

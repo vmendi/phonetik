@@ -19,6 +19,16 @@ test('offline reading and restore', async (t) => {
   const manifest = JSON.parse(readFileSync(dir + '/manifest.json'))
   manifest.host_permissions = ['https://example.org/*']
   writeFileSync(dir + '/manifest.json', JSON.stringify(manifest))
+  // Instrument only the isolated test reader. No audio leaves the fixture.
+  const reader = dir + '/reader.js'
+  writeFileSync(reader, `
+    const local = { name: 'Samantha', localService: true, lang: 'en-US' }
+    const remote = { name: 'Online', localService: false, lang: 'en-US' }
+    speechSynthesis.getVoices = () => document.body.hasAttribute('no-local') ? [remote] : [remote, local]
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
+    speechSynthesis.speak = u => document.body.dataset.spoken = u.voice.name + '|' + u.text
+    speechSynthesis.cancel = () => delete document.body.dataset.spoken
+  ;` + readFileSync(reader))
   const script = dir + '/worker.js'
   writeFileSync(
     script,
@@ -134,9 +144,23 @@ test('offline reading and restore', async (t) => {
     'read',
   )
   assert.match(
-    await page.locator('[popover] div').innerText({ timeout: 1500 }),
+    await page.locator('[popover] div').first().innerText({ timeout: 1500 }),
     /riːd/,
   )
+  const word = page.getByRole('button', { name: 'Hear word' })
+  const spoken = () => page.locator('body').getAttribute('data-spoken')
+  await word.click({ timeout: 1500 })
+  assert.equal(await spoken(), 'Samantha|read')
+  await page.getByRole('button', { name: 'Hear passage' }).click({ timeout: 1500 })
+  assert.equal(await spoken(), 'Samantha|The design of the system. I read, Zzqqvxx! Don’t.')
+  await page.getByRole('button', { name: 'Stop' }).click({ timeout: 1500 })
+  assert.equal(await spoken(), null)
+  await page.evaluate(() => document.body.setAttribute('no-local', ''))
+  await word.click({ timeout: 1500 })
+  assert.equal(await spoken(), null)
+  assert.match(await page.getByRole('status').innerText(), /No offline/)
+  await page.evaluate(() => document.body.removeAttribute('no-local'))
+  await word.click({ timeout: 1500 })
   await page.keyboard.press('Escape')
   await page.locator('a').click({ timeout: 1500 })
   assert.match(page.url(), /#test/)
@@ -145,6 +169,7 @@ test('offline reading and restore', async (t) => {
     getSelection().selectAllChildren(document.querySelector('a')),
   )
   assert.equal((await trigger('shortcut')).title, 'Convert to IPA')
+  assert.equal(await spoken(), null)
   assert.equal(await page.locator('article').innerHTML(), original)
   assert.ok(
     await page.evaluate(() => window.link === document.querySelector('a')),

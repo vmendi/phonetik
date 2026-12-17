@@ -9,7 +9,7 @@
     "128": "icon128.png"
   },
   "minimum_chrome_version": "120",
-  "description": "Read a selection in American IPA. Hover for spellings and variants. Use the same shortcut to restore.",
+  "description": "For English learners. Read selected text in American IPA and hear words or passages with an offline US English voice.",
   "permissions": ["contextMenus", "scripting", "activeTab"],
   "background": { "service_worker": "worker.js" },
   "commands": {

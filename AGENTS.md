@@ -4,7 +4,7 @@ Phonetik helps an English learner notice unexpected American pronunciations whil
 
 ## Start here
 
-1. Read SPEC.md for accepted behavior and acceptance checks.
+1. Read extension/SPEC.md for accepted behavior and acceptance checks.
 2. Read ARCHITECTURE.md for implementation decisions, then ROADMAP.md for current status.
 3. Inspect git status and existing tests. Preserve unrelated edits. Work on the first unfinished milestone unless directed otherwise.
 
@@ -16,4 +16,4 @@ Phonetik helps an English learner notice unexpected American pronunciations whil
 - Keep generated dictionaries reproducible. Record upstream version, license, attribution and conversion rules. Avoid hand editing generated files.
 - Keep runtime dependencies minimal. Explain new permissions and any new dependencies.
 - Record runnable commands in README.md when adding tooling. Run relevant checks and distinguish observed results from untested assumptions.
-- Update ROADMAP.md as milestones are verified. Update SPEC.md when agreed behavior changes and ARCHITECTURE.md when implementation decisions change. Keep these files concise enough for a fresh session.
+- Update ROADMAP.md as milestones are verified. Update extension/SPEC.md when agreed behavior changes and ARCHITECTURE.md when implementation decisions change. Keep these files concise enough for a fresh session.

@@ -1,21 +1,36 @@
+import { playback } from './speech'
 import { words, type Index } from './words'
 
 declare global {
   var phonetikIndex: Index
 }
 
-function tooltip() {
+function tooltip(sections: string[]) {
+  let passage: string | undefined
+  const audio = playback()
+  let timer: number | undefined
+  const keep = () => window.clearTimeout(timer)
+  const leave = () => {
+    keep()
+    timer = window.setTimeout(hide, 320)
+  }
   const host = document.createElement('div')
   host.popover = 'manual'
   host.style.cssText =
-    'all:initial!important;position:fixed!important;inset:auto!important;pointer-events:none!important'
+    'all:initial!important;position:fixed!important;inset:auto!important;pointer-events:auto!important'
   const root = host.attachShadow({ mode: 'open' })
   const box = document.createElement('div')
   box.style.cssText =
     'background:#142c34;color:#b9f7de;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;max-width:min(310px,80vw);overflow-wrap:anywhere;text-align:left'
   root.append(box)
-  const hide = () => host.remove()
+  const hide = () => {
+    keep()
+    host.remove()
+  }
+  host.onpointerenter = keep
+  host.onpointerleave = leave
   function show(word: HTMLElement, original: string, variants: string[]) {
+    keep()
     const title = document.createElement('strong')
     title.style.cssText =
       'display:block;color:white;font:600 14px/1.6 system-ui'
@@ -26,6 +41,7 @@ function tooltip() {
         ? variants.map((v) => '/' + v + '/').join('  ·  ')
         : 'No dictionary entry',
     )
+    if (variants.length) audio.controls(box, original, passage ??= sections.join('').replace(/\s+/g, ' ').trim())
     document.documentElement.append(host)
     host.showPopover()
     const r = word.getBoundingClientRect()
@@ -42,7 +58,7 @@ function tooltip() {
       'important',
     )
   }
-  return { show, hide }
+  return { show, hide, leave, stop: audio.stop }
 }
 
 function convert() {
@@ -51,7 +67,9 @@ function convert() {
   const range = selection.getRangeAt(0)
   const root = range.commonAncestorContainer
   if (!document.body.contains(root)) return
-  const tip = tooltip()
+  const sections: string[] = []
+  let block: Element | null = null
+  const tip = tooltip(sections)
   const originals = new Map<HTMLElement, string>()
   const changes: { node: Text; wrapper: HTMLElement; rendered: string }[] = []
   const walker = document.createTreeWalker(
@@ -84,6 +102,11 @@ function convert() {
       continue
     const start = range.startContainer === n ? range.startOffset : 0
     const end = range.endContainer === n ? range.endOffset : n.length
+    const container = parent.closest('p,div,li,td,h1,h2,h3,h4,h5,h6,article,section,blockquote')
+    if (sections.length && (block !== container || n.previousSibling instanceof HTMLBRElement))
+      sections.push(' ')
+    block = container
+    sections.push(n.data.slice(start, end))
     const tokens = words(n.data, start, end, globalThis.phonetikIndex)
     if (!tokens.length) continue
     const wrapper = document.createElement('span')
@@ -110,7 +133,7 @@ function convert() {
         span.style.setProperty('text-underline-offset', '0.17em', 'important')
       }
       span.onpointerenter = () => tip.show(span, original, variants)
-      span.onpointerleave = tip.hide
+      span.onpointerleave = tip.leave
       wrapper.append(n.data.slice(pos, offset), span)
       pos = offset + original.length
     }
@@ -122,6 +145,7 @@ function convert() {
   for (const { node, wrapper } of changes) node.replaceWith(wrapper)
   document.addEventListener('scroll', tip.hide, true)
   return () => {
+    tip.stop()
     tip.hide()
     document.removeEventListener('scroll', tip.hide, true)
     for (const { node, wrapper, rendered } of changes) {
