@@ -69,7 +69,7 @@ That’s why I built Sound Focus. If I’m working on one sound this week, I can
 
 ## Privacy and limitations
 
-Phonetik needs site access to show the selection menu and change text on ordinary HTTP and HTTPS pages. Pronunciation lookup and speech run on your device. Phonetik saves your preferences locally. It doesn’t save passages, send them to a server or collect analytics. The page itself can see changes to its text.
+Phonetik needs site access to show the selection menu and change text on ordinary HTTP and HTTPS pages. Pronunciation lookup and speech run on your device. Phonetik saves your preferences locally. It doesn’t save passages, send them to a server or collect analytics. The page itself can see changes to its text. Read the [privacy policy](PRIVACY.md).
 
 - The dictionary uses the first listed pronunciation. Words like *read* can sound different in context. The voice reads the original English and may choose a different pronunciation. Hover to check alternatives.
 - Sound Focus estimates how letters match sounds. It can miss words, especially across formatting boundaries. Highlighting can change line breaks.
