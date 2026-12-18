@@ -17,7 +17,8 @@ export default ({ mode }) =>
           target: 'chrome120',
           rollupOptions: {
             input: ['src/worker.ts', 'src/reader.ts'],
-            output: { entryFileNames: '[name].js' },
+            // Repeated programmatic injections must not redeclare globals.
+            output: { entryFileNames: '[name].js', intro: '(() => {', outro: '})();' },
           },
         },
       }

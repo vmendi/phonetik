@@ -59,6 +59,7 @@ async function run(action: 'page-add' | 'page-remove', mask?: number) {
     display(mask)
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
     if (tab?.id === undefined) throw new Error()
+    if (!(await chrome.runtime.sendMessage({ activate: tab.id }))) throw new Error()
     const reply = await chrome.tabs.sendMessage(
       tab.id,
       { action, mask },
@@ -73,3 +74,49 @@ async function run(action: 'page-add' | 'page-remove', mask?: number) {
     add.disabled = remove.disabled = focus.arrow.disabled = false
   }
 }
+
+const access = document.querySelector<HTMLSelectElement>('#access')!
+const note = document.querySelector('#access-note')!
+const allSites = ['http://*/*', 'https://*/*']
+async function setupAccess() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  if (!tab?.id || !tab.url || !/^https?:\/\//.test(tab.url) ||
+      !(await chrome.runtime.sendMessage({ activate: tab.id }))) {
+    note.textContent = 'Open an ordinary webpage to use Phonetik.'
+    return
+  }
+  const url = new URL(tab.url)
+  const site = url.protocol + '//' + url.hostname + '/*'
+  async function showAccess() {
+    const { origins = [] } = await chrome.permissions.getAll()
+    access.value = allSites.every(s => origins.includes(s)) ? 'all'
+      : origins.includes(site) ? 'site' : 'click'
+    note.textContent = access.value === 'site' ? url.hostname : ''
+    access.disabled = false
+  }
+  await showAccess()
+  access.onchange = async () => {
+    access.disabled = true
+    const choice = access.value
+    let warning = ''
+    try {
+      const { origins = [] } = await chrome.permissions.getAll()
+      if (choice !== 'all' && allSites.some(s => origins.includes(s)))
+        await chrome.permissions.remove({ origins: allSites })
+      if (choice === 'click') {
+        await chrome.permissions.remove({ origins: [site] })
+        warning = 'Reload open pages to clear existing menus.'
+      } else {
+        const granted = await chrome.permissions.request({
+          origins: choice === 'all' ? allSites : [site],
+        })
+        if (!granted) warning = 'Permission declined. Check your setting above.'
+      }
+    } catch {
+      warning = 'Could not change access. Check Chrome’s site settings.'
+    }
+    await showAccess()
+    if (warning) note.textContent = warning
+  }
+}
+void setupAccess()

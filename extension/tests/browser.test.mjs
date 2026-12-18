@@ -10,6 +10,30 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 
+// Use a genuine Chrome toolbar gesture, with no test host permissions.
+async function activateToolbar(page, worker) {
+  const session = await page.context().browser().newBrowserCDPSession()
+  const { targetInfos } = await session.send('Target.getTargets', {
+    filter: [{ type: 'tab' }],
+  })
+  const { targetId } = targetInfos.find(t => t.url === page.url())
+  await session.send('Extensions.triggerAction', {
+    id: new URL(worker.url()).hostname, targetId,
+  })
+  await session.detach()
+  await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+    for (let i = 0; i < 100; i++) {
+      try {
+        if (typeof await chrome.tabs.sendMessage(tab.id, 'status') === 'boolean') return
+      } catch {}
+      await new Promise(resolve => setTimeout(resolve, 20))
+    }
+    throw Error('No reader after toolbar activation')
+  })
+  await page.bringToFront()
+}
+
 test('offline reading and restore', async (t) => {
   // Capture the native command callbacks and audio timings in a temporary copy.
   const dir = mkdtempSync(tmpdir() + '/phonetik-')
@@ -79,7 +103,7 @@ test('offline reading and restore', async (t) => {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,
-    args: ['--disable-extensions-except=' + dir, '--load-extension=' + dir],
+    args: ['--enable-unsafe-extension-debugging', '--disable-extensions-except=' + dir, '--load-extension=' + dir],
   })
   t.after(() => context.close())
   context.on('console', (m) => console.log(m.text()))
@@ -102,6 +126,7 @@ test('offline reading and restore', async (t) => {
     }),
   )
   await page.goto('https://example.org/')
+  await activateToolbar(page, worker)
   await context.setOffline(true)
   await page.evaluate(() =>
     getSelection().selectAllChildren(document.querySelector('article')),
@@ -380,7 +405,7 @@ test('release selection menu on ordinary web pages', async (t) => {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,
-    args: ['--disable-extensions-except=' + dir, '--load-extension=' + dir],
+    args: ['--enable-unsafe-extension-debugging', '--disable-extensions-except=' + dir, '--load-extension=' + dir],
   })
   t.after(() => context.close())
   const worker =
@@ -390,10 +415,8 @@ test('release selection menu on ordinary web pages', async (t) => {
     permissions: await chrome.permissions.getAll(),
     commands: await chrome.commands.getAll(),
   }))
-  assert.deepEqual(result.permissions.origins.sort(), [
-    'http://*/*',
-    'https://*/*',
-  ])
+  assert.deepEqual(result.permissions.origins, [])
+  assert.ok(result.permissions.permissions.includes('activeTab'))
   assert.ok(result.commands.find((c) => c.name === 'toggle-ipa')?.shortcut)
 
   const page = context.pages()[0]
@@ -405,6 +428,11 @@ test('release selection menu on ordinary web pages', async (t) => {
     }),
   )
   await page.goto('https://example.org/')
+  await page.locator('p').evaluate(el => getSelection().selectAllChildren(el))
+  await page.waitForTimeout(200)
+  assert.equal(await page.getByRole('button', { name: 'Add' }).count(), 0)
+  await page.evaluate(() => getSelection().removeAllRanges())
+  await activateToolbar(page, worker)
   await context.setOffline(true)
   const button = (name) => page.getByRole('button', { name, exact: true })
   const article = page.locator('p')
@@ -589,7 +617,7 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     headless: true,
-    args: ['--disable-extensions-except=' + dir, '--load-extension=' + dir],
+    args: ['--enable-unsafe-extension-debugging', '--disable-extensions-except=' + dir, '--load-extension=' + dir],
   })
   t.after(() => context.close())
   const worker =
@@ -602,6 +630,7 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
     }),
   )
   await page.goto('https://example.org/')
+  await activateToolbar(page, worker)
   await context.setOffline(true)
   const popup = await context.newPage()
   popup.setDefaultTimeout(4000)

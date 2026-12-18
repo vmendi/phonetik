@@ -2,7 +2,7 @@
 
 ## Reading flow
 
-Select a passage on an ordinary Chrome webpage. Click **Add** in the selection menu, choose **Convert to IPA** from the context menu or use the extension shortcut. Replace the selected English with continuous American English IPA in place. Keep punctuation, whitespace, links and formatting. Omit enclosing slashes in the passage.
+Click the Phonetik toolbar icon, close the popup and select a passage on an ordinary Chrome webpage. Click **Add** in the selection menu, choose **Convert to IPA** from the context menu or use the extension shortcut. Replace the selected English with continuous American English IPA in place. Keep punctuation, whitespace, links and formatting. Omit enclosing slashes in the passage.
 
 For example, “The design” could appear as “ðə dɪˈzaɪn” when using the weak form of “the”. The dictionary supplies pronunciations without sentence interpretation.
 
@@ -14,6 +14,10 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Select text and choose **Remove**, or restore through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
 - Allow multiple conversions. Add converts fully selected plain words and skips existing annotations. Remove restores each converted word touched by the selection, leaving all other words intact. The shortcut and context menu restore selected IPA if present, otherwise convert the selection. With no selection they restore all annotations.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
+
+## Site access
+
+Start with no persistent website access. Under **Show menu when I select text**, default to **After I click the Phonetik icon in the toolbar**. The shortcut and context menu can also activate the current document. Offer **Always on this website** and **Always on all websites** with optional Chrome permissions. Verify a fresh page before and after each choice, including denial and revocation. Reload already open pages after changing permissions.
 
 ## Toolbar page actions
 

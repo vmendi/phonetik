@@ -45,6 +45,7 @@ async function toggle(tab?: chrome.tabs.Tab) {
   if (!target || busy.has(target)) return
   busy.add(target)
   try {
+    await activate(target)
     await ask(target, 'toggle')
   } catch (error) {
     console.warn('Cannot run Phonetik on this page', error)
@@ -93,4 +94,44 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     .then((response) => response.text())
     .then(reply, () => reply(null))
   return true
+})
+
+// Only explicit gestures inject into an existing tab. Status probes stay passive.
+async function activate(tabId: number) {
+  if ((await ask(tabId, 'status')) !== undefined) return
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['reader.js'] })
+}
+
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (sender.url !== chrome.runtime.getURL('popup.html') ||
+      !Number.isInteger(message?.activate)) return
+  activate(message.activate).then(() => reply(true), () => reply(false))
+  return true
+})
+
+// Chrome owns the site list. Keep one persistent top-frame registration in sync.
+const readerId = 'phonetik-reader'
+async function syncSites() {
+  const { origins = [] } = await chrome.permissions.getAll()
+  const matches = origins.filter(origin => /^https?:\/\//.test(origin))
+  const scripts = await chrome.scripting.getRegisteredContentScripts({ ids: [readerId] })
+  const script = { id: readerId, matches, js: ['reader.js'], runAt: 'document_start' as const }
+  if (scripts.length && !matches.length)
+    await chrome.scripting.unregisterContentScripts({ ids: [readerId] })
+  else if (scripts.length) await chrome.scripting.updateContentScripts([script])
+  else if (matches.length) await chrome.scripting.registerContentScripts([script])
+}
+
+let pending = Promise.resolve()
+function scheduleSync() {
+  pending = pending.then(syncSites).catch(() => console.warn('Cannot update Phonetik site access'))
+}
+chrome.permissions.onAdded.addListener(scheduleSync)
+chrome.permissions.onRemoved.addListener(scheduleSync)
+chrome.runtime.onStartup.addListener(scheduleSync)
+chrome.runtime.onInstalled.addListener(async ({ previousVersion }) => {
+  // Pre-1.0 builds required every site. Never treat that as an opt-in.
+  if (previousVersion?.startsWith('0.'))
+    await chrome.permissions.remove({ origins: ['http://*/*', 'https://*/*'] })
+  scheduleSync()
 })

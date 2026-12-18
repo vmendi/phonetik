@@ -286,20 +286,42 @@ async function toggle(action?: 'add' | 'remove', mask?: number) {
 function refreshMenu() {
   if (chrome.runtime.id) void chrome.runtime.sendMessage('passage-changed')
 }
-const menu = selectionMenu(
-  originals,
-  converted,
-  () => tip?.hide(),
-  async (action, mask) => {
-    await toggle(action, mask)
-    refreshMenu()
-  },
-)
-let menuTimer = 0
-document.addEventListener('selectionchange', () => {
-  clearTimeout(menuTimer)
-  if (wrappers.size) menuTimer = window.setTimeout(refreshMenu, 80)
-})
+let menu: ReturnType<typeof selectionMenu>
+const state = globalThis as typeof globalThis & { phonetikReady?: boolean }
+if (!state.phonetikReady) {
+  state.phonetikReady = true
+  install()
+}
+
+function install() {
+  menu = selectionMenu(
+    originals,
+    converted,
+    () => tip?.hide(),
+    async (action, mask) => {
+      await toggle(action, mask)
+      refreshMenu()
+    },
+  )
+  let menuTimer = 0
+  document.addEventListener('selectionchange', () => {
+    clearTimeout(menuTimer)
+    if (wrappers.size) menuTimer = window.setTimeout(refreshMenu, 80)
+  })
+  chrome.runtime.onMessage.addListener((command, _, reply) => {
+    if (command?.action === 'page-add' || command?.action === 'page-remove') {
+      changePage(command.action === 'page-add', command.mask).then(reply, () =>
+        reply('Could not update this page. Try refreshing the tab.'),
+      )
+      return true
+    }
+    if (command === 'status') reply(shouldRestore())
+    if (command !== 'toggle') return
+    toggle().finally(() => reply(shouldRestore()))
+    return true
+  })
+}
+
 // Keep the visible block in place even if earlier paragraphs wrap differently.
 async function changePage(add: boolean, mask: number) {
   if (busy || !document.body) return 'Page is busy. Try again.'
@@ -336,16 +358,3 @@ async function changePage(add: boolean, mask: number) {
     busy = false
   }
 }
-
-chrome.runtime.onMessage.addListener((command, _, reply) => {
-  if (command?.action === 'page-add' || command?.action === 'page-remove') {
-    changePage(command.action === 'page-add', command.mask).then(reply, () =>
-      reply('Could not update this page. Try refreshing the tab.'),
-    )
-    return true
-  }
-  if (command === 'status') reply(shouldRestore())
-  if (command !== 'toggle') return
-  toggle().finally(() => reply(shouldRestore()))
-  return true
-})

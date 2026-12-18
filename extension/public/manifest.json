@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Phonetik",
-  "version": "0.7.6",
+  "version": "1.0.0",
   "action": {
     "default_popup": "popup.html",
     "default_title": "Phonetik"
@@ -14,7 +14,7 @@
   },
   "minimum_chrome_version": "120",
   "description": "For English learners. Read selected text in American IPA and hear words or passages with an offline US English voice.",
-  "permissions": ["contextMenus", "offscreen", "storage"],
+  "permissions": ["activeTab", "scripting", "contextMenus", "offscreen", "storage"],
   "background": {
     "service_worker": "worker.js"
   },
@@ -30,11 +30,5 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self'"
   },
-  "content_scripts": [
-    {
-      "matches": ["http://*/*", "https://*/*"],
-      "js": ["reader.js"],
-      "run_at": "document_start"
-    }
-  ]
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
 }

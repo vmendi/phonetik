@@ -24,6 +24,13 @@
         </button>
         <div id="result" aria-live="polite"></div>
       </section>
+      <label class="line" for="access">Show menu when I select text</label>
+      <select id="access" disabled>
+        <option value="click">After I click the Phonetik icon in the toolbar</option>
+        <option value="site">Always on this website</option>
+        <option value="all">Always on all websites</option>
+      </select>
+      <small id="access-note" aria-live="polite"></small>
       <fieldset>
         <legend>US English voice</legend>
         <div id="voices"></div>
