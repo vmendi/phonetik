@@ -6,7 +6,7 @@ Effective December 18, 2026 · Chrome extension
 
 ## Why Chrome asks for access to websites
 
-Phonetik works on ordinary HTTP and HTTPS pages. Chrome grants access across sites so the selection menu can appear wherever you read. That access also lets Phonetik change the text you see by adding pronunciation hints and restoring the original spelling.
+Phonetik works on ordinary HTTP and HTTPS pages. Starting with 1.0.0, Phonetik gets temporary access when you click its toolbar icon, use its shortcut or choose its right-click action. To show the selection menu without a click, you can give permission for the current website or all websites in the toolbar. Chrome remembers your grants. You can revoke them from the toolbar or Chrome’s extension settings and reload open pages. Earlier versions requested access to all ordinary websites at installation. That access also lets Phonetik change the text you see by adding pronunciation hints and restoring the original spelling.
 
 - **When you select text**, Phonetik checks the selection locally to decide whether to show Add, Remove and Hear. It skips editable fields.
 - **When you add pronunciation hints**, Phonetik reads the selected text. If you choose Add IPA to page, it processes eligible text throughout that page, including text below the fold.
