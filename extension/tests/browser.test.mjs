@@ -368,7 +368,7 @@ test('offline reading and restore', async (t) => {
     getSelection().selectAllChildren(el)
   })
   const menuButton = (name) => page.getByRole('button', { name, exact: true })
-  await menuButton('Add').click({ timeout: 2000 })
+  await menuButton('Add Full IPA').click({ timeout: 2000 })
   await page.getByText('dɪˈzaɪn', { exact: true }).waitFor({ timeout: 2000 })
   await select()
   await menuButton('Hear').click({ timeout: 2000 })
@@ -441,7 +441,7 @@ test('release selection menu on ordinary web pages', async (t) => {
   await page.mouse.down()
   await page.mouse.move(box.x + 330, box.y + 15, { steps: 8 })
   await page.mouse.up()
-  await button('Add').waitFor()
+  await button('Add Full IPA').waitFor()
   if (process.env.MENU_SHOT)
     await page.screenshot({
       path: process.env.MENU_SHOT,
@@ -455,11 +455,11 @@ test('release selection menu on ordinary web pages', async (t) => {
     await page.evaluate(() => String(getSelection())),
     'The design of the system.',
   )
-  await button('Add').click()
+  await button('Add Full IPA').click()
   await page.getByText('dɪˈzaɪn', { exact: true }).waitFor()
   await article.evaluate((el) => getSelection().selectAllChildren(el))
   await button('Remove').waitFor()
-  assert.equal(await button('Add').count(), 0)
+  assert.equal(await page.getByRole('button', { name: /^Add / }).count(), 0)
   await button('Hear').click()
   await button('Stop').waitFor()
   await button('Remove').click()
@@ -499,21 +499,21 @@ test('release selection menu on ordinary web pages', async (t) => {
   }
   const ipa = 'dɪˈzaɪn'
   await selectOffsets(0, 6)
-  await change('Add', ipa + ' the design')
+  await change('Add Full IPA', ipa + ' the design')
   await selectOffsets(ipa.length + 5, ipa.length + 11)
-  await button('Add').waitFor()
+  await button('Add Full IPA').waitFor()
   assert.equal(await button('Remove').count(), 0)
-  await change('Add', ipa + ' the ' + ipa)
+  await change('Add Full IPA', ipa + ' the ' + ipa)
   await selectOffsets(0, ipa.length + 4)
-  await button('Add').waitFor()
+  await button('Add Full IPA').waitFor()
   await button('Remove').waitFor()
-  await change('Add', ipa + ' ðə ' + ipa)
+  await change('Add Full IPA', ipa + ' ðə ' + ipa)
   await selectOffsets(1, 4)
   await button('Remove').waitFor()
-  assert.equal(await button('Add').count(), 0)
+  assert.equal(await page.getByRole('button', { name: /^Add / }).count(), 0)
   await change('Remove', 'design ðə ' + ipa)
   await selectOffsets(0, 9)
-  await button('Add').waitFor()
+  await button('Add Full IPA').waitFor()
   await change('Remove', 'design the ' + ipa)
   await selectOffsets(11, 11 + ipa.length)
   await change('Remove', 'design the design')
@@ -522,9 +522,9 @@ test('release selection menu on ordinary web pages', async (t) => {
   const choose = (name) => page.getByRole('checkbox', { name, exact: true })
   await selectOffsets(0, 17)
   await button('Sound Focus').click()
-  assert.ok(await choose('All words').isChecked())
+  assert.ok(await choose('Full IPA').isChecked())
   assert.ok(await choose('Vowels').isDisabled())
-  await choose('All words').uncheck()
+  await choose('Full IPA').uncheck()
   assert.ok(await choose('Exceptions only for S and Z').isHidden())
   await choose('S and Z').check()
   assert.ok(!(await choose('Exceptions only for S and Z').isChecked()))
@@ -534,7 +534,7 @@ test('release selection menu on ordinary web pages', async (t) => {
   await selectOffsets(2, 3)
   await change('Remove', 'design the dezign')
   await selectOffsets(0, 6)
-  await change('Add', 'dezign the dezign')
+  await change('Add S/Z exceptions', 'dezign the dezign')
   await selectOffsets(0, 17)
   await change('Remove', 'design the design')
   await article.evaluate((el) => {
@@ -553,6 +553,7 @@ test('release selection menu on ordinary web pages', async (t) => {
   await change('Remove', 'system')
   await selectOffsets(0, 6)
   await button('Sound Focus').click()
+  await button('Add Sound Focus').waitFor()
   await choose('Vowels').uncheck()
   await choose('S and Z').uncheck()
   await choose('Schwas').check()
@@ -561,7 +562,7 @@ test('release selection menu on ordinary web pages', async (t) => {
   await change('Remove', 'system')
   await selectOffsets(0, 6)
   await button('Sound Focus').click()
-  await choose('All words').check()
+  await choose('Full IPA').check()
   await change('Apply', 'ˈsɪstəm')
   await selectOffsets(0, 7)
   await change('Remove', 'system')
@@ -570,7 +571,7 @@ test('release selection menu on ordinary web pages', async (t) => {
   })
   await selectOffsets(0, 8)
   await button('Sound Focus').click()
-  await choose('All words').uncheck()
+  await choose('Full IPA').uncheck()
   await choose('V and F').check()
   await change('Apply', 'ov fone')
   await selectOffsets(0, 7)
@@ -609,7 +610,7 @@ test('release selection menu on ordinary web pages', async (t) => {
     .locator('[contenteditable]')
     .evaluate((el) => getSelection().selectAllChildren(el))
   await page.waitForTimeout(180)
-  assert.equal(await button('Add').count(), 0)
+  assert.equal(await page.getByRole('button', { name: /^Add / }).count(), 0)
 })
 
 test('toolbar applies and replaces page IPA without selecting text', async (t) => {
@@ -654,11 +655,12 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
   const html = () => page.locator('body').innerHTML()
   const before = await html()
   await add()
+  assert.equal(await popup.locator('#mode').innerText(), 'Full IPA')
   assert.equal(await page.locator('p').innerText(), 'dɪˈzaɪn ˈsɪstəm')
   assert.equal(await page.locator('section').innerText(), 'dɪˈzaɪn')
   assert.equal(await page.locator('button,div').locator('span').count(), 0)
   await click('Sound Focus')
-  await popup.getByLabel('All words').uncheck()
+  await popup.getByLabel('Full IPA').uncheck()
   await popup.getByLabel('S and Z', { exact: true }).check()
   await popup.getByLabel('Exceptions only for S and Z').check()
   await popup.getByLabel('V and F', { exact: true }).check()
@@ -686,4 +688,114 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
   await run('Remove IPA from page', 'Original text restored.')
   assert.equal(await html(), before + 'walked this think of phone design')
   assert.equal(await page.evaluate(() => scrollY), 1350)
+})
+
+test('page Sound Focus lets a selection use Full IPA without changing saved practice', async (t) => {
+  const dir = process.cwd() + '/dist'
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--enable-unsafe-extension-debugging', '--disable-extensions-except=' + dir, '--load-extension=' + dir],
+  })
+  t.after(() => context.close())
+  context.setDefaultTimeout(4000)
+  const worker =
+    context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'))
+  const page = context.pages()[0]
+  await page.route('https://example.org/', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><style>body{margin:120px;font:24px/1.6 Georgia}</style>
+        <p><em>design</em> <a href="#test">above</a> <b>butter</b> system design.</p>
+        <p>design</p>`,
+    }),
+  )
+  await page.goto('https://example.org/')
+  await activateToolbar(page, worker)
+  await context.setOffline(true)
+  const popup = await context.newPage()
+  await popup.goto(await worker.evaluate(() => chrome.action.getPopup({})))
+  await page.bringToFront()
+  const original = await page.locator('body').innerHTML()
+  await page.evaluate(() => {
+    window.link = document.querySelector('a')
+    window.text = window.link.firstChild
+  })
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const select = async (selector) => {
+    await page.locator(selector).evaluate((el) => getSelection().selectAllChildren(el))
+    await button('Hear').waitFor()
+  }
+  const addFull = async (expected) => {
+    await button('Add Full IPA').click()
+    await page.waitForFunction(
+      text => document.querySelector('p').innerText === text, expected,
+    )
+  }
+  const saved = () => worker.evaluate(async () =>
+    (await chrome.storage.local.get('soundFocus')).soundFocus,
+  )
+  const restore = async () => {
+    await popup.locator('#remove').click()
+    await page.waitForFunction(text => document.body.innerHTML === text, original)
+    assert.ok(await page.evaluate(() =>
+      window.link === document.querySelector('a') && window.link.firstChild === window.text,
+    ))
+  }
+  await popup.getByRole('button', { name: 'Sound Focus' }).click()
+  await popup.getByLabel('Full IPA').uncheck()
+  await popup.getByLabel('Schwas').check()
+  await popup.getByRole('button', { name: 'Apply' }).click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  assert.equal(await page.locator('p').first().innerText(), 'design əbʌve bʌttɚ systəm design.')
+  const preference = await saved()
+  assert.equal(preference, 4)
+
+  // A word without a schwa can now be converted, even in an untouched block.
+  await select('p:last-child')
+  await button('Add Full IPA').click()
+  assert.equal(await page.locator('p').last().innerText(), 'dɪˈzaɪn')
+  await select('p:last-child')
+  assert.ok(await button('Remove').isVisible())
+  assert.equal(await page.getByRole('button', { name: /^Add / }).count(), 0)
+  await button('Remove').click()
+
+  // Selecting just one nested schwa must expand the entire word exactly once.
+  await select('a span span span:first-child')
+  assert.ok(await button('Remove').isVisible())
+  assert.equal(await button('Sound Focus').count(), 0)
+  await addFull('design əˈbʌv bʌttɚ systəm design.')
+  await page.locator('a').hover()
+  await page.getByText('above', { exact: true }).waitFor()
+  await select('p:first-child')
+  await addFull('dɪˈzaɪn əˈbʌv ˈbʌtɚ ˈsɪstəm dɪˈzaɪn.')
+  await select('p:first-child')
+  assert.equal(await page.getByRole('button', { name: /^Add / }).count(), 0)
+  assert.equal(await saved(), preference)
+  await page.keyboard.press('Escape')
+  await restore()
+
+  // Ordinary selection practice remains in Schwas across individual additions.
+  await select('a')
+  await button('Add Schwa').click()
+  assert.equal(await page.locator('a').innerText(), 'əbʌve')
+  await select('b')
+  await button('Add Schwa').click()
+  assert.equal(await page.locator('b').innerText(), 'bʌttɚ')
+  await select('a')
+  assert.equal(await button('Add Full IPA').count(), 0)
+  await page.keyboard.press('Escape')
+  await restore()
+
+  // A full-page conversion has no redundant Add, including for mixed markup.
+  await popup.getByRole('button', { name: 'Sound Focus' }).click()
+  assert.ok(await popup.getByLabel('Schwas').isChecked())
+  await popup.getByLabel('Full IPA').check()
+  await popup.getByRole('button', { name: 'Apply' }).click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  await select('p:first-child')
+  assert.ok(await button('Remove').isVisible())
+  assert.equal(await page.getByRole('button', { name: /^Add / }).count(), 0)
+  await page.keyboard.press('Escape')
+  await restore()
 })

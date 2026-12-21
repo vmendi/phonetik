@@ -2,7 +2,7 @@
 
 ## Reading flow
 
-Click the Phonetik toolbar icon, close the popup and select a passage on an ordinary Chrome webpage. Click **Add** in the selection menu, choose **Convert to IPA** from the context menu or use the extension shortcut. Replace the selected English with continuous American English IPA in place. Keep punctuation, whitespace, links and formatting. Omit enclosing slashes in the passage.
+Click the Phonetik toolbar icon, close the popup and select a passage on an ordinary Chrome webpage. Click the labeled **Add** action in the selection menu, choose **Convert to IPA** from the context menu or use the extension shortcut. Replace the selected English with continuous American English IPA in place. Keep punctuation, whitespace, links and formatting. Omit enclosing slashes in the passage.
 
 For example, “The design” could appear as “ðə dɪˈzaɪn” when using the weak form of “the”. The dictionary supplies pronunciations without sentence interpretation.
 
@@ -12,7 +12,7 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 - Keep unknown words unchanged with a subtle distinct marker. Never invent a pronunciation.
 - Preserve size, color and spacing where practical. Prefer a locally available IPA-capable font. Verify legibility and allow normal reflow.
 - Select text and choose **Remove**, or restore through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
-- Allow multiple conversions. Add converts fully selected plain words and skips existing annotations. Remove restores each converted word touched by the selection, leaving all other words intact. The shortcut and context menu restore selected IPA if present, otherwise convert the selection. With no selection they restore all annotations.
+- Allow multiple conversions. Add converts fully selected plain words. It can also expand focused words while a page conversion is active. Remove restores each converted word touched by the selection, leaving all other words intact. The shortcut and context menu restore selected IPA if present, otherwise convert the selection. With no selection they restore all annotations.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
 
 ## Site access
@@ -25,7 +25,7 @@ Add IPA to page replaces previous annotations using the shared Sound Focus choic
 
 ## Sound Focus
 
-The arrow beside Add opens checkboxes and Apply. Default to All words (full IPA), which includes and disables the other choices. Combine any of **Vowels**, **S and Z**, **V and F**, **Voiced and unvoiced TH**, **-ed endings** and **Schwas** by union. Verify V and F marks /v/ in *of* and /f/ in *phone* in both menus. TH marks /ð/ in *this* and /θ/ in *think*, leaving *Thomas* unchanged. Vowels includes and disables Schwas (ə, ʌ and ɚ). Disable Apply for an empty choice. Remember the applied choice locally for all conversion entry points.
+The arrow beside Add opens checkboxes and Apply. Default to **Full IPA**, which includes and disables the other choices. Combine any of **Vowels**, **S and Z**, **V and F**, **Voiced and unvoiced TH**, **-ed endings** and **Schwas** by union. Verify V and F marks /v/ in *of* and /f/ in *phone* in both menus. TH marks /ð/ in *this* and /θ/ in *think*, leaving *Thomas* unchanged. Vowels includes and disables Schwas (ə, ʌ and ɚ). Disable Apply for an empty choice. Remember the explicitly applied choice locally across pages. A one-off Full IPA selection on a converted page must never change this choice.
 
 Show **Exceptions only** under S and Z when selected. Default it off, remember it on Apply and clear it when S and Z is deselected. Restrict only that filter to s/ss pronounced /z/ and z pronounced /s/, including the /s/ in zz pronounced /ts/. Verify *design*, *blitz*, *quartz* and *pizza* while skipping *city*, *system* and *zoo*.
 
@@ -37,7 +37,13 @@ Use the first pronunciation. Highlight only matching sounds in mint IPA within o
 
 ## Selection menu
 
-Show Add and Hear near a nonempty selection on ordinary HTTP and HTTPS pages after dragging ends. Show Add for plain words, Remove for converted words, and both for mixed selections. Unknown words with a dashed marker do not count as IPA. Hear reads the original English of the selection, including converted words, and changes to Stop. Preserve the selection during playback. Dismiss on selection change or Escape and stop menu audio. Skip editable fields.
+Show Add and Hear near a nonempty selection on ordinary HTTP and HTTPS pages after dragging ends. Offer Remove for converted words. Unknown words with a dashed marker do not count as IPA.
+
+- Without a page conversion, Add uses the saved choice on fully selected plain words. Keep the dropdown for changing it. Label the button **Add Full IPA**, **Add Schwa**, the name of a single filter (including exceptions), or **Add Sound Focus** for multiple filters. Do not change earlier individual annotations.
+- While page IPA is active, offer **Add Full IPA** directly for plain words and any touched Sound Focus words. Keep already transcribed words intact. Omit Add when no word can be expanded. Keep the page filter controls in the toolbar.
+- Remove still returns selected annotations to the original spelling. Removing all annotations or reloading the page restores the saved selection mode.
+
+Hear reads the original English of the selection, including converted words, and changes to Stop. Preserve the selection during playback. Dismiss on selection change or Escape and stop menu audio. Skip editable fields.
 
 ## Listening
 
@@ -54,6 +60,7 @@ Offer four US voices (Easton by default, Micah, Zoey, Juniper), a consistent spo
 - Try “design” and the whole selection offline. Check Stop, restoration during playback, offline restart after idle, and playback starting before the full passage is generated.
 
 - Load the unpacked build in Chrome. Try one paragraph and a selection spanning paragraphs on an ordinary article.
+- Apply Schwas to a page containing *above* and *design*. Expand a highlighted sound in *above* and an untouched *design*. Check mixed selections, already transcribed words and original link restoration. Remove page IPA and verify **Add Schwa** for successive individual selections.
 - Verify selection menu, context menu and shortcut activation and restoration. Test Escape, normal clicks, disjoint additions, repeated words, and partial restoration across mixed selections.
 - Check “design” → “dɪˈzaɪn”, both forms of “read”, an unknown token, original spelling on hover, punctuation, partial selections, emphasis and a working link.
 - Verify restoration preserves original text, element identity, formatting and link behavior.

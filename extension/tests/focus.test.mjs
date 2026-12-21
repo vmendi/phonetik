@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
+  addLabel,
   focusParts,
   normalize,
   ALL,
@@ -15,6 +16,19 @@ import {
   SCHWAS,
 } from '../src/focus.ts'
 const index = JSON.parse(readFileSync('dist/lexicon.json'))
+test('Add names the selected sound group and treats exceptions as modifiers', () => {
+  assert.equal(addLabel(ALL), 'Add Full IPA')
+  assert.equal(addLabel(SCHWAS), 'Add Schwa')
+  assert.equal(addLabel(VOWELS), 'Add Vowels')
+  assert.equal(addLabel(SZ), 'Add S and Z')
+  assert.equal(addLabel(SZ | SZ_EXCEPTIONS), 'Add S/Z exceptions')
+  assert.equal(addLabel(VF), 'Add V and F')
+  assert.equal(addLabel(VF | VF_EXCEPTIONS), 'Add V/F exceptions')
+  assert.equal(addLabel(TH), 'Add TH')
+  assert.equal(addLabel(ED), 'Add -ed endings')
+  assert.equal(addLabel(SZ | SCHWAS), 'Add Sound Focus')
+})
+
 function render(word, mask) {
   const parts = focusParts(word, index[word.toLowerCase()][0], mask, index)
   return (

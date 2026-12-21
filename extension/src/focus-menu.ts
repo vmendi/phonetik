@@ -53,7 +53,7 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     submit.disabled = !mask
   }
   for (const [flag, name, sample] of [
-    [ALL, 'All words', 'Full IPA'],
+    [ALL, 'Full IPA', 'dɪˈzaɪn'],
     [VOWELS, 'Vowels', 'ɪ · æ · aɪ'],
     [SZ, 'S and Z', 's · z'],
     [SZ_EXCEPTIONS, 'Exceptions only', 's ↔ z'],

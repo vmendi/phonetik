@@ -1,15 +1,5 @@
 import { focusMenu, savedFocus } from './focus-menu'
-import {
-  ALL,
-  SZ,
-  SZ_EXCEPTIONS,
-  VF,
-  VF_EXCEPTIONS,
-  TH,
-  ED,
-  VOWELS,
-  SCHWAS,
-} from './focus'
+import { focusNames } from './focus'
 
 const section = document.querySelector<HTMLElement>('#page')!
 const add = document.querySelector<HTMLButtonElement>('#add')!
@@ -22,19 +12,7 @@ const focus = focusMenu(
 document.querySelector('#split')!.append(focus.arrow)
 section.append(focus.panel)
 function display(mask: number) {
-  document.querySelector('#mode')!.textContent =
-    mask === ALL
-      ? 'All words'
-      : [
-          mask & VOWELS && 'Vowels',
-          mask & SZ && (mask & SZ_EXCEPTIONS ? 'S/Z exceptions' : 'S and Z'),
-          mask & VF && (mask & VF_EXCEPTIONS ? 'V/F exceptions' : 'V and F'),
-          mask & TH && 'TH',
-          mask & ED && '-ed',
-          mask & SCHWAS && 'Schwas',
-        ]
-          .filter(Boolean)
-          .join(' + ')
+  document.querySelector('#mode')!.textContent = focusNames(mask).join(' + ')
 }
 void savedFocus().then(display)
 add.onclick = () => run('page-add')

@@ -1,6 +1,7 @@
 import { ALL, focusParts } from './focus'
 import { savedFocus } from './focus-menu'
 import {
+  annotations,
   owner,
   selectionMenu,
   selectedText,
@@ -11,9 +12,8 @@ import { playback } from './speech'
 import { words, type Index } from './words'
 
 let index: Index | undefined
-const originals = new WeakMap<HTMLElement, string>()
-const rendered = new WeakMap<HTMLElement, string>()
-const converted = new WeakSet<HTMLElement>()
+// A toolbar conversion belongs to this document, independent of saved filters.
+let pageApplied = false
 // Reuse one wrapper for each original text node, even across disjoint additions.
 const wrappers = new Map<HTMLElement, Text>()
 let tip: ReturnType<typeof tooltip> | undefined
@@ -101,13 +101,33 @@ function tooltip() {
   }
 }
 
+function fullIPA(span: HTMLElement, ipa: string) {
+  span.textContent = ipa
+  span.style.setProperty(
+    'font-family',
+    'Arial,Helvetica,sans-serif',
+    'important',
+  )
+}
+
 function convert(index: Index, mask: number, range: Range, wholePage = false) {
   const root = range.commonAncestorContainer
   if (!document.body.contains(root)) return
-  const selectionText = wholePage ? undefined : english(range, originals)
+  const selectionText = wholePage ? undefined : english(range)
   const changes: { node: Text; replacement: Node }[] = []
+  const upgrades = new Set<HTMLElement>()
   for (const { node: n, parent, start, end } of selectedText(range)) {
-    if (originals.has(parent)) continue
+    const existing = annotations.get(parent)
+    if (existing) {
+      if (
+        pageApplied &&
+        mask === ALL &&
+        existing.focused &&
+        parent.textContent === existing.rendered
+      )
+        upgrades.add(parent)
+      continue
+    }
     if (
       wholePage &&
       parent.closest(
@@ -122,8 +142,12 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
     let pos = 0
     for (const { original, offset, variants } of tokens) {
       const span = document.createElement('span')
-      if (mask === ALL) span.textContent = variants[0] ?? original
-      else {
+      span.style.cssText =
+        'all:unset!important;display:inline!important;text-transform:none!important'
+      if (mask === ALL) {
+        if (variants.length) fullIPA(span, variants[0])
+        else span.textContent = original
+      } else {
         if (!variants.length) continue
         const parts = focusParts(original, variants[0], mask, index)
         if (!parts.length) continue
@@ -140,17 +164,14 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
           span.append(mark)
         }
       }
-      rendered.set(span, span.textContent!)
-      originals.set(span, original)
-      if (variants.length) converted.add(span)
-      span.style.cssText =
-        'all:unset!important;display:inline!important;text-transform:none!important'
-      if (variants.length && mask === ALL)
-        span.style.setProperty(
-          'font-family',
-          'Arial,Helvetica,sans-serif',
-          'important',
-        )
+      const annotation = {
+        original,
+        rendered: span.textContent!,
+        variants,
+        focused: mask !== ALL,
+        passage,
+      }
+      annotations.set(span, annotation)
       if (variants.length !== 1) {
         span.style.setProperty(
           'text-decoration',
@@ -181,7 +202,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
       }
       span.onpointerenter = (event) => {
         if (!event.buttons && getSelection()?.isCollapsed)
-          tip?.show(span, original, variants, passage)
+          tip?.show(span, original, variants, annotation.passage)
       }
       span.onpointerleave = () => tip?.leave()
       wrapper.append(n.data.slice(pos, offset), span)
@@ -199,13 +220,22 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
       changes.push({ node: n, replacement: outer })
     }
   }
-  if (!changes.length) return
+  if (!changes.length && !upgrades.size) return
   if (!tip) {
     tip = tooltip()
     document.addEventListener('scroll', tip.hide, true)
   }
   tip.warm()
   getSelection()?.removeAllRanges()
+  // Apply once per word, after walking the live range. A highlighted word
+  // can have several nested marks and no longer has its English spelling.
+  for (const span of upgrades) {
+    const word = annotations.get(span)!
+    word.rendered = word.variants[0]
+    word.focused = false
+    word.passage = selectionText ?? word.passage
+    fullIPA(span, word.rendered)
+  }
   for (const { node, replacement } of changes) node.replaceWith(replacement)
 }
 
@@ -223,14 +253,14 @@ function restore(range?: Range) {
     for (const child of Array.from(wrapper.children)) {
       if (!(child instanceof HTMLElement) || (targets && !targets.has(child)))
         continue
-      const source = originals.get(child)
-      if (!source) continue
-      if (child.textContent === rendered.get(child)) child.replaceWith(source)
+      const word = annotations.get(child)
+      if (!word) continue
+      if (child.textContent === word.rendered) child.replaceWith(word.original)
       else child.replaceWith(...child.childNodes)
     }
     if (
       Array.from(wrapper.children).some(
-        (el) => el instanceof HTMLElement && originals.has(el),
+        (el) => el instanceof HTMLElement && annotations.has(el),
       )
     )
       continue
@@ -240,6 +270,7 @@ function restore(range?: Range) {
     else wrapper.replaceWith(...wrapper.childNodes)
   }
   getSelection()?.removeAllRanges()
+  if (!wrappers.size) pageApplied = false
   if (!wrappers.size && tip) {
     document.removeEventListener('scroll', tip.hide, true)
     tip.dispose()
@@ -251,9 +282,7 @@ function shouldRestore() {
   if (!wrappers.size) return false
   const sel = getSelection()
   return (
-    !sel?.rangeCount ||
-    sel.isCollapsed ||
-    selectionKinds(sel.getRangeAt(0), converted).ipa
+    !sel?.rangeCount || sel.isCollapsed || selectionKinds(sel.getRangeAt(0)).ipa
   )
 }
 
@@ -273,7 +302,7 @@ async function toggle(action?: 'add' | 'remove', mask?: number) {
     if (action === 'remove' || (!action && shouldRestore())) {
       restore(range)
     } else if (range && selection) {
-      mask ??= await savedFocus()
+      mask ??= pageApplied ? ALL : await savedFocus()
       index ??= JSON.parse(await chrome.runtime.sendMessage('dictionary'))
       if (index && selection.rangeCount && selection.getRangeAt(0) === range)
         convert(index, mask, range)
@@ -295,8 +324,7 @@ if (!state.phonetikReady) {
 
 function install() {
   menu = selectionMenu(
-    originals,
-    converted,
+    () => pageApplied,
     () => tip?.hide(),
     async (action, mask) => {
       await toggle(action, mask)
@@ -342,6 +370,7 @@ async function changePage(add: boolean, mask: number) {
       const range = document.createRange()
       range.selectNodeContents(document.body)
       convert(index, mask, range, true)
+      pageApplied = wrappers.size > 0
     }
     const target =
       y && anchor?.isConnected

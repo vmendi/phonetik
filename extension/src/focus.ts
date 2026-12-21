@@ -1,4 +1,4 @@
-// Focus is a union. The all-words mode keeps the existing full IPA transcription.
+// Focus is a union. Full IPA has its own value outside the filter flags.
 export const ALL = 8,
   VOWELS = 1,
   SZ = 2,
@@ -8,7 +8,7 @@ export const ALL = 8,
   ED = 64,
   SZ_EXCEPTIONS = 128,
   VF_EXCEPTIONS = 256
-// Keep the stored All words value (8) distinct from every filter combination.
+// Keep the stored Full IPA value (8) distinct from every filter combination.
 const filters =
   VOWELS | SZ | SCHWAS | VF | TH | ED | SZ_EXCEPTIONS | VF_EXCEPTIONS
 export function normalize(mask: number) {
@@ -18,6 +18,25 @@ export function normalize(mask: number) {
   if (!(mask & VF)) mask &= ~VF_EXCEPTIONS
   if (!mask) return ALL
   return mask & VOWELS ? mask & ~SCHWAS : mask
+}
+
+export function focusNames(mask: number) {
+  if (mask === ALL) return ['Full IPA']
+  const names: string[] = []
+  if (mask & VOWELS) names.push('Vowels')
+  if (mask & SZ) names.push(mask & SZ_EXCEPTIONS ? 'S/Z exceptions' : 'S and Z')
+  if (mask & VF) names.push(mask & VF_EXCEPTIONS ? 'V/F exceptions' : 'V and F')
+  if (mask & TH) names.push('TH')
+  if (mask & ED) names.push('-ed')
+  if (mask & SCHWAS) names.push('Schwas')
+  return names
+}
+
+export function addLabel(mask: number) {
+  if (mask === SCHWAS) return 'Add Schwa'
+  if (mask === ED) return 'Add -ed endings'
+  const names = focusNames(mask)
+  return names.length === 1 ? 'Add ' + names[0] : 'Add Sound Focus'
 }
 
 type Part = { text: string; sound: boolean }

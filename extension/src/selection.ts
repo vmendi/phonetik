@@ -1,8 +1,20 @@
-import { focusMenu } from './focus-menu'
+import { ALL, addLabel, focusNames } from './focus'
+import { focusMenu, savedFocus } from './focus-menu'
 import { playback } from './speech'
+import { selectedWords } from './words'
 
 // Nested highlights still belong to a single clickable, removable word.
 export const owner = new WeakMap<HTMLElement, HTMLElement>()
+export const annotations = new WeakMap<
+  HTMLElement,
+  {
+    original: string
+    rendered: string
+    variants: string[]
+    focused: boolean
+    passage: string
+  }
+>()
 
 export function* selectedText(range: Range) {
   const root = range.commonAncestorContainer
@@ -42,12 +54,13 @@ export function* selectedText(range: Range) {
 }
 
 // Read original English even when a range crosses IPA and plain text.
-export function english(range: Range, originals: WeakMap<HTMLElement, string>) {
+export function english(range: Range) {
   const parts: string[] = []
   const seen = new Set<HTMLElement>()
   let block: Element | null = null
   for (const { node: n, parent: el, start, end } of selectedText(range)) {
-    if (originals.has(el)) {
+    const annotation = annotations.get(el)
+    if (annotation) {
       if (seen.has(el)) continue
       seen.add(el)
     }
@@ -58,25 +71,29 @@ export function english(range: Range, originals: WeakMap<HTMLElement, string>) {
     if (parent !== block || n.previousSibling instanceof HTMLBRElement)
       parts.push(' ')
     block = parent
-    parts.push(originals.get(el) ?? text)
+    parts.push(annotation?.original ?? text)
   }
   return parts.join('').replace(/\s+/g, ' ').trim()
 }
 
-export function selectionKinds(range: Range, converted: WeakSet<HTMLElement>) {
+export function selectionKinds(range: Range) {
   let plain = false
   let ipa = false
+  let focused = false
   for (const { node, parent, start, end } of selectedText(range)) {
-    if (converted.has(parent)) ipa = true
-    else if (/[\p{L}\p{N}]/u.test(node.data.slice(start, end))) plain = true
+    const annotation = annotations.get(parent)
+    if (annotation) {
+      if (annotation.variants.length) ipa = true
+      if (annotation.focused) focused = true
+    } else if (!plain && !selectedWords(node.data, start, end).next().done)
+      plain = true
     if (plain && ipa) break
   }
-  return { plain, ipa }
+  return { plain, ipa, focused }
 }
 
 export function selectionMenu(
-  originals: WeakMap<HTMLElement, string>,
-  converted: WeakSet<HTMLElement>,
+  pageActive: () => boolean,
   hideHover: () => void,
   change: (action: 'add' | 'remove', mask?: number) => Promise<void>,
 ) {
@@ -87,7 +104,7 @@ export function selectionMenu(
   const root = host.attachShadow({ mode: 'open' })
   const style = document.createElement('style')
   style.textContent = `
-    section{display:flex;align-items:center;gap:3px;background:#112f39;border:1px solid #38525b;border-radius:12px;padding:4px;box-shadow:0 4px 16px #00152238}
+    section{display:flex;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 20px);gap:3px;background:#112f39;border:1px solid #38525b;border-radius:12px;padding:4px;box-shadow:0 4px 16px #00152238}
     button{display:flex;align-items:center;gap:6px;background:transparent;border:0;border-radius:8px;color:white;cursor:pointer;padding:7px 11px;font:600 13px/18px system-ui;white-space:nowrap}
     button:first-child{color:#112f39;background:#b9f7de}
     button:hover{background:#28505b}button:first-child:hover{background:#90edc7}
@@ -120,7 +137,6 @@ export function selectionMenu(
   const focus = focusMenu((mask) => void change('add', mask), show)
   const split = document.createElement('div')
   split.className = 'split'
-  split.append(add, focus.arrow)
   root.append(style, row, focus.panel)
   const icons = {
     Add: 'M7 1h2v6h6v2H9v6H7V9H1V7h6z',
@@ -129,26 +145,32 @@ export function selectionMenu(
     Stop: 'M2 2h12v12H2z',
     Retry: 'M7 1h2v9H7zm0 11h2v2H7z',
   }
-  function label(button: HTMLButtonElement, name: keyof typeof icons) {
+  function label(
+    button: HTMLButtonElement,
+    name: keyof typeof icons,
+    text: string = name,
+  ) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     svg.setAttribute('viewBox', '0 0 16 16')
     svg.setAttribute('aria-hidden', 'true')
     const path = document.createElementNS(svg.namespaceURI, 'path')
     path.setAttribute('d', icons[name])
     svg.append(path)
-    button.replaceChildren(svg, name)
+    button.replaceChildren(svg, text)
   }
   let playing = false
   const audio = playback((state) => {
     playing = state === 'playing' || state === 'loading'
     label(listen, playing ? 'Stop' : state === 'error' ? 'Retry' : 'Hear')
   })
-  label(add, 'Add')
+  let addMask = ALL
   label(remove, 'Remove')
   label(listen, 'Hear')
   let timer = 0
+  let revision = 0
   let dragging = false
   function dismiss() {
+    revision++
     clearTimeout(timer)
     focus.close()
     host.remove()
@@ -181,9 +203,17 @@ export function selectionMenu(
     const rect = range.getBoundingClientRect()
     if (!rect.height || rect.bottom < 0 || rect.top > innerHeight) return
     hideHover()
-    const { plain, ipa } = selectionKinds(range, converted)
+    const { plain, ipa, focused } = selectionKinds(range)
     row.replaceChildren()
-    if (plain || !ipa) row.append(split)
+    if (plain || (pageActive() && focused)) {
+      label(add, 'Add', addLabel(addMask))
+      add.title = focusNames(addMask).join(' + ')
+      if (pageActive()) row.append(add)
+      else {
+        split.replaceChildren(add, focus.arrow)
+        row.append(split)
+      }
+    }
     if (ipa) row.append(remove)
     row.append(listen)
     if (!host.isConnected) {
@@ -210,12 +240,19 @@ export function selectionMenu(
   }
   function queue() {
     clearTimeout(timer)
+    const current = ++revision
     if (!dragging && getSelection()?.isCollapsed === false)
-      timer = window.setTimeout(show, 80)
+      timer = window.setTimeout(async () => {
+        if (!chrome.runtime.id) return
+        const mask = pageActive() ? ALL : await savedFocus()
+        if (current !== revision) return
+        addMask = mask
+        show()
+      }, 80)
   }
   row.onmousedown = (e) => e.preventDefault()
   add.onclick = (e) => {
-    if (e.isTrusted) void change('add')
+    if (e.isTrusted) void change('add', addMask)
   }
   remove.onclick = (e) => {
     if (e.isTrusted) void change('remove')
@@ -225,7 +262,7 @@ export function selectionMenu(
     if (playing) return audio.stop()
     const selection = getSelection()
     if (!selection?.rangeCount) return
-    const text = english(selection.getRangeAt(0), originals)
+    const text = english(selection.getRangeAt(0))
     if (text) void audio.play(text, 'selection')
   }
   document.addEventListener(

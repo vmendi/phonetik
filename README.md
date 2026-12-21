@@ -28,7 +28,7 @@ Victor
 
    > The design of the new music room was simple.
 
-2. Open the arrow beside **Add**. Uncheck **All words**, choose **S and Z**, check **Exceptions only**, and click **Apply**.
+2. Open the arrow beside **Add Full IPA**. Uncheck **Full IPA**, choose **S and Z**, check **Exceptions only**, and click **Apply**.
 3. Read the sentence aloud. The highlighted **z** in de**z**ign and mu**z**ic tells you where to use your voice. The **s** in *simple* stays plain.
 4. Click a highlighted word to hear it. Hover for the full IPA or choose **Hear passage** to listen to the sentence. Select the words again and click **Remove** to practice without the hints.
 
@@ -66,13 +66,15 @@ Click Phonetik once on each page to enable the selection menu. The shortcut and 
 | -ed endings | Which past-tense verbs add a syllable | walk**t**, play**d**, want**ɪd** |
 | Schwas | Unstressed /ə/, stressed /ʌ/ and R-colored /ɚ/ | **ə**b**ʌ**ve, b**ʌ**tt**ɚ** |
 | Vowels | How the same letter can represent different sounds | s**ɪ**t, s**aɪ**d |
-| All words | Full IPA, including stress | design → dɪˈzaɪn |
+| Full IPA | Complete pronunciation, including stress | design → dɪˈzaɪn |
 
-Combine filters for a practice session. **Vowels** includes **Schwas**. **S and Z** and **V and F** each have an **Exceptions only** checkbox for direct spelling swaps. That keeps words like *city* and *phone* plain. Phonetik remembers your choices.
+Combine filters for a practice session. **Vowels** includes **Schwas**. **S and Z** and **V and F** each have an **Exceptions only** checkbox for direct spelling swaps. That keeps words like *city* and *phone* plain. Phonetik remembers your choices. When you practice one selection at a time, the Add button names your saved mode. For example, choose **Schwas** once and use **Add Schwa** on each new selection. With several filters selected, the button reads **Add Sound Focus**.
 
 ## Practice with a whole article
 
-Open the Phonetik toolbar and click **Add IPA to page**. Use the arrow to change your focus across the whole page. Click Add again to include newly loaded text.
+Open the Phonetik toolbar and click **Add IPA to page**. Use the arrow to change your focus across the whole page. Click **Add IPA to page** again to include newly loaded text.
+
+To check one word while practicing a sound across a page, select it and choose **Add Full IPA**. For example, with **Schwas** on the page, you can expand *əbʌve* to *əˈbʌv* or check *design* even though it has no schwa. Your saved filters stay the same. A selection already in Full IPA offers **Remove** and **Hear**.
 
 Choose **Easton**, **Micah**, **Zoey** or **Juniper**. Slow playback down to hear a tricky ending, imitate it, then return to normal speed.
 
