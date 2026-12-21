@@ -800,7 +800,7 @@ test('page Sound Focus lets a selection use Full IPA without changing saved prac
   await restore()
 })
 
-test('amber S/Z marks show grammatical examples offline and restore by word', async (t) => {
+test('ambiguous S/Z marks show grammatical examples offline and restore by word', async (t) => {
   const dir = process.cwd() + '/dist'
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
@@ -834,14 +834,22 @@ test('amber S/Z marks show grammatical examples offline and restore by word', as
   assert.equal(await page.locator('p').first().innerText(), 'She doezn’t use the old dezign.')
   const letter = page.locator('em span span span')
   assert.equal(await letter.innerText(), 's')
-  assert.equal(await letter.evaluate(el => getComputedStyle(el).backgroundColor),'rgb(255, 237, 191)')
+  const appearance = mark => mark.evaluate(el => {
+    const css = getComputedStyle(el)
+    return [css.color, css.backgroundColor, css.textDecorationLine, css.borderRadius]
+  })
+  const ordinary = page.locator('p').first().getByText('z', {exact:true}).last()
+  assert.deepEqual(await appearance(letter), ['rgb(255, 255, 255)', 'rgb(163, 59, 0)', 'underline', '0px'])
+  const [ink, fill, line, radius] = await appearance(ordinary)
+  assert.deepEqual([ink, fill, line], ['rgb(8, 44, 85)', 'rgb(168, 217, 255)', 'none'])
+  assert.notEqual(radius, '0px')
   await letter.hover()
   const card = page.locator('[popover]')
   for (const text of ['Verb','/juːz/','use a tool','Noun','/juːs/','a good use']) {
     await card.getByText(text, {exact:true}).waitFor()
   }
-  if (process.env.AMBER_PREVIEW)
-    await page.screenshot({path:process.env.AMBER_PREVIEW,clip:{x:30,y:45,width:430,height:310}})
+  if (process.env.FOCUS_PREVIEW)
+    await page.screenshot({path:process.env.FOCUS_PREVIEW,clip:{x:30,y:45,width:480,height:310}})
   await page.locator('b').hover()
   await card.getByText('the close of trading').waitFor()
   await card.getByText('close friends').waitFor()

@@ -166,7 +166,7 @@ test('negative contractions preserve apostrophes and align the extra schwa', () 
   assert.deepEqual(focusParts('sun', 'sʌən', SZ, index), [])
 })
 
-test('amber keeps the disputed letter, even when only another reading is exceptional', () => {
+test('ambiguous keeps the disputed letter, even when only another reading is exceptional', () => {
   const cases = {
     use: 1, uses: 1, abuse: 3, abuses: 3, misuse: 4, misuses: 4,
     reuse: 3, reuses: 3, excuse: 4, excuses: 4, close: 3, closer: 3,

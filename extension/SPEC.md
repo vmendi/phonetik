@@ -35,9 +35,9 @@ V and F has an independent **Exceptions only** option with the same visibility, 
 
 For **-ed endings**, mark /t/ in *walked*, /d/ in *played* and the extra syllable in *wanted* /ɪd/ or *needed* /əd/. Require a plausible dictionary base. Leave *red* and *seed* alone. Mark each ending once when combined with Vowels.
 
-Use the first pronunciation for ordinary mint marks. For the [curated S and Z contrasts](READINGS.md), preserve the disputed letter and mark it in amber with a dotted outline in both S and Z modes, even if only an alternate pronunciation qualifies as an exception. Keep the other letters independent. Verify amber on the first s of *uses* and mint /z/ on the last. Unrelated variants such as *doesn’t* stay mint. Hover over a curated word to see grammatical roles, IPA and examples, including in Full IPA. Keep dictionary order for inline Full IPA. Do not guess the intended meaning.
+Use the first pronunciation for ordinary light blue marks. For the [curated S and Z contrasts](READINGS.md), preserve the disputed letter and underline it in white on a square dark orange background in both S and Z modes, even if only an alternate pronunciation qualifies as an exception. Keep the other letters independent. Verify an underline on the first s of *uses* and a dark /z/ on a rounded light blue background on the last. Unrelated variants such as *doesn’t* stay dark on light blue. Hover over a curated word to see grammatical roles, IPA and examples, including in Full IPA. Keep dictionary order for inline Full IPA. Do not guess the intended meaning.
 
-Highlight only matching sounds in mint IPA within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
+Highlight only matching sounds in dark IPA on rounded light blue backgrounds within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
 
 ## Selection menu
 

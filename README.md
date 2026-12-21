@@ -68,9 +68,9 @@ Click Phonetik once on each page to enable the selection menu. The shortcut and 
 | Vowels | How the same letter can represent different sounds | s**ɪ**t, s**aɪ**d |
 | Full IPA | Complete pronunciation, including stress | design → dɪˈzaɪn |
 
-**Amber means the sound depends on the reading.** With S and Z enabled, try “She doesn’t use the old design.” Hover over *use* to compare the verb /juːz/ with the noun /juːs/. The amber outline stays on the original letter in Exceptions only too. The /z/ sounds in *doesn’t* and *design* stay mint. [See the curated words](extension/READINGS.md).
+**An underlined white letter on dark orange means the sound depends on the reading.** With S and Z enabled, try “She doesn’t use the old design.” Hover over *use* to compare the verb /juːz/ with the noun /juːs/. The underline stays on the original letter in Exceptions only too. The /z/ sounds in *doesn’t* and *design* stay dark on light blue. [See the curated words](extension/READINGS.md).
 
-![Amber S and Z example with the hover card](docs/amber.png)
+![S and Z contrast example with the hover card](docs/sound-cues.png)
 
 Combine filters for a practice session. **Vowels** includes **Schwas**. **S and Z** and **V and F** each have an **Exceptions only** checkbox for direct spelling swaps. That keeps words like *city* and *phone* plain. Phonetik remembers your choices. When you practice one selection at a time, the Add button names your saved mode. For example, choose **Schwas** once and use **Add Schwa** on each new selection. With several filters selected, the button reads **Add Sound Focus**.
 
@@ -123,4 +123,4 @@ Browser tests use a temporary profile. Native menus and physical shortcut keys n
 
 Phonetik’s original code is free to use and modify under the [MIT License](LICENSE). Third-party components retain their own licenses. Thanks to the [CMU Pronouncing Dictionary](https://www.speech.cs.cmu.edu/cgi-bin/cmudict), [Gradium Phonon 31M](https://huggingface.co/gradium/phonon-31m-en), [Gradium Phonon 40M](https://huggingface.co/gradium/phonon-40m-en), [Gradium voices](https://huggingface.co/gradium/phonon-voices), phonon-tts and [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS). See the [third-party notices](extension/public/THIRD-PARTY.txt).
 
-To refresh the hover screenshot from the offline fixture, run `AMBER_PREVIEW=../docs/amber.png node --test --test-name-pattern="amber S/Z" tests/browser.test.mjs` from extension after building.
+To refresh the hover screenshot from the offline fixture, run `FOCUS_PREVIEW=../docs/sound-cues.png node --test --test-name-pattern="ambiguous S/Z" tests/browser.test.mjs` from extension after building.

@@ -15,7 +15,7 @@ We prioritized fast offline streaming. Phonon 40M already loads on conversion, s
 
 ### When S and Z depends on the reading
 
-The [amber cue](docs/amber.png) now covers [16 forms](extension/READINGS.md). Test whether learners can choose between *I use it* and *a good use* after hovering. Also compare *close friends*, *close the door* and *the close of trading*. The initial CMUdict scan missed *house* as a verb, so check references for gaps before extending coverage.
+The [underlined cue](docs/sound-cues.png) now covers [16 forms](extension/READINGS.md). Test whether learners can choose between *I use it* and *a good use* after hovering. Also compare *close friends*, *close the door* and *the close of trading*. The initial CMUdict scan missed *house* as a verb, so check references for gaps before extending coverage.
 
 A harder case is [used](https://dictionary.cambridge.org/pronunciation/english/used). Compare *I used a hammer* with *I used to work here*. Check both /z/ versus /s/ and /d/ versus /t/ together before adding a cue to combined S and Z and -ed practice.
 

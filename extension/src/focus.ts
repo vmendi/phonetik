@@ -229,7 +229,7 @@ export function focusParts(
   }
   // The two readings disagree only at the curated letter for S/Z focus.
   // Other letters (including the last s in uses) still follow normal rules.
-  const amber = mask & SZ ? readingFor(word)?.at : undefined
+  const ambiguous = mask & SZ ? readingFor(word)?.at : undefined
   let step = align(word, ipa)
   const parts: Part[] = []
   let offset = 0
@@ -245,7 +245,7 @@ export function focusParts(
         matchesVF(phone, letters, mask) ||
         matchesSZ(phone, letters, mask),
     )
-    if (offset === amber && letters === 's' && (phone === 's' || phone === 'z')) {
+    if (offset === ambiguous && letters === 's' && (phone === 's' || phone === 'z')) {
       parts.push({ text, sound: true, ambiguous: true })
     } else if ((phone === 'əl' || phone === 'ən') && mask & (VOWELS | SCHWAS)) {
       parts.push({ text: 'ə', sound: true }, { text: text[0], sound: false })

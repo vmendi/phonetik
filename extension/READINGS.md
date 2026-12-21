@@ -1,6 +1,6 @@
 # S and Z reading cards
 
-Amber means the highlighted letter can change with grammar or meaning. It is never a prediction about the sentence. The cards show useful US examples, without attempting to list every sense. All examples are original.
+An underlined white letter on dark orange means the highlighted letter can change with grammar or meaning. It is never a prediction about the sentence. The cards show useful US examples, without attempting to list every sense. All examples are original.
 
 ## Reviewed families
 

@@ -30,7 +30,7 @@ function describeReadings(box: HTMLElement, original: string, variants: string[]
   const extra = new Set(variants)
   for (const {role, ipa, example} of reading.rows) {
     const label = document.createElement('span')
-    label.style.cssText = 'font:500 13px/1.5 system-ui;color:#ffdf9d'
+    label.style.cssText = 'font:500 13px/1.5 system-ui;color:#ffc399'
     label.textContent = role
     const pronunciation = document.createElement('div')
     const symbols = document.createElement('span')
@@ -62,7 +62,7 @@ function tooltip() {
   const root = host.attachShadow({ mode: 'open' })
   const box = document.createElement('div')
   box.style.cssText =
-    'background:#142c34;color:#b9f7de;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;max-width:min(310px,80vw);max-height:calc(100vh - 36px);overflow:auto;overflow-wrap:anywhere;text-align:left'
+    'background:#142c34;color:#a8d9ff;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;max-width:min(310px,80vw);max-height:calc(100vh - 36px);overflow:auto;overflow-wrap:anywhere;text-align:left'
   root.append(box)
   let activeWord: HTMLElement | undefined
   function highlight(word?: HTMLElement) {
@@ -73,8 +73,8 @@ function tooltip() {
     activeWord = word
     if (!word) return
     const entry = annotations.get(word)
-    const amber = entry?.focused && entry.amber
-    word.style.setProperty('background-color', amber ? '#fff6df' : '#b9f7de', 'important')
+    const ambiguous = entry?.focused && entry.ambiguous
+    word.style.setProperty('background-color', ambiguous ? '#ffebdc' : '#dceeff', 'important')
     word.style.setProperty('color', '#142c34', 'important')
     word.style.setProperty('border-radius', '0.15em', 'important')
   }
@@ -168,7 +168,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
     const wrapper = document.createDocumentFragment()
     let pos = 0
     for (const { original, offset, variants } of tokens) {
-      let hasAmber = false
+      let hasAmbiguity = false
       const span = document.createElement('span')
       span.style.cssText =
         'all:unset!important;display:inline!important;text-transform:none!important'
@@ -186,11 +186,11 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
           }
           const mark = document.createElement('span')
           mark.style.cssText =
-            'all:unset!important;display:inline!important;background:#b9f7de!important;color:#103b36!important;border-radius:.18em!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important'
+            'all:unset!important;display:inline!important;background:#a8d9ff!important;color:#082c55!important;border-radius:.22em!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important'
           if (part.ambiguous) {
-            hasAmber = true
+            hasAmbiguity = true
             mark.style.cssText =
-              'all:unset!important;display:inline!important;background:#ffedbf!important;color:#6b4100!important;border-radius:.14em!important;outline:1.5px dotted #a26810!important'
+              'all:unset!important;display:inline!important;background:#a33b00!important;color:#fff!important;border-radius:0!important;text-decoration:underline solid currentColor!important;text-underline-offset:.08em!important;text-decoration-thickness:.08em!important;font-weight:700!important'
           }
           mark.textContent = part.text
           owner.set(mark, span)
@@ -202,11 +202,11 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
         rendered: span.textContent!,
         variants,
         focused: mask !== ALL,
-        amber: hasAmber,
+        ambiguous: hasAmbiguity,
         passage,
       }
       annotations.set(span, annotation)
-      if (variants.length !== 1 && !hasAmber) {
+      if (variants.length !== 1 && !hasAmbiguity) {
         span.style.setProperty(
           'text-decoration',
           variants.length ? 'underline dotted' : 'underline dashed #a97a46',
@@ -267,7 +267,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
     const word = annotations.get(span)!
     word.rendered = word.variants[0]
     word.focused = false
-    word.amber = false
+    word.ambiguous = false
     word.passage = selectionText ?? word.passage
     fullIPA(span, word.rendered)
     if (word.variants.length > 1) {
