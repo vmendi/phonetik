@@ -29,6 +29,8 @@ The arrow beside Add opens checkboxes and Apply. Default to **Full IPA**, which 
 
 Show **Exceptions only** under S and Z when selected. Default it off, remember it on Apply and clear it when S and Z is deselected. Restrict only that filter to s/ss pronounced /z/ and z pronounced /s/, including the /s/ in zz pronounced /ts/. Verify *design*, *blitz*, *quartz* and *pizza* while skipping *city*, *system* and *zoo*.
 
+Verify that S and Z and its Exceptions only mode mark /z/ in *doesn't*, *isn’t*, *wasn't* and *hasn’t*. Preserve the apostrophe. With Schwas enabled, show the unstressed /ə/ before n when present in the pronunciation.
+
 V and F has an independent **Exceptions only** option with the same visibility, default and persistence rules. Match f pronounced /v/ in *of* and v pronounced /f/ in *Gustav*. Skip *five*, *off*, *phone* and *laugh*.
 
 For **-ed endings**, mark /t/ in *walked*, /d/ in *played* and the extra syllable in *wanted* /ɪd/ or *needed* /əd/. Require a plausible dictionary base. Leave *red* and *seed* alone. Mark each ending once when combined with Vowels.

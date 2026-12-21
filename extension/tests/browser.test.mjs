@@ -676,17 +676,17 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
     'S/Z exceptions + V/F exceptions + TH + -ed',
   )
   await page.evaluate(() =>
-    document.body.append('walked this think of phone design'),
+    document.body.append("walked this think of phone design doesn't isn’t"),
   )
-  assert.ok((await html()).endsWith('design'))
+  assert.ok((await html()).endsWith("doesn't isn’t"))
   await add()
   assert.ok(
     (await page.locator('body').textContent()).endsWith(
-      'walkt ðis θink ov phone dezign',
+      "walkt ðis θink ov phone dezign doezn't izn’t",
     ),
   )
   await run('Remove IPA from page', 'Original text restored.')
-  assert.equal(await html(), before + 'walked this think of phone design')
+  assert.equal(await html(), before + "walked this think of phone design doesn't isn’t")
   assert.equal(await page.evaluate(() => scrollY), 1350)
 })
 

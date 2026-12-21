@@ -68,6 +68,7 @@ const spellings: Record<string, string> = {
   tʃ: 'ch tch t tu',
   dʒ: 'j g dg d gg',
   əl: 'le',
+  ən: 'n',
   j: 'y i',
   ks: 'x',
   ɡz: 'x',
@@ -87,7 +88,7 @@ const spellings: Record<string, string> = {
   i: 'y i ie ey ee e ea',
   ɑ: 'o a au ah',
   æ: 'a',
-  ʌ: 'u o ou oo',
+  ʌ: 'u o ou oo a',
   ɛ: 'e ea a ai ay ie',
   ɪ: 'i y e u a ui ea o ie',
   ʊ: 'oo u ou o',
@@ -135,6 +136,8 @@ function align(word: string, ipa: string) {
     if (memo.has(key)) return memo.get(key)!
     let best: Step | null = null
     for (const rule of byLetter.get(word[i]) ?? []) {
+      // In doesn't, the schwa before n has no letter of its own.
+      if (rule.phone === 'ən' && word.slice(i) !== "n't") continue
       if (!word.startsWith(rule.letters, i) || !ipa.startsWith(rule.phone, j))
         continue
       const next = visit(i + rule.letters.length, j + rule.phone.length)
@@ -232,7 +235,7 @@ export function focusParts(
         matchesVF(phone, letters, mask) ||
         matchesSZ(phone, letters, mask),
     )
-    if (phone === 'əl' && mask & (VOWELS | SCHWAS)) {
+    if ((phone === 'əl' || phone === 'ən') && mask & (VOWELS | SCHWAS)) {
       parts.push({ text: 'ə', sound: true }, { text: text[0], sound: false })
     } else if (
       match &&

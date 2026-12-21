@@ -142,3 +142,26 @@ test('inclusive choices win', () => {
   assert.equal(normalize(SCHWAS | SZ | VOWELS), VOWELS | SZ)
   assert.equal(normalize(SCHWAS | SZ), SCHWAS | SZ)
 })
+
+test('negative contractions preserve apostrophes and align the extra schwa', () => {
+  for (const [word, expected] of [
+    ["doesn't", "doe[z]n't"],
+    ["isn't", "i[z]n't"],
+    ["wasn't", "wa[z]n't"],
+    ["hasn't", "ha[z]n't"],
+  ]) {
+    for (const mask of [SZ, SZ | SZ_EXCEPTIONS]) {
+      assert.equal(render(word, mask), expected)
+      for (const ipa of index[word]) {
+        const parts = focusParts(word.replace("'", '’'), ipa, mask, index)
+        assert.equal(parts.map(p => p.sound ? '[' + p.text + ']' : p.text).join(''),
+          expected.replace("'", '’'))
+      }
+    }
+  }
+  assert.equal(render("doesn't", SZ | SCHWAS), "d[ʌ]e[z][ə]n't")
+  assert.equal(render("didn't", SCHWAS), "did[ə]n't")
+  assert.equal(render("mustn't", SZ | SZ_EXCEPTIONS), "mustn't")
+  assert.equal(render("don't", SZ | SCHWAS), "don't")
+  assert.deepEqual(focusParts('sun', 'sʌən', SZ, index), [])
+})

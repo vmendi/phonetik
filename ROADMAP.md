@@ -24,6 +24,7 @@
 - [x] Version 0.7.5 adds optional S and Z exceptions in both menus. Verified spelling swaps, mixed filters and saved choices. All twelve tests passed.
 - [x] Version 0.7.6 adds independent V and F exceptions in both menus. Verified spelling swaps and combined filters. All thirteen tests passed.
 - [x] Local 1.0.1 names the Add action and replaces the old full-transcription label with Full IPA. Verified that page-wide Sound Focus allows Full IPA on individual words and mixed selections without changing saved filters. All 15 tests passed on both 31M and 40M.
+- [x] Fixed negative contractions in Sound Focus. Verified both apostrophes, S and Z exceptions, combined Schwas and Chrome restoration. All 16 tests passed on both 31M and 40M.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification
