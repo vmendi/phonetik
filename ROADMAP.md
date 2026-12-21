@@ -2,9 +2,8 @@
 
 ## Pronunciation ambiguity
 
-- [x] Saved the [two experiments and review queues](research/ambiguity/README.md). Verified all 941 ranks and the 842-word sample. The 269 supported candidates include 66 context-dependent entries.
-- [x] Expanded the [frequency range to 20,000](research/ambiguity/2026-12-21-20k/README.md). The 2,371 eligible spellings include the original 842.
-- [ ] Review the 1,529 additions, starting with the 34 grammar and eight meaning leads. Check provisional exclusions when contributors report missed words.
+- [x] Consolidated the [top-20,000 study](research/ambiguity/README.md) into one review queue. Verified all 2,371 eligible spellings, ranks and IPA.
+- [ ] Classify 1,529 unreviewed spellings, starting with the 34 grammar and eight meaning leads.
 - [ ] Detect focused-sound ambiguity independently of card coverage and word frequency. Verify *use*, *uses*, *doesn’t* and missing alignments against the [specification](extension/SPEC.md).
 - [ ] Review the 66 priority candidates, checking six existing cards, then the other 203. Record decisions in [reviews.csv](research/ambiguity/reviews.csv).
 - [ ] Work through the 13 partial, 457 draft and 103 held entries as evidence arrives. Keep their original study labels intact.

@@ -2,7 +2,7 @@
 
 Can you help someone decide how to say one word? You can contribute without installing Phonetik or writing code.
 
-1. Pick a word you encountered, or browse the [top-20,000 study](research/ambiguity/2026-12-21-20k/frequent.csv). Try *advocate*, *dove* or *buffet*. Look for **Unreviewed** in the evidence column. Search the [issues](https://github.com/vmendi/phonetik/issues) and [review history](research/ambiguity/reviews.csv) for the exact spelling first.
+1. Pick a word you encountered, or browse the [top-20,000 study](research/ambiguity/words.csv). Try *advocate*, *dove* or *buffet*. Look for **Unreviewed** in the evidence column. Search the [issues](https://github.com/vmendi/phonetik/issues) and [review history](research/ambiguity/reviews.csv) for the exact spelling first.
 2. Compare the readings in **Existing IPA**. A useful explanation tells a learner when to choose a reading or when either works. Check a reference that identifies US usage. If sources disagree, describe that disagreement.
 3. [Open a pronunciation issue](https://github.com/vmendi/phonetik/issues/new?template=pronunciation.yml) or add evidence to the existing discussion. Put the spelling in the title. Include short original examples and links. Personal observations are welcome when labeled as such.
 
@@ -20,14 +20,14 @@ The meaning matters even when *learned* is an adjective. [Cambridge](https://dic
 
 ## Prefer a pull request?
 
-A short Markdown proposal in `research/ambiguity/proposals/<word>.md` is enough. Include the spelling, study ID if applicable, each IPA reading with its example, proposed hover text, sources and open questions. Link the issue if there is one. Keep the dated study files unchanged. A counterexample that prevents an incorrect rule is useful even if it leaves the word unresolved.
+A short Markdown proposal in `research/ambiguity/proposals/<word>.md` is enough. Include the spelling, each IPA reading with its example, proposed hover text, sources and open questions. Link the issue if there is one. Keep the study data unchanged. A counterexample that prevents an incorrect rule is useful even if it leaves the word unresolved.
 
 Copy this into your proposal and repeat the reading line as needed.
 
 ```md
 # Word
 
-Study ID or extension version —
+Extension version, if relevant —
 Related issue, if any —
 
 - /IPA/ — when it applies — “Original example.”

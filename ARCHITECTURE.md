@@ -12,7 +12,7 @@ The toolbar sends page commands to frame zero of the active tab without extra pe
 
 ## Research boundary
 
-The [ambiguity studies](research/ambiguity/README.md) are separate from the extension build. Keep detection based on the packaged readings. Editorial review decides which explanations accompany those readings. Do not bundle study CSVs, issue text or unreviewed drafts. Reviewers can trace decisions through the study ID and spelling.
+The [ambiguity study](research/ambiguity/README.md) is separate from the extension build. Keep detection based on the packaged readings. Editorial review decides which explanations accompany those readings. Do not bundle study CSVs, issue text or unreviewed drafts. Reviewers can trace decisions by exact spelling.
 
 ## Pronunciation
 

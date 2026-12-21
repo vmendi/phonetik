@@ -41,7 +41,7 @@ Highlight only matching sounds in dark IPA on rounded light blue backgrounds wit
 
 ### Agreed next step · not yet implemented
 
-Apply ambiguity detection across the dictionary when a selected sound varies, regardless of frequency or whether a card exists. Show every listed reading on hover. Include verified explanations and examples when available. Otherwise show the readings alone. Preserve the existing visual distinction without relying on color. The [study queues](../research/ambiguity/README.md) prioritize editorial review only.
+Apply ambiguity detection across the dictionary when a selected sound varies, regardless of frequency or whether a card exists. Show every listed reading on hover. Include verified explanations and examples when available. Otherwise show the readings alone. Preserve the existing visual distinction without relying on color. The [review queue](../research/ambiguity/README.md) prioritizes editorial review only.
 
 ## Selection menu
 
