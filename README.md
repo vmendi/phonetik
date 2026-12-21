@@ -2,13 +2,25 @@
 
 **Practice American English pronunciation while you read the web.**
 
-The **s** in *design* sounds like a **z**. So does the **s** in *music*. How many more would you notice in the next article you read?
-
 Phonetik is a free Chrome extension that highlights sounds inside the words on a webpage. Pick a sound you’re working on, listen to a word or sentence, then try saying it yourself. You can start with one sound even if you’ve never used the International Phonetic Alphabet (IPA).
 
 [**Add Phonetik to Chrome**](https://chromewebstore.google.com/detail/phonetik/igbkofkkdkniklkjbjphlmockdaglenm) · [Install the 40M model from GitHub](#install-the-40m-model-from-github)
 
 ![A reader selects two sentences, highlights the unexpected z sounds in design and music, and hovers over music to see its IPA and audio controls.](docs/focus.gif)
+
+## Why I built Phonetik
+
+I’m an English learner. Every week, I spend 20 minutes with an accent coach, working on my American English pronunciation.
+
+One day, I learned that the **s** in *design* sounds like a **z**. I’d been reading that word for years without realizing it. How many other words was I mispronouncing without knowing?
+
+I wanted to spot those little surprises between lessons, in the articles I was already reading.
+
+So I built Phonetik for myself.
+
+It’s helped me enough that I wanted to share it with other English learners, for free. I hope it helps you as much as it helps me.
+
+Victor
 
 ## Try it in a minute
 
@@ -24,7 +36,9 @@ You can also select any passage and click **Hear** to listen without changing th
 
 ## Install in Chrome
 
-**Recommended** — Open [Phonetik in the Chrome Web Store](https://chromewebstore.google.com/detail/phonetik/igbkofkkdkniklkjbjphlmockdaglenm) and click **Add to Chrome**. This version uses Phonon 31M. Pin Phonetik from Chrome’s Extensions menu for quick access.
+### Chrome Web Store (recommended)
+
+Open [Phonetik in the Chrome Web Store](https://chromewebstore.google.com/detail/phonetik/igbkofkkdkniklkjbjphlmockdaglenm) and click **Add to Chrome**. This version uses Phonon 31M. Pin Phonetik from Chrome’s Extensions menu for quick access.
 
 Both versions include the dictionary and four voices. They work offline after installation. No Phonetik account, subscription or API key is required.
 
@@ -69,12 +83,6 @@ For quick practice, select text and press **Option + Shift + P** on Mac or **Alt
 | Main menu | Sound Focus options |
 | :---: | :---: |
 | <img src="docs/toolbar.png" width="280" alt="Phonetik toolbar with whole-page controls, four US English voices and a playback speed slider"> | <img src="docs/sound-focus.png" width="280" alt="Sound Focus menu showing all filters with Exceptions only checked for both S and Z and V and F"> |
-
-## Why I built Phonetik
-
-I spend 20 minutes a week with an accent coach. When I learned that the *s* in *design* sounds like a *z*, I wondered how many times I’d read that word without noticing. I wanted a way to spot those surprises between lessons, in articles I was already going to read.
-
-That’s why I built Sound Focus. If I’m working on one sound this week, I can follow it through a whole article and still enjoy the story.
 
 ## Privacy and limitations
 
