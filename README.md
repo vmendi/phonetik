@@ -6,13 +6,13 @@ The **s** in *design* sounds like a **z**. So does the **s** in *music*. How man
 
 Phonetik is a free Chrome extension that highlights sounds inside the words on a webpage. Pick a sound you’re working on, listen to a word or sentence, then try saying it yourself. You can start with one sound even if you’ve never used the International Phonetic Alphabet (IPA).
 
-[**Download Phonetik for Chrome**](https://github.com/vmendi/phonetik/releases/latest/download/phonetik-chrome.zip) · [Installation](#install-in-chrome) · [Releases](https://github.com/vmendi/phonetik/releases)
+[**Add Phonetik to Chrome**](https://chromewebstore.google.com/detail/phonetik/igbkofkkdkniklkjbjphlmockdaglenm) · [Install the 40M model from GitHub](#install-the-40m-model-from-github)
 
 ![A reader selects two sentences, highlights the unexpected z sounds in design and music, and hovers over music to see its IPA and audio controls.](docs/focus.gif)
 
 ## Try it in a minute
 
-1. Select the sentence below.
+1. Click the Phonetik icon in Chrome’s toolbar or Extensions menu. Close the popup and select the sentence below.
 
    > The design of the new music room was simple.
 
@@ -24,12 +24,21 @@ You can also select any passage and click **Hear** to listen without changing th
 
 ## Install in Chrome
 
-1. [Download the ZIP](https://github.com/vmendi/phonetik/releases/latest/download/phonetik-chrome.zip) and unzip it into a folder you’ll keep. Choose **phonetik-chrome.zip** on the release page if you download it manually.
+**Recommended** — Open [Phonetik in the Chrome Web Store](https://chromewebstore.google.com/detail/phonetik/igbkofkkdkniklkjbjphlmockdaglenm) and click **Add to Chrome**. This version uses Phonon 31M. Pin Phonetik from Chrome’s Extensions menu for quick access.
+
+Both versions include the dictionary and four voices. They work offline after installation. No Phonetik account, subscription or API key is required.
+
+### Install the 40M model from GitHub
+
+If you prefer the larger Phonon 40M speech model, install the GitHub build manually. The model is licensed for **noncommercial use only** under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+
+1. [Download phonetik-chrome.zip](https://github.com/vmendi/phonetik/releases/download/v1.0.0/phonetik-chrome.zip) from [GitHub Releases](https://github.com/vmendi/phonetik/releases/tag/v1.0.0) and unzip it into a folder you’ll keep.
 2. Open `chrome://extensions` in desktop Chrome 120 or later and turn on **Developer mode**.
 3. Click **Load unpacked** and select the unzipped folder containing `manifest.json`.
-4. Refresh the webpage you want to practice on. Pin Phonetik from Chrome’s Extensions menu for quick access.
 
-The download includes the dictionary and four voices. It works offline after installation. No account, subscription or API key is required.
+## When the menu appears
+
+Click Phonetik once on each page to enable the selection menu. The shortcut and right-click action also work directly. Under **Show menu when I select text**, choose **Always on this website** or **Always on all websites** to skip the click. Chrome asks for the corresponding access. Switch back to **After I click the Phonetik icon in the toolbar** to revoke access for this site or turn off all-site access. Reload open pages to clear existing menus.
 
 ## Choose what to practice
 
@@ -77,7 +86,7 @@ Phonetik needs site access to show the selection menu and change text on ordinar
 
 ## For developers
 
-Use Node.js 22.18 or later in the 22.x line and npm. To reproduce the public build with the Apache-licensed Phonon 31M model, run these commands in a POSIX shell.
+Use Node.js 22.18 or later in the 22.x line and npm. To reproduce the Chrome Web Store build with the Apache-licensed Phonon 31M model, run these commands in a POSIX shell.
 
 ```sh
 cd extension
@@ -98,4 +107,4 @@ Browser tests use a temporary profile. Native menus and physical shortcut keys n
 
 ## License and credits
 
-Phonetik’s original code is free to use and modify under the [MIT License](LICENSE). Third-party components retain their own licenses. Thanks to the [CMU Pronouncing Dictionary](https://www.speech.cs.cmu.edu/cgi-bin/cmudict), [Gradium Phonon 31M](https://huggingface.co/gradium/phonon-31m-en), [Gradium voices](https://huggingface.co/gradium/phonon-voices), phonon-tts and [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS). See the [third-party notices](extension/public/THIRD-PARTY.txt).
+Phonetik’s original code is free to use and modify under the [MIT License](LICENSE). Third-party components retain their own licenses. Thanks to the [CMU Pronouncing Dictionary](https://www.speech.cs.cmu.edu/cgi-bin/cmudict), [Gradium Phonon 31M](https://huggingface.co/gradium/phonon-31m-en), [Gradium Phonon 40M](https://huggingface.co/gradium/phonon-40m-en), [Gradium voices](https://huggingface.co/gradium/phonon-voices), phonon-tts and [SoundTouchJS](https://github.com/cutterbl/SoundTouchJS). See the [third-party notices](extension/public/THIRD-PARTY.txt).
