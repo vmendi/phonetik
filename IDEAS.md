@@ -13,6 +13,10 @@ We prioritized fast offline streaming. Phonon 40M already loads on conversion, s
 
 ## Pronunciation discoveries
 
+### When S and Z depends on the reading
+
+Compare *I use it* and *a good use*. The first reading /juːs/ hides the verb /juːz/ in Exceptions only. Try [a dotted amber cue](docs/variant-proposal.png) on the original s if readings disagree about that sound. Keep mint when readings agree, as in *doesn't*. Test whether learners can choose both readings after hovering. Labels and example phrases would need curated data beyond CMUdict.
+
 ### “Were” has two separate issues
 
 **Observed December 17, 2026.** The bundled dictionary lists only /wɝ/ for *were*. That is a valid strong form. The symbol /ɝ/ is the vowel in *bird*. The short e in *where* is /ɛ/ in Phonetik’s /wɛr/.
