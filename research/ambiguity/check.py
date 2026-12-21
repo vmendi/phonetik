@@ -70,6 +70,12 @@ def main():
         check(r["decision"] != "published" or r.get("card_commit"), f"Missing publication commit for {w}")
         decisions[w] = r["decision"]
     active = set(json.loads((EXTENSION / "src/readings.json").read_text(encoding="utf-8")))
+    explanations = json.loads((EXTENSION / "src/explanations.json").read_text(encoding="utf-8"))
+    check(active.isdisjoint(explanations), "Explanation would override an existing card")
+    for w in explanations.keys() & rows.keys():
+        check(decisions.get(w) in {"approved", "published"}, f"Review required for {w}")
+    active.update(explanations)
+    print(f"{len(active)} cards in source, {len(active.intersection(rows))} in the study.")
     pending = [w for w in rows if decisions.get(w, "reopen") == "reopen"]
     print(f"{len(rows)} eligible, {len(pending)} pending. Decisions:", dict(Counter(decisions.values())))
     print("Pending by evidence:", dict(Counter(rows[w]["Evidence tier"] for w in pending)))

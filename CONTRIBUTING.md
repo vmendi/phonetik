@@ -40,6 +40,6 @@ Counterexamples or unresolved readings —
 
 ## Maintainer review
 
-- Check the [study guide](research/ambiguity/README.md) and the current [curated cards](extension/src/readings.json). Review each reading separately. Check meanings, not just parts of speech. Verify cases where the same sound works in more than one role.
+- Check the [study guide](research/ambiguity/README.md) and the current [pronunciation cards](extension/READINGS.md). Review each reading separately. Check meanings, not just parts of speech. Verify cases where the same sound works in more than one role.
 - Record the outcome and supporting issue or source in the review history. When evidence conflicts, defer the explanation and preserve all listed IPA. Never let a study tier automatically overwrite a card.
 - For a change to the extension, follow the [build and test instructions](README.md#for-developers). Include a regression test for the word and a counterexample. Verify the hover text, both Sound Focus modes where relevant, Full IPA, and restoration. Preserve the current offline behavior and accessible cues.

@@ -68,7 +68,9 @@ Click Phonetik once on each page to enable the selection menu. The shortcut and 
 | Vowels | How the same letter can represent different sounds | s**ɪ**t, s**aɪ**d |
 | Full IPA | Complete pronunciation, including stress | design → dɪˈzaɪn |
 
-**An underlined white letter on dark orange means the sound depends on the reading.** With S and Z enabled, try “She doesn’t use the old design.” Hover over *use* to compare the verb /juːz/ with the noun /juːs/. The underline stays on the original letter in Exceptions only too. The /z/ sounds in *doesn’t* and *design* stay dark on light blue. [See the curated words](extension/READINGS.md).
+**An underlined white letter on dark orange means the sound depends on the reading.** With S and Z enabled, try “She doesn’t use the old design.” Hover over *use* to compare the verb /juːz/ with the noun /juːs/. The underline stays on the original letter in Exceptions only too. The /z/ sounds in *doesn’t* and *design* stay dark on light blue. [See the original S and Z examples](extension/READINGS.md).
+
+In the 1.1.0 development build, try **Vowels** on “I read every day” and “I read it yesterday.” Hover over **ea** to compare both readings. Try **TH** on *with* or **Vowels** on *either* for sounds that can vary in the same phrase. The extension explains 279 spellings and lists every available pronunciation on hover even when there’s no explanation.
 
 ![S and Z contrast example with the hover card](docs/sound-cues.png)
 

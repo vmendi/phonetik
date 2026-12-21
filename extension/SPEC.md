@@ -35,13 +35,16 @@ V and F has an independent **Exceptions only** option with the same visibility, 
 
 For **-ed endings**, mark /t/ in *walked*, /d/ in *played* and the extra syllable in *wanted* /ɪd/ or *needed* /əd/. Require a plausible dictionary base. Leave *red* and *seed* alone. Mark each ending once when combined with Vowels.
 
-Use the first pronunciation for ordinary light blue marks. For the [curated S and Z contrasts](READINGS.md), preserve the disputed letter and underline it in white on a square dark orange background in both S and Z modes, even if only an alternate pronunciation qualifies as an exception. Keep the other letters independent. Verify an underline on the first s of *uses* and a dark /z/ on a rounded light blue background on the last. Unrelated variants such as *doesn’t* stay dark on light blue. Hover over a curated word to see grammatical roles, IPA and examples, including in Full IPA. Keep dictionary order for inline Full IPA. Do not guess the intended meaning.
+Use the first dictionary reading for ordinary dark IPA marks on rounded light blue. Highlight only matching sounds. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
 
-Highlight only matching sounds in dark IPA on rounded light blue backgrounds within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
+### Multiple readings
 
-### Agreed next step · not yet implemented
+Compare selected sounds across all alignable dictionary readings regardless of frequency or explanation coverage. Where a selected sound changes or disappears, preserve the original letters in white on dark orange with square corners and an underline. Vowels also marks changes in explicit primary stress. An alternative alone can trigger Exceptions only. Keep unrelated sounds independent.
 
-Apply ambiguity detection across the dictionary when a selected sound varies, regardless of frequency or whether a card exists. Show every listed reading on hover. Include verified explanations and examples when available. Otherwise show the readings alone. Preserve the existing visual distinction without relying on color. The [review queue](../research/ambiguity/README.md) prioritizes editorial review only.
+- Check both S and Z modes on *use*, *uses* and *vase*. The first s of *uses* is ambiguous. Its final /z/ and the /z/ in *doesn’t* keep the ordinary mark.
+- With Vowels, check the whole **ea** of *read*, the two stressed positions in *inside* and the original silent e in *live*. TH distinguishes both readings of *with*. Check *needed* and *learned* under -ed, and keep *asked* at /t/ in both readings.
+- Hover over an annotated word in any mode for every IPA reading, including those that could not be aligned. Show [reviewed examples](READINGS.md) where available. Verify the past and present of *read*, the two adjective senses of *learned*, optional variation in *either*, and all three readings of *record* without a speculative explanation.
+- Preserve dictionary order for inline Full IPA. Never infer the intended meaning from the page.
 
 ## Selection menu
 

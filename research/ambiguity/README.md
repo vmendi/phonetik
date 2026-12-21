@@ -15,7 +15,13 @@ python3 research/ambiguity/check.py --tier Unreviewed --limit 10
 
 Append decisions to [reviews.csv](reviews.csv) by exact spelling. Include an ISO date, decision, public source or issue URL, reason and, for publication, the card commit. The last row wins. Use `approved`, `deferred`, `rejected` or `published` to take a word out of the queue and `reopen` to return it. Keep original evidence intact. Track words outside the list in issues.
 
-Check [current cards](../../extension/src/readings.json) before editing. The study’s **Existing card** column records the snapshot. Approval alone does not change the extension. Keep unverified explanations out of the build. The frequency cutoff prioritizes research only. See the [roadmap](../../ROADMAP.md) for implementation status.
+Check [current cards](../../extension/READINGS.md) before editing. The study’s **Existing card** column records the snapshot. Approval alone does not change the extension. Keep unverified explanations out of the build. The frequency cutoff prioritizes research only. See the [roadmap](../../ROADMAP.md) for implementation status.
+
+## Review progress
+
+The 1.1.0 local build includes the 269 supported candidates. Six were already curated. The review used the study’s matched readings and part-of-speech evidence, checked examples against the bundled IPA and consulted extra sources for disputed mappings such as *putting*. The original study rows remain unchanged. The 203 variation notes describe a sound difference in an example without asserting a universal grammar or regional rule. Decisions record an AI-assisted editorial review. Independent corrections are welcome.
+
+The remaining 2,102 entries include all 1,529 unclassified spellings. Keep them out of the explanation file until reviewed. Earlier curated cards such as *uses* remain available even when the study draft is pending.
 
 ## Evidence at consolidation
 

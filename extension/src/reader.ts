@@ -1,4 +1,5 @@
-import { ALL, focusParts, readingFor } from './focus'
+import { ALL, focusParts } from './focus'
+import { readingFor } from './cards'
 import { savedFocus } from './focus-menu'
 import {
   annotations,
@@ -25,6 +26,16 @@ function describeReadings(box: HTMLElement, original: string, variants: string[]
     box.append(variants.length ? format(variants) : 'No dictionary entry')
     return
   }
+  const note = document.createElement('div')
+  note.style.cssText = 'font:14px/1.45 system-ui;color:#f3fafb;margin:5px 0 8px'
+  note.textContent = reading.note ?? ''
+  if ('example' in reading) {
+    const phrase = document.createElement('div')
+    phrase.style.cssText = 'font:italic 14px/1.5 system-ui;color:#ffc399;margin-bottom:10px'
+    phrase.textContent = reading.example
+    box.append(format(variants), note, phrase)
+    return
+  }
   const list = document.createElement('div')
   list.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:6px 13px;margin:6px 0 11px;align-items:baseline'
   const extra = new Set(variants)
@@ -45,6 +56,7 @@ function describeReadings(box: HTMLElement, original: string, variants: string[]
   }
   box.append(list)
   if (extra.size) box.append('Also listed ' + format([...extra]))
+  if (reading.note) box.append(note)
 }
 
 function tooltip() {

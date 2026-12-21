@@ -1,5 +1,3 @@
-import readings from './readings.json' with { type: 'json' }
-
 // Focus is a union. Full IPA has its own value outside the filter flags.
 export const ALL = 8,
   VOWELS = 1,
@@ -43,10 +41,6 @@ export function addLabel(mask: number) {
 
 type Part = { text: string; sound: boolean; ambiguous?: boolean }
 
-export function readingFor(original: string) {
-  const key = original.toLowerCase()
-  return Object.hasOwn(readings, key) ? readings[key as keyof typeof readings] : undefined
-}
 type Step = { letters: string; phone: string; cost: number; next?: Step }
 const vowels = new Set('ɑ æ ʌ ɔ aʊ aɪ ɛ ɝ eɪ ɪ iː oʊ ɔɪ ʊ uː ə ɚ i'.split(' '))
 const spellings: Record<string, string> = {
@@ -64,6 +58,7 @@ const spellings: Record<string, string> = {
   t: 't tt ed th bt',
   v: 'v f vv ph',
   w: 'w wh u o',
+  hw: 'wh',
   s: 's ss c sc ps st z',
   ts: 'zz',
   z: 's z zz ss x',
@@ -72,11 +67,13 @@ const spellings: Record<string, string> = {
   θ: 'th',
   ð: 'th',
   ŋ: 'ng n',
-  tʃ: 'ch tch t tu',
+  ŋk: 'ng',
+  tʃ: 'ch tch t tu ci',
   dʒ: 'j g dg d gg',
   əl: 'le',
   ən: 'n',
   j: 'y i',
+  jə: 'u ua',
   ks: 'x',
   ɡz: 'x',
   kw: 'qu',
@@ -86,7 +83,7 @@ const spellings: Record<string, string> = {
   ɝ: 'er ir ur or ear our yr ere',
   aɪ: 'i y igh ie ei eye uy ye ai',
   aʊ: 'ou ow',
-  eɪ: 'a ai ay ea ei eigh ey',
+  eɪ: 'a ai ay ea ei eigh ey e',
   oʊ: 'o oa ow oe ough ou',
   ɔɪ: 'oi oy',
   ɔ: 'o a aw au ough augh al',
@@ -104,6 +101,19 @@ const spellings: Record<string, string> = {
 const rules = Object.entries(spellings).flatMap(([phone, list]) =>
   list.split(' ').map((letters) => ({ phone, letters, cost: 1 })),
 )
+// Less common reductions cost more than ordinary spellings.
+for (const [letters, phone] of [
+  ['o', ''], ['a', ''], ['r', ''], ['f', ''], ['th', ''], ['or', 'r'],
+  ['er', 'r'], ['ur', 'r'], ['ar', 'r'], ['ou', 'ɑ'], ['r', 'ɚ'],
+  ['ua', 'uː'], ['ua', 'juː'], ['tu', 'ʃ'], ['al', 'ɑ'], ['ay', 'i'],
+  ['l', 'əl'], ['ur', 'ə'], ['wa', 'ɔ'], ['au', 'aʊ'],
+  ['e', 'ʌ'], ['ar', 'ɝ'], ['u', 'ɚ'],
+  ['e', 'æ'], ['a', 'ɛ'], ['u', 'ɑ'], ['o', 'ɚ'],
+  ['t', 'ʃ'], ['si', 'tʃ'], ['ti', 'tʃ'], ['x', 'k'], ['t', 'd'],
+  ['w', 'hw'], ['a', 'weɪ'], ['a', 'wə'],
+  ['i', 'jə'], ['ur', 'jɝ'], ['ur', 'jɚ'], ['n', 'm'],
+  ['re', 'ɝ'], ['rr', 'ɝ'],
+]) rules.push({ letters, phone, cost: phone ? 4 : 8 })
 // Silent letters remain in the spelling. Split vowels such as i…e consume
 // their final e only when the corresponding vowel is being replaced.
 for (const letters of [
@@ -161,7 +171,7 @@ function align(word: string, ipa: string) {
 // A spelling ending in "ed" alone is insufficient (red, hundred, wicked).
 // Check possible base spellings against the pronunciation without the ending.
 type Lexicon = Record<string, string[]>
-function pastEnding(word: string, ipa: string, index: Lexicon) {
+function hasPastEnding(word: string, ipa: string, index: Lexicon) {
   // See has an irregular past, so seeing cannot validate seed.
   if (!word.endsWith('ed') || word === 'seed') return
   const sound = ipa.match(/(?<=[td])[ɪə]d$|[td]$/)?.[0]
@@ -173,15 +183,10 @@ function pastEnding(word: string, ipa: string, index: Lexicon) {
   if (/([^aeiou])\1$/.test(root)) bases.push(root.slice(0, -1))
   // Keep both e's in agreed. Require an attested -ing form to avoid feed.
   if (word.endsWith('eed') && !Object.hasOwn(index, root + 'eing')) return
-  if (
-    bases.some(
-      (base) =>
-        Object.hasOwn(index, base) &&
-        index[base].some((p) => p.replace(/[ˈˌ]/g, '') === stem),
-    )
-  ) {
-    return { sound, stem, length: word.endsWith('eed') ? 1 : 2 }
-  }
+  return bases.some(
+    base => Object.hasOwn(index, base) &&
+      index[base].some(p => p.replace(/[ˈˌ]/g, '') === stem),
+  )
 }
 
 function matchesVF(phone: string, letters: string, mask: number) {
@@ -206,72 +211,139 @@ function matchesSZ(phone: string, letters: string, mask: number) {
   return ['s', 'z', 'ks', 'ɡz', 'ts'].includes(phone)
 }
 
+type Segment = {
+  end: number
+  parts: Part[]
+  stressed?: boolean
+  vowel?: boolean
+  splitVowel?: boolean
+  silentE?: boolean
+  unaligned?: boolean
+}
+
+// Keep source boundaries even when rendering changes the number of characters.
+function segments(original: string, pronunciation: string, mask: number): Segment[] {
+  const ipa = pronunciation.replace(/[ˈˌ]/g, '')
+  const stress = pronunciation.indexOf('ˈ')
+  const onset = stress < 0 ? -1 : pronunciation.slice(0, stress).replaceAll('ˌ', '').length
+  const word = original.toLowerCase().replaceAll('’', "'")
+  let step = align(word, ipa)
+  const result: Segment[] = []
+  let offset = 0
+  let phoneOffset = 0
+  let foundStress = false
+  while (step?.next) {
+    const { letters, phone } = step
+    const text = original.slice(offset, offset + letters.length)
+    const glide = /^[jw]/.test(phone) && vowels.has(phone.slice(1))
+    const nucleus = glide ? phone.slice(1) : phone
+    const vowel = vowels.has(nucleus)
+    const match = Boolean(
+      (mask & VOWELS && vowel) ||
+        (mask & SCHWAS && ['ə', 'ʌ', 'ɚ'].includes(nucleus)) ||
+        (mask & TH && (phone === 'ð' || phone === 'θ')) ||
+        matchesVF(phone, letters, mask) ||
+        matchesSZ(phone, letters, mask),
+    )
+    const parts: Part[] = []
+    if ((phone === 'əl' || phone === 'ən') && mask & (VOWELS | SCHWAS)) {
+      parts.push({ text: 'ə', sound: true }, { text: text[0], sound: false })
+    } else if (
+      match &&
+      (phone === 'ts' || phone === 'ks' || phone === 'ɡz' || glide)
+    ) {
+      parts.push(
+        { text: phone[0], sound: false },
+        { text: phone.slice(1), sound: true },
+      )
+    } else {
+      parts.push({ text: match ? phone : text, sound: match })
+    }
+    const stressed: boolean = Boolean(mask & VOWELS) && vowel && onset >= 0 && phoneOffset >= onset && !foundStress
+    foundStress ||= stressed
+    phoneOffset += phone.length
+    offset += letters.length
+    result.push({
+      end: offset, parts, stressed, vowel,
+      splitVowel: match && letters.length === 1 && ['aɪ', 'eɪ', 'oʊ', 'iː', 'juː', 'uː'].includes(phone),
+      silentE: letters === 'e' && !phone && offset === word.length,
+    })
+    step = step.next
+  }
+  return result
+}
+
+// Compare only selected phones between boundaries shared by every alignment.
+// For example, "ea" in read spans two letters. In uses the two s's are
+// independent. A missing alignment is never evidence of a silent sound.
+function compare(original: string, paths: Segment[][]) {
+  const result: Segment[] = []
+  const compareStress = paths.every(path => path.some(s => s.stressed))
+  const cursors = paths.map(() => 0)
+  let start = 0
+  for (const { end } of paths[0]) {
+    if (!paths.every(path => path.some(s => s.end === end))) continue
+    const groups = paths.map((path, i) => {
+      const group: Segment[] = []
+      let segment
+      do {
+        segment = path[cursors[i]++]
+        group.push(segment)
+      } while (segment.end < end)
+      return group
+    })
+    const sounds = groups.map(group => group.flatMap(s =>
+      s.parts.filter(p => p.sound).map(p => (compareStress && s.stressed ? 'ˈ' : '') + p.text)
+    ).join(' '))
+    if (sounds.some(s => s !== sounds[0]) && !groups.some(g => g.some(s => s.unaligned)))
+      result.push({
+        end,
+        vowel: groups[0].some(s => s.vowel),
+        parts: [{ text: original.slice(start, end), sound: true, ambiguous: true }],
+      })
+    else result.push(...groups[0])
+    start = end
+  }
+  return result
+}
+
 export function focusParts(
   original: string,
   pronunciation: string,
   mask: number,
   index: Lexicon,
 ): Part[] {
-  const ipa = pronunciation.replace(/[ˈˌ]/g, '')
   if (original.length > 80) return []
   const word = original.toLowerCase().replaceAll('’', "'")
-  if (mask & ED) {
-    const ending = pastEnding(word, ipa, index)
-    if (ending) {
-      const prefix = original.slice(0, -ending.length)
-      const parts =
-        mask === ED ? [] : focusParts(prefix, ending.stem, mask & ~ED, index)
-      if (!parts.length) parts.push({ text: prefix, sound: false })
-      parts.push({ text: ending.sound, sound: true })
-      return parts
+  const variants = Object.hasOwn(index, word) ? index[word] : []
+  const readings = variants.includes(pronunciation) ? variants : [pronunciation]
+  // Verify the base once per spelling. A reduced stem (asked /æst/) can
+  // still have exactly the same ending as the full reading (/æskt/).
+  const ending = mask & ED && word.endsWith('ed') &&
+    readings.some(ipa => hasPastEnding(word, ipa.replace(/[ˈˌ]/g, ''), index))
+  if (mask === ED && !ending) return []
+  const paths = readings.map(ipa => {
+    // The last ɪ of /eɪ/, /aɪ/ or /ɔɪ/ belongs to the stem (played).
+    const suffix = ending && ipa.match(/(?<![eaɔ])[ɪə]d$|[td]$/)?.[0]
+    if (!suffix) return segments(original, ipa, mask)
+    const prefix = original.slice(0, word.endsWith('eed') ? -1 : -2)
+    const path = mask === ED ? [] : segments(prefix, ipa.slice(0, -suffix.length), mask & ~ED)
+    if (!path.length)
+      path.push({ end: prefix.length, parts: [{ text: prefix, sound: false }], unaligned: mask !== ED })
+    path.push({ end: word.length, parts: [{ text: suffix, sound: true }] })
+    return path
+  })
+  if (!paths[0].length) return []
+  const aligned = paths.filter(path => path.length)
+  const result = aligned.length > 1 ? compare(original, aligned) : aligned[0]
+  // A final silent e belongs to a split vowel only if that vowel was replaced.
+  if (result.at(-1)?.silentE) {
+    for (let i = result.length - 2; i >= 0; i--) {
+      const s = result[i]
+      if (s.splitVowel) result.pop()
+      if (s.vowel) break
     }
-    if (mask === ED) return []
   }
-  // The two readings disagree only at the curated letter for S/Z focus.
-  // Other letters (including the last s in uses) still follow normal rules.
-  const ambiguous = mask & SZ ? readingFor(word)?.at : undefined
-  let step = align(word, ipa)
-  const parts: Part[] = []
-  let offset = 0
-  let splitVowel = false
-  while (step?.next) {
-    const { letters, phone } = step
-    const text = original.slice(offset, offset + letters.length)
-    const vowel = vowels.has(phone) || phone === 'juː' || phone === 'jʊ'
-    const match = Boolean(
-      (mask & VOWELS && vowel) ||
-        (mask & SCHWAS && ['ə', 'ʌ', 'ɚ'].includes(phone)) ||
-        (mask & TH && (phone === 'ð' || phone === 'θ')) ||
-        matchesVF(phone, letters, mask) ||
-        matchesSZ(phone, letters, mask),
-    )
-    if (offset === ambiguous && letters === 's' && (phone === 's' || phone === 'z')) {
-      parts.push({ text, sound: true, ambiguous: true })
-    } else if ((phone === 'əl' || phone === 'ən') && mask & (VOWELS | SCHWAS)) {
-      parts.push({ text: 'ə', sound: true }, { text: text[0], sound: false })
-    } else if (
-      match &&
-      (phone === 'ts' ||
-        phone === 'ks' ||
-        phone === 'ɡz' ||
-        phone.startsWith('j'))
-    ) {
-      parts.push(
-        { text: phone[0], sound: false },
-        { text: phone.slice(1), sound: true },
-      )
-    } else if (
-      !(splitVowel && letters === 'e' && !phone && offset === word.length - 1)
-    ) {
-      parts.push({ text: match ? phone : text, sound: match })
-    }
-    if (vowel)
-      splitVowel =
-        match &&
-        letters.length === 1 &&
-        ['aɪ', 'eɪ', 'oʊ', 'iː', 'juː', 'uː'].includes(phone)
-    offset += letters.length
-    step = step.next
-  }
-  return parts.some((part) => part.sound) ? parts : []
+  const parts = result.flatMap(s => s.parts)
+  return parts.some(part => part.sound) ? parts : []
 }

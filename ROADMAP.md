@@ -3,9 +3,9 @@
 ## Pronunciation ambiguity
 
 - [x] Consolidated the [top-20,000 study](research/ambiguity/README.md) into one review queue. Verified all 2,371 eligible spellings, ranks and IPA.
-- [ ] Classify 1,529 unreviewed spellings, starting with the 34 grammar and eight meaning leads.
-- [ ] Detect focused-sound ambiguity independently of card coverage and word frequency. Verify *use*, *uses*, *doesn’t* and missing alignments against the [specification](extension/SPEC.md).
-- [ ] Review the 66 priority candidates, checking six existing cards, then the other 203. Record decisions in [reviews.csv](research/ambiguity/reviews.csv).
+- [x] Local 1.1.0 compares focused sounds across dictionary variants. An offline scan of all 8,437 spellings found 6,530 with an ambiguity cue in at least one of the six filters. Differences outside the filters and incomplete alignments can leave a word without a cue. Full IPA retains every reading.
+- [x] Reviewed [269 candidates](research/ambiguity/reviews.csv) and retained all 16 original cards. Six overlapped, giving 279 distinct cards. All 24 tests passed on both 31M and 40M, including offline hover, Full IPA and restoration. The lexicon hash is unchanged.
+- [ ] Classify 1,529 unreviewed spellings in a later phase, starting with the 34 grammar and eight meaning leads.
 - [ ] Work through the 13 partial, 457 draft and 103 held entries as evidence arrives. Keep their original study labels intact.
 
 ## V1 local build

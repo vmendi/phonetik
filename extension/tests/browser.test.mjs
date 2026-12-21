@@ -867,3 +867,71 @@ test('ambiguous S/Z marks show grammatical examples offline and restore by word'
   await popup.locator('#remove').click()
   await page.waitForFunction(html=>document.body.innerHTML===html, original)
 })
+
+test('dictionary-wide cues and reviewed cards work offline with and without explanations', async t => {
+  const dir = process.cwd() + '/dist'
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium', headless: true,
+    args: ['--enable-unsafe-extension-debugging', '--disable-extensions-except=' + dir, '--load-extension=' + dir],
+  })
+  t.after(() => context.close())
+  context.setDefaultTimeout(4500)
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker')
+  const page = context.pages()[0]
+  await page.route('https://example.org/', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><meta charset=utf-8>
+      <style>body{margin:220px 64px 0;font:28px/1.6 Georgia;color:#142c34;background:#fafaf8}</style>
+      <p>I <em>read</em> <b>with</b> <i>either</i> teacher.</p>
+      <p>A <u>vase</u>, an <strong>associate</strong> and a <small>record</small>.</p>`,
+  }))
+  await page.goto('https://example.org/')
+  await activateToolbar(page, worker)
+  await context.setOffline(true)
+  const popup = await context.newPage()
+  await popup.goto(await worker.evaluate(() => chrome.action.getPopup({})))
+  await page.bringToFront()
+  const original = await page.locator('body').innerHTML()
+  await popup.getByRole('button', {name:'Sound Focus'}).click()
+  await popup.getByLabel('Full IPA').uncheck()
+  for (const name of ['Vowels', 'Voiced and unvoiced TH', 'S and Z'])
+    await popup.getByLabel(name, {exact:true}).check()
+  await popup.getByRole('button', {name:'Apply'}).click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  const card = page.locator('[popover]')
+  const mark = (tag, text) => page.locator('p ' + tag).getByText(text, {exact:true})
+  for (const [tag, letter] of [['em','ea'],['b','th'],['i','ei'],['u','s']]) {
+    const css = await mark(tag, letter).evaluate(el => getComputedStyle(el).textDecorationLine)
+    assert.equal(css, 'underline', tag)
+  }
+  await mark('em', 'ea').hover()
+  for (const text of ['I read it yesterday', 'I read every day', '/rɛd/', '/riːd/'])
+    await card.getByText(text, {exact:true}).waitFor()
+  await mark('b', 'th').hover()
+  await card.getByText('come with me').waitFor()
+  await card.getByText(/voiced.*voiceless/).waitFor()
+  await mark('i', 'ei').hover()
+  await card.getByText('either choice').waitFor()
+  if (process.env.VARIANT_PREVIEW) await page.screenshot({path:process.env.VARIANT_PREVIEW})
+  await page.locator('p strong').hover()
+  for (const text of ['a business associate', 'associate colors with sounds'])
+    await card.getByText(text, {exact:true}).waitFor()
+  const index = JSON.parse(readFileSync('dist/lexicon.json'))
+  for (const [tag, word] of [['strong','associate'],['small','record'],['u','vase']]) {
+    await page.locator('p ' + tag).hover()
+    await card.getByText(word, {exact:true}).first().waitFor()
+    const content = await card.locator('div').first().innerText()
+    for (const ipa of index[word]) assert.ok(content.includes('/'+ipa+'/'), word)
+    assert.ok(!content.includes('either choice'))
+    if (word !== 'associate') assert.equal(await card.getByText('Verb', {exact:true}).count(), 0)
+  }
+  await page.mouse.move(5, 5)
+  await card.waitFor({state:'hidden'})
+  await mark('em', 'ea').evaluate(el => getSelection().selectAllChildren(el))
+  await page.getByRole('button', {name:'Add Full IPA'}).click()
+  await page.locator('p em').getByText('rɛd', {exact:true}).waitFor()
+  await page.locator('p em').hover()
+  await card.getByText('I read every day').waitFor()
+  await popup.locator('#remove').click()
+  await page.waitForFunction(html => document.body.innerHTML === html, original)
+})

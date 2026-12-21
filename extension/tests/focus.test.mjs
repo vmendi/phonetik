@@ -68,7 +68,7 @@ test('regular endings follow the dictionary and combine with sound filters', () 
     walked: 'walk[t]',
     played: 'play[d]',
     wanted: 'want[ɪd]',
-    needed: 'need[əd]',
+    needed: 'need[ed]',
     stopped: 'stopp[t]',
     tried: 'tri[d]',
     loved: 'lov[d]',
@@ -90,7 +90,7 @@ test('regular endings follow the dictionary and combine with sound filters', () 
   ])
     assert.equal(render(word, ED), word)
   assert.equal(render('missed', SZ | ED), 'mi[s][t]')
-  assert.equal(render('needed', VOWELS | ED), 'n[iː]d[əd]')
+  assert.equal(render('needed', VOWELS | ED), 'n[iː]d[ed]')
   assert.equal(normalize(ED | SCHWAS), ED | SCHWAS)
 })
 test('S and Z exceptions only marks swapped spellings', () => {
@@ -127,7 +127,7 @@ test('V and F exceptions only marks swaps independently of S and Z', () => {
   for (const word of ['off', 'five', 'phone', 'laugh', 'have'])
     assert.equal(render(word, mode), word)
   assert.equal(render('vase', mode | SZ), 'va[s]e')
-  assert.equal(render('vase', mode | SZ | SZ_EXCEPTIONS), 'vase')
+  assert.equal(render('vase', mode | SZ | SZ_EXCEPTIONS), 'va[s]e')
   assert.equal(render('five', VF | SZ | SZ_EXCEPTIONS), '[f]i[v]e')
   assert.equal(normalize(VF_EXCEPTIONS | SZ), SZ)
   assert.equal(normalize(mode | SZ | SZ_EXCEPTIONS), mode | SZ | SZ_EXCEPTIONS)
@@ -160,7 +160,7 @@ test('negative contractions preserve apostrophes and align the extra schwa', () 
     }
   }
   assert.equal(render("doesn't", SZ | SCHWAS), "d[ʌ]e[z][ə]n't")
-  assert.equal(render("didn't", SCHWAS), "did[ə]n't")
+  assert.equal(render("didn't", SCHWAS), "did[n]'t")
   assert.equal(render("mustn't", SZ | SZ_EXCEPTIONS), "mustn't")
   assert.equal(render("don't", SZ | SCHWAS), "don't")
   assert.deepEqual(focusParts('sun', 'sʌən', SZ, index), [])
@@ -193,4 +193,55 @@ test('ambiguous keeps the disputed letter, even when only another reading is exc
   assert.equal(parts('rise', SZ), 'ri[z]e')
   assert.equal(parts('promise', SZ | SZ_EXCEPTIONS), '')
   assert.equal(parts('constructor', SZ).includes('{'), false)
+})
+
+test('all alignable readings can change a selected letter, sound group or stress', () => {
+  function marked(word, mask, dict = index) {
+    return focusParts(word, dict[word.toLowerCase()][0], mask, dict)
+      .map(p => p.ambiguous ? '{'+p.text+'}' : p.sound ? '['+p.text+']' : p.text).join('')
+  }
+  assert.equal(marked('READ', VOWELS), 'R{EA}D')
+  assert.equal(marked('either', VOWELS), '{ei}th[ɚ]')
+  assert.equal(marked('either', TH), 'ei[ð]er')
+  assert.equal(marked('with', TH), 'wi{th}')
+  assert.equal(marked('clothes', TH), 'clo{th}es')
+  assert.equal(marked('with', VOWELS), 'w[ɪ]th')
+  assert.equal(marked('can', SCHWAS), 'c{a}n')
+  assert.equal(marked('needed', ED | VOWELS), 'n[iː]d{ed}')
+  assert.equal(marked('learned', ED), 'learn{ed}')
+  assert.equal(marked('asked', ED), 'ask[t]')
+  assert.equal(marked('disappointed', ED), 'disappoint[ɪd]')
+  assert.equal(marked('fried', ED), 'fri[d]')
+  assert.equal(marked('inside', VOWELS), '{i}ns{i}de')
+  assert.equal(marked('associate', SZ), 'a[s]o{c}iate')
+  assert.equal(marked('uses', SZ | SCHWAS), 'u{s}{e}[z]')
+  assert.equal(marked('vase', VF | SZ | VOWELS), '[v]{a}{s}e')
+  assert.equal(marked('vase', SZ | SZ_EXCEPTIONS), 'va{s}e')
+  assert.equal(marked('basayev', VF | VF_EXCEPTIONS), 'basaye{v}')
+  // The dictionary alone drives detection, even beyond any study or card.
+  assert.equal(marked('saz', SZ, {saz:['sæz','sɑz','zæz']}), '{s}a[z]')
+  assert.equal(marked('saz', SZ, {saz:['sæz','???']}), '[s]a[z]')
+  assert.equal(marked('saz', SZ, {saz:['???','zæz']}), '')
+  assert.equal(marked('saz', SZ, {saz:['sæz','sɑz']}), '[s]a[z]')
+})
+
+test('scan every dictionary variant without consulting the card list', () => {
+  let count = 0
+  let marked = 0
+  let withoutMatches = 0
+  for (const [word, variants] of Object.entries(index)) {
+    if (variants.length < 2) continue
+    count++
+    const parts = [VOWELS, SCHWAS, SZ, VF, TH, ED].flatMap(mask =>
+      focusParts(word, variants[0], mask, index))
+    if (!parts.length) withoutMatches++
+    const ambiguous = parts.filter(p => p.ambiguous)
+    if (ambiguous.length) marked++
+    for (const part of ambiguous) {
+      assert.ok(part.sound && part.text && word.includes(part.text), word)
+    }
+  }
+  assert.equal(count, 8437)
+  console.log({ ambiguousSpellings: count, marked, withoutMatches })
+  assert.ok(marked >= 6530, 'check for lost coverage in one or more filters')
 })

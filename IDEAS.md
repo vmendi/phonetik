@@ -17,15 +17,19 @@ We prioritized fast offline streaming. Phonon 40M already loads on conversion, s
 
 The [study guide](research/ambiguity/README.md) records the completed comparison. Keep additional pronunciation discovery separate from explanations. Test *record* against its third reading before accepting a rule. For *segment*, check the conflicting US stress evidence before restoring the original label.
 
+### Missing alignment or dictionary mismatch
+
+The index gives *disability* a second reading ending in /z/ despite the singular spelling. Compare it with *disabilities* before changing alignment rules. Check that Full IPA still lists both readings and that a failed alignment cannot create a false final S and Z cue.
+
 ### Same meaning, different pronunciations
 
 Compare *either option* /ˈiːðɚ/ and /ˈaɪðɚ/ ([Cambridge](https://dictionary.cambridge.org/us/dictionary/english/either)) with *a good use* and *use a tool*. Test whether a hover message saying “Both work here” helps learners distinguish optional variation from a change in meaning. Only label a region when documented. Check *diesel* separately before labeling its /s/ and /z/ readings.
 
 ### When S and Z depends on the reading
 
-The [underlined cue](docs/sound-cues.png) now covers [16 forms](extension/READINGS.md). Test whether learners can choose between *I use it* and *a good use* after hovering. Also compare *close friends*, *close the door* and *the close of trading*. The initial CMUdict scan missed *house* as a verb, so check references for gaps before extending coverage.
+The [underlined cue](docs/sound-cues.png) began with [16 forms](extension/READINGS.md). Test whether learners can choose between *I use it* and *a good use* after hovering. Also compare *close friends*, *close the door* and *the close of trading*. The initial CMUdict scan missed *house* as a verb, so check references for gaps before extending coverage.
 
-A harder case is [used](https://dictionary.cambridge.org/pronunciation/english/used). Compare *I used a hammer* with *I used to work here*. Check both /z/ versus /s/ and /d/ versus /t/ together before adding a cue to combined S and Z and -ed practice.
+A harder case is [used](https://dictionary.cambridge.org/pronunciation/english/used). Compare *I used a hammer* with *I used to work here*. Check both /z/ versus /s/ and /d/ versus /t/ together before adding a missing reading for combined S and Z and -ed practice.
 
 ### “Were” has two separate issues
 
