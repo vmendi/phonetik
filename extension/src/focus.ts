@@ -1,3 +1,5 @@
+import readings from './readings.json' with { type: 'json' }
+
 // Focus is a union. Full IPA has its own value outside the filter flags.
 export const ALL = 8,
   VOWELS = 1,
@@ -39,7 +41,12 @@ export function addLabel(mask: number) {
   return names.length === 1 ? 'Add ' + names[0] : 'Add Sound Focus'
 }
 
-type Part = { text: string; sound: boolean }
+type Part = { text: string; sound: boolean; ambiguous?: boolean }
+
+export function readingFor(original: string) {
+  const key = original.toLowerCase()
+  return Object.hasOwn(readings, key) ? readings[key as keyof typeof readings] : undefined
+}
 type Step = { letters: string; phone: string; cost: number; next?: Step }
 const vowels = new Set('ɑ æ ʌ ɔ aʊ aɪ ɛ ɝ eɪ ɪ iː oʊ ɔɪ ʊ uː ə ɚ i'.split(' '))
 const spellings: Record<string, string> = {
@@ -220,6 +227,9 @@ export function focusParts(
     }
     if (mask === ED) return []
   }
+  // The two readings disagree only at the curated letter for S/Z focus.
+  // Other letters (including the last s in uses) still follow normal rules.
+  const amber = mask & SZ ? readingFor(word)?.at : undefined
   let step = align(word, ipa)
   const parts: Part[] = []
   let offset = 0
@@ -235,7 +245,9 @@ export function focusParts(
         matchesVF(phone, letters, mask) ||
         matchesSZ(phone, letters, mask),
     )
-    if ((phone === 'əl' || phone === 'ən') && mask & (VOWELS | SCHWAS)) {
+    if (offset === amber && letters === 's' && (phone === 's' || phone === 'z')) {
+      parts.push({ text, sound: true, ambiguous: true })
+    } else if ((phone === 'əl' || phone === 'ən') && mask & (VOWELS | SCHWAS)) {
       parts.push({ text: 'ə', sound: true }, { text: text[0], sound: false })
     } else if (
       match &&

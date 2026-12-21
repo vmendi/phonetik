@@ -1,4 +1,4 @@
-import { ALL, focusParts } from './focus'
+import { ALL, focusParts, readingFor } from './focus'
 import { savedFocus } from './focus-menu'
 import {
   annotations,
@@ -18,6 +18,35 @@ let pageApplied = false
 const wrappers = new Map<HTMLElement, Text>()
 let tip: ReturnType<typeof tooltip> | undefined
 
+function describeReadings(box: HTMLElement, original: string, variants: string[]) {
+  const reading = readingFor(original)
+  const format = (ipa: string[]) => ipa.map(v => '/' + v + '/').join('  ·  ')
+  if (!reading) {
+    box.append(variants.length ? format(variants) : 'No dictionary entry')
+    return
+  }
+  const list = document.createElement('div')
+  list.style.cssText = 'display:grid;grid-template-columns:auto 1fr;gap:6px 13px;margin:6px 0 11px;align-items:baseline'
+  const extra = new Set(variants)
+  for (const {role, ipa, example} of reading.rows) {
+    const label = document.createElement('span')
+    label.style.cssText = 'font:500 13px/1.5 system-ui;color:#ffdf9d'
+    label.textContent = role
+    const pronunciation = document.createElement('div')
+    const symbols = document.createElement('span')
+    symbols.textContent = format(ipa)
+    pronunciation.append(symbols)
+    const phrase = document.createElement('div')
+    phrase.style.cssText = 'font:14px/1.4 system-ui;color:#f3fafb'
+    phrase.textContent = example
+    pronunciation.append(phrase)
+    list.append(label, pronunciation)
+    for (const v of ipa) extra.delete(v)
+  }
+  box.append(list)
+  if (extra.size) box.append('Also listed ' + format([...extra]))
+}
+
 function tooltip() {
   const audio = playback()
   let timer: number | undefined
@@ -33,7 +62,7 @@ function tooltip() {
   const root = host.attachShadow({ mode: 'open' })
   const box = document.createElement('div')
   box.style.cssText =
-    'background:#142c34;color:#b9f7de;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;max-width:min(310px,80vw);overflow-wrap:anywhere;text-align:left'
+    'background:#142c34;color:#b9f7de;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;max-width:min(310px,80vw);max-height:calc(100vh - 36px);overflow:auto;overflow-wrap:anywhere;text-align:left'
   root.append(box)
   let activeWord: HTMLElement | undefined
   function highlight(word?: HTMLElement) {
@@ -43,7 +72,9 @@ function tooltip() {
     }
     activeWord = word
     if (!word) return
-    word.style.setProperty('background-color', '#b9f7de', 'important')
+    const entry = annotations.get(word)
+    const amber = entry?.focused && entry.amber
+    word.style.setProperty('background-color', amber ? '#fff6df' : '#b9f7de', 'important')
     word.style.setProperty('color', '#142c34', 'important')
     word.style.setProperty('border-radius', '0.15em', 'important')
   }
@@ -65,12 +96,8 @@ function tooltip() {
     title.style.cssText =
       'display:block;color:white;font:600 14px/1.6 system-ui'
     title.textContent = original
-    box.replaceChildren(
-      title,
-      variants.length
-        ? variants.map((v) => '/' + v + '/').join('  ·  ')
-        : 'No dictionary entry',
-    )
+    box.replaceChildren(title)
+    describeReadings(box, original, variants)
     if (variants.length) audio.warm()
     if (variants.length) audio.controls(box, original, passage)
     document.documentElement.append(host)
@@ -86,7 +113,7 @@ function tooltip() {
     )
     host.style.setProperty(
       'top',
-      (y < 6 ? r.bottom + 8 : y) + 'px',
+      (y < 6 ? Math.min(r.bottom + 8, innerHeight - host.offsetHeight - 6) : y) + 'px',
       'important',
     )
   }
@@ -141,6 +168,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
     const wrapper = document.createDocumentFragment()
     let pos = 0
     for (const { original, offset, variants } of tokens) {
+      let hasAmber = false
       const span = document.createElement('span')
       span.style.cssText =
         'all:unset!important;display:inline!important;text-transform:none!important'
@@ -159,6 +187,11 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
           const mark = document.createElement('span')
           mark.style.cssText =
             'all:unset!important;display:inline!important;background:#b9f7de!important;color:#103b36!important;border-radius:.18em!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important'
+          if (part.ambiguous) {
+            hasAmber = true
+            mark.style.cssText =
+              'all:unset!important;display:inline!important;background:#ffedbf!important;color:#6b4100!important;border-radius:.14em!important;outline:1.5px dotted #a26810!important'
+          }
           mark.textContent = part.text
           owner.set(mark, span)
           span.append(mark)
@@ -169,10 +202,11 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
         rendered: span.textContent!,
         variants,
         focused: mask !== ALL,
+        amber: hasAmber,
         passage,
       }
       annotations.set(span, annotation)
-      if (variants.length !== 1) {
+      if (variants.length !== 1 && !hasAmber) {
         span.style.setProperty(
           'text-decoration',
           variants.length ? 'underline dotted' : 'underline dashed #a97a46',
@@ -233,8 +267,13 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
     const word = annotations.get(span)!
     word.rendered = word.variants[0]
     word.focused = false
+    word.amber = false
     word.passage = selectionText ?? word.passage
     fullIPA(span, word.rendered)
+    if (word.variants.length > 1) {
+      span.style.setProperty('text-decoration', 'underline dotted', 'important')
+      span.style.setProperty('text-underline-offset', '0.17em', 'important')
+    }
   }
   for (const { node, replacement } of changes) node.replaceWith(replacement)
 }

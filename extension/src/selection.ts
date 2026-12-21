@@ -12,6 +12,7 @@ export const annotations = new WeakMap<
     rendered: string
     variants: string[]
     focused: boolean
+    amber: boolean
     passage: string
   }
 >()

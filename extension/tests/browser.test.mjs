@@ -799,3 +799,63 @@ test('page Sound Focus lets a selection use Full IPA without changing saved prac
   await page.keyboard.press('Escape')
   await restore()
 })
+
+test('amber S/Z marks show grammatical examples offline and restore by word', async (t) => {
+  const dir = process.cwd() + '/dist'
+  const context = await chromium.launchPersistentContext('', {
+    channel: 'chromium',
+    headless: true,
+    args: ['--enable-unsafe-extension-debugging', '--disable-extensions-except=' + dir, '--load-extension=' + dir],
+  })
+  t.after(() => context.close())
+  context.setDefaultTimeout(4000)
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker')
+  const page = context.pages()[0]
+  await page.route('https://example.org/', route => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><meta charset=utf-8><style>
+    body{margin:80px;font:28px/1.6 Georgia;color:#142c34;background:#fafaf8}
+    </style><p>She doesn’t <em>use</em> the old design.</p>
+    <p style="margin-top:260px">Please <b>close</b> the door of the <a href="#home">house</a>.</p>`,
+  }))
+  await page.goto('https://example.org/')
+  await activateToolbar(page, worker)
+  await context.setOffline(true)
+  const popup = await context.newPage()
+  await popup.goto(await worker.evaluate(() => chrome.action.getPopup({})))
+  await page.bringToFront()
+  const original = await page.locator('body').innerHTML()
+  await popup.getByRole('button', {name:'Sound Focus'}).click()
+  await popup.getByLabel('Full IPA').uncheck()
+  await popup.getByLabel('S and Z', {exact:true}).check()
+  await popup.getByLabel('Exceptions only for S and Z').check()
+  await popup.getByRole('button', {name:'Apply'}).click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  assert.equal(await page.locator('p').first().innerText(), 'She doezn’t use the old dezign.')
+  const letter = page.locator('em span span span')
+  assert.equal(await letter.innerText(), 's')
+  assert.equal(await letter.evaluate(el => getComputedStyle(el).backgroundColor),'rgb(255, 237, 191)')
+  await letter.hover()
+  const card = page.locator('[popover]')
+  for (const text of ['Verb','/juːz/','use a tool','Noun','/juːs/','a good use']) {
+    await card.getByText(text, {exact:true}).waitFor()
+  }
+  if (process.env.AMBER_PREVIEW)
+    await page.screenshot({path:process.env.AMBER_PREVIEW,clip:{x:30,y:45,width:430,height:310}})
+  await page.locator('b').hover()
+  await card.getByText('the close of trading').waitFor()
+  await card.getByText('close friends').waitFor()
+  await card.getByText('close the door').waitFor()
+  await page.locator('a').hover()
+  await card.getByText('/haʊz/', {exact:true}).waitFor()
+  await page.mouse.move(10,10)
+  await card.waitFor({state:'hidden'})
+  await letter.evaluate(el => getSelection().selectAllChildren(el))
+  await page.getByRole('button', {name:'Add Full IPA'}).click()
+  await page.getByText('juːs', {exact:true}).first().waitFor()
+  assert.equal(await letter.count(),0)
+  await page.locator('em').hover()
+  await card.getByText('use a tool').waitFor()
+  await popup.locator('#remove').click()
+  await page.waitForFunction(html=>document.body.innerHTML===html, original)
+})

@@ -1,0 +1,69 @@
+{
+  "use": {"at":1,"rows":[
+    {"role":"Verb","ipa":["juːz"],"example":"use a tool"},
+    {"role":"Noun","ipa":["juːs"],"example":"a good use"}
+  ]},
+  "uses": {"at":1,"rows":[
+    {"role":"Verb","ipa":["ˈjuːzɪz","ˈjuːzəz"],"example":"she uses a brush"},
+    {"role":"Noun","ipa":["ˈjuːsɪz","ˈjuːsəz"],"example":"many uses for salt"}
+  ]},
+  "abuse": {"at":3,"rows":[
+    {"role":"Verb","ipa":["əˈbjuːz"],"example":"abuse their power"},
+    {"role":"Noun","ipa":["əˈbjuːs"],"example":"an abuse of trust"}
+  ]},
+  "abuses": {"at":3,"rows":[
+    {"role":"Verb","ipa":["əˈbjuːzɪz"],"example":"he abuses his power"},
+    {"role":"Noun","ipa":["əˈbjuːsɪz"],"example":"report the abuses"}
+  ]},
+  "misuse": {"at":4,"rows":[
+    {"role":"Verb","ipa":["mɪsˈjuːz"],"example":"misuse a word"},
+    {"role":"Noun","ipa":["mɪsˈjuːs"],"example":"the misuse of data"}
+  ]},
+  "misuses": {"at":4,"rows":[
+    {"role":"Verb","ipa":["mɪsˈjuːzɪz"],"example":"he misuses the term"},
+    {"role":"Noun","ipa":["mɪsˈjuːsɪz"],"example":"common misuses of AI"}
+  ]},
+  "reuse": {"at":3,"rows":[
+    {"role":"Verb","ipa":["riˈjuːz"],"example":"reuse the jar"},
+    {"role":"Noun","ipa":["riˈjuːs"],"example":"water reuse"}
+  ]},
+  "reuses": {"at":3,"rows":[
+    {"role":"Verb","ipa":["riˈjuːzɪz"],"example":"she reuses boxes"},
+    {"role":"Noun","ipa":["riˈjuːsɪz"],"example":"creative reuses of glass"}
+  ]},
+  "excuse": {"at":4,"rows":[
+    {"role":"Verb","ipa":["ɪkˈskjuːz"],"example":"excuse the mess"},
+    {"role":"Noun","ipa":["ɪkˈskjuːs"],"example":"a weak excuse"}
+  ]},
+  "excuses": {"at":4,"rows":[
+    {"role":"Verb","ipa":["ɪkˈskjuːzɪz"],"example":"she excuses him"},
+    {"role":"Noun","ipa":["ɪkˈskjuːsɪz"],"example":"no more excuses"}
+  ]},
+  "close": {"at":3,"rows":[
+    {"role":"Verb","ipa":["kloʊz"],"example":"close the door"},
+    {"role":"Noun","ipa":["kloʊz"],"example":"the close of trading"},
+    {"role":"Adjective","ipa":["kloʊs"],"example":"close friends"},
+    {"role":"Adverb","ipa":["kloʊs"],"example":"stay close"}
+  ]},
+  "closer": {"at":3,"rows":[
+    {"role":"Noun","ipa":["ˈkloʊzɚ"],"example":"a door closer"},
+    {"role":"Adjective","ipa":["ˈkloʊsɚ"],"example":"a closer look"},
+    {"role":"Adverb","ipa":["ˈkloʊsɚ"],"example":"move closer"}
+  ]},
+  "diffuse": {"at":5,"rows":[
+    {"role":"Verb","ipa":["dɪˈfjuːz"],"example":"diffuse the light"},
+    {"role":"Adjective","ipa":["dɪˈfjuːs"],"example":"a diffuse glow"}
+  ]},
+  "house": {"at":3,"rows":[
+    {"role":"Verb","ipa":["haʊz"],"example":"house ten families"},
+    {"role":"Noun","ipa":["haʊs"],"example":"a brick house"}
+  ]},
+  "warehouse": {"at":7,"rows":[
+    {"role":"Verb","ipa":["ˈwɛrˌhaʊz"],"example":"warehouse the goods"},
+    {"role":"Noun","ipa":["ˈwɛrˌhaʊs"],"example":"a large warehouse"}
+  ]},
+  "refuse": {"at":4,"rows":[
+    {"role":"Verb","ipa":["rɪˈfjuːz","rəˈfjuːz"],"example":"refuse an offer"},
+    {"role":"Noun","ipa":["ˈrɛˌfjuːs"],"example":"collect the refuse"}
+  ]}
+}

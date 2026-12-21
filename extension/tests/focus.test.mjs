@@ -165,3 +165,32 @@ test('negative contractions preserve apostrophes and align the extra schwa', () 
   assert.equal(render("don't", SZ | SCHWAS), "don't")
   assert.deepEqual(focusParts('sun', 'sʌən', SZ, index), [])
 })
+
+test('amber keeps the disputed letter, even when only another reading is exceptional', () => {
+  const cases = {
+    use: 1, uses: 1, abuse: 3, abuses: 3, misuse: 4, misuses: 4,
+    reuse: 3, reuses: 3, excuse: 4, excuses: 4, close: 3, closer: 3,
+    diffuse: 5, house: 3, warehouse: 7, refuse: 4,
+  }
+  for (const [word, at] of Object.entries(cases)) {
+    for (const mask of [SZ, SZ | SZ_EXCEPTIONS]) {
+      const parts = focusParts(word, index[word][0], mask, index)
+      const marked = parts.filter(p => p.ambiguous)
+      assert.deepEqual(marked.map(p => p.text), ['s'], word)
+      assert.equal(parts.slice(0, parts.indexOf(marked[0])).map(p=>p.text).join('').length,
+        at + (word.startsWith('excuse') && mask === SZ ? 1 : 0), word)
+    }
+  }
+  const parts = (word, mask) => focusParts(word, index[word.toLowerCase()][0], mask, index)
+    .map(p => p.ambiguous ? '{'+p.text+'}' : p.sound ? '['+p.text+']' : p.text).join('')
+  assert.equal(parts('USE', SZ | SZ_EXCEPTIONS), 'U{S}E')
+  assert.equal(parts('uses', SZ | SZ_EXCEPTIONS), 'u{s}e[z]')
+  assert.equal(parts('misuse', SZ), 'mi[s]u{s}e')
+  assert.equal(parts('abuse', SZ | SCHWAS), '[ə]bu{s}e')
+  assert.equal(parts('use', VOWELS), 'j[uː]s')
+  assert.equal(parts("doesn't", SZ), "doe[z]n't")
+  assert.equal(parts('design', SZ), 'de[z]ign')
+  assert.equal(parts('rise', SZ), 'ri[z]e')
+  assert.equal(parts('promise', SZ | SZ_EXCEPTIONS), '')
+  assert.equal(parts('constructor', SZ).includes('{'), false)
+})
