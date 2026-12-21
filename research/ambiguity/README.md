@@ -2,10 +2,13 @@
 
 **Start here for the next session.** The local 1.0.3 extension has [16 curated S and Z cards](../../extension/READINGS.md). Dictionary-wide highlighting and the research explanations are planned. The study files are outside the extension build.
 
+The [current top-20,000 list](2026-12-21-20k/frequent.csv) includes 2,796 ambiguous spellings. After screening 425 exclusions, **2,371 spellings** remain. These include 842 from the original study and 1,529 new ones awaiting explanation review. See the [expanded study](2026-12-21-20k/README.md) for screening rules and limitations.
+
 **457 means unverified AI drafts in one frequency sample.** It is a frozen starting count. See [review history](reviews.csv) for decisions made since the study. Run the following commands from the repository root to see the current queues.
 
 ```sh
 python3 research/ambiguity/check.py
+python3 research/ambiguity/check.py --queue new --limit 10
 python3 research/ambiguity/check.py --queue priority --limit 10
 python3 research/ambiguity/check.py --queue draft --limit 10
 ```
@@ -15,7 +18,7 @@ python3 research/ambiguity/check.py --queue draft --limit 10
 1. **Detection** covers the entire local dictionary regardless of word frequency. Compare the selected sound across readings. In S and Z practice, *use* varies and *doesn’t* keeps /z/. Preserve the original letter on a dark, square, underlined mark when the sound varies. Keep ordinary marks rounded and light. Hover always lists the existing pronunciations. The automatic alignment policy for incompatible readings still needs design and tests.
 2. **Explanations** depend on reviewed evidence. Add a concise explanation and original examples when verified. Otherwise show the pronunciations alone. Keep Phonetik’s bundled CMUdict-derived readings authoritative for this work. The experiments neither import additional readings nor infer an intended reading from a page. No runtime AI or dictionary calls.
 
-## Where the numbers came from
+## Original top-5,000 study
 
 The [December 21, 2026 study](2026-12-21/README.md) preserves both experiments, methods and sources. The unit is a spelling, so *use* and *uses* count separately.
 
@@ -40,12 +43,12 @@ The 66 are 32 grammar, 15 meaning, 17 strong/weak, one tense and one constructio
 
 ## How to resume
 
-Start with the [contribution guide](../../CONTRIBUTING.md). The commands above list undecided words by original rank. Other queues are `supported`, `partial` and `hold`. The priority queue is contained in supported. A current card flag means to check that card first. At the snapshot, six supported words already had cards, plus *uses* in AI draft and *refuse* in partial. Eight more cards were outside the sample.
+Start with the [contribution guide](../../CONTRIBUTING.md). The commands above list undecided words by original rank. Use `all` for both rank ranges or `new` for ranks 5,001–20,000. The original study’s other queues are `supported`, `partial` and `hold`. The priority queue is contained in supported. A current card flag means to check that card first. At the snapshot, six supported words already had cards, plus *uses* in AI draft and *refuse* in partial. Eight more cards were outside the sample.
 
 Keep three facts separate for each spelling.
 
 - **Study evidence** lives in a dated snapshot. Keep the original tiers and proposed text intact, including mistakes.
-- **Editorial decisions** go in [reviews.csv](reviews.csv). Append one row per decision using the study folder name, exact spelling, ISO date, decision, public reference or issue URL, short rationale and optional card commit. Use `approved`, `deferred`, `rejected`, `published` or `reopen`. The last row for that study and spelling wins. A reopened word returns to the queue. Published rows need a commit. The log begins empty. Existing cards predate this review process.
+- **Editorial decisions** go in [reviews.csv](reviews.csv). Append one row per decision using the study ID, exact spelling, ISO date, decision, public reference or issue URL, short rationale and optional card commit. Use `approved`, `deferred`, `rejected`, `published` or `reopen`. Use `2026-12-21` for ranks 1–5,000 and `2026-12-21-20k` for ranks 5,001–20,000. Record each spelling under its original study only. The last row for that study and spelling wins. A reopened word returns to the queue. Published rows need a commit. The log begins empty. Existing cards predate this review process.
 - **Implementation** lives in the extension. Approval alone does not ship anything. Keep release status in the [roadmap](../../ROADMAP.md). For out-of-sample words, track the issue or proposal independently of this study.
 
 If the dictionary, frequency threshold, source snapshot or matching rules change, create a new dated study. Preserve exact ranks and exclusions, document the rule changes and compare the same spellings across runs. Recheck decisions against current IPA before carrying them forward. Never subtract a later study’s approvals from the original 457.

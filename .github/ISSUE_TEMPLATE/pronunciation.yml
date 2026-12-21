@@ -51,4 +51,4 @@ body:
     id: origin
     attributes:
       label: Study or extension version, if known
-      placeholder: "2026-12-21 frequent sample, or Phonetik 1.0.3"
+      placeholder: "2026-12-21-20k, or Phonetik 1.0.3"

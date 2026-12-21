@@ -100,7 +100,7 @@ Phonetik needs site access to show the selection menu and change text on ordinar
 
 ## Help explain a word
 
-[Contribute a pronunciation example](CONTRIBUTING.md) with no installation required. The [study guide](research/ambiguity/README.md) explains the sample, evidence and review queues. From the repository root, run `python3 research/ambiguity/check.py --queue draft --limit 10` to list pending drafts. Run `python3 research/ambiguity/check.py --frequency` with wordfreq 3.1.1 installed to verify the study ranks.
+[Contribute a pronunciation example](CONTRIBUTING.md) with no installation required. The [study guide](research/ambiguity/README.md) explains the sample, evidence and review queues. From the repository root, run `python3 research/ambiguity/check.py --queue new --limit 10` to list additions from the top 20,000 English tokens. Run `python3 research/ambiguity/check.py --frequency` with wordfreq 3.1.1 installed to verify all 2,796 ranks. The [rebuild instructions](research/ambiguity/2026-12-21-20k/README.md) reproduce the expanded list.
 
 ## For developers
 

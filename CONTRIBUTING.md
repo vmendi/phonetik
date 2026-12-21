@@ -2,7 +2,7 @@
 
 Can you help someone decide how to say one word? You can contribute without installing Phonetik or writing code.
 
-1. Pick a word you encountered, or browse the [frequent-word study](research/ambiguity/2026-12-21/frequent.csv). Try *will*, *been* or *him*. Search the [issues](https://github.com/vmendi/phonetik/issues) and [review history](research/ambiguity/reviews.csv) for the exact spelling first.
+1. Pick a word you encountered, or browse the [top-20,000 study](research/ambiguity/2026-12-21-20k/frequent.csv). Try *advocate*, *dove* or *buffet*. Look for **Unreviewed** in the evidence column. Search the [issues](https://github.com/vmendi/phonetik/issues) and [review history](research/ambiguity/reviews.csv) for the exact spelling first.
 2. Compare the readings in **Existing IPA**. A useful explanation tells a learner when to choose a reading or when either works. Check a reference that identifies US usage. If sources disagree, describe that disagreement.
 3. [Open a pronunciation issue](https://github.com/vmendi/phonetik/issues/new?template=pronunciation.yml) or add evidence to the existing discussion. Put the spelling in the title. Include short original examples and links. Personal observations are welcome when labeled as such.
 

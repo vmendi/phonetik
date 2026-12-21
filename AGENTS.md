@@ -8,7 +8,7 @@ Phonetik helps an English learner notice unexpected American pronunciations whil
 2. Read ARCHITECTURE.md for implementation decisions, then ROADMAP.md for current status.
 3. Inspect git status and existing tests. Preserve unrelated edits. Work on the first unfinished milestone unless directed otherwise.
 
-For pronunciation ambiguity, read [the study guide](research/ambiguity/README.md) and [contributor guide](CONTRIBUTING.md) first. Run `python3 research/ambiguity/check.py`. Preserve dated results and append review decisions separately. The 457 drafts belong to a filtered sample. Never assume a research label is approved or shipped.
+For pronunciation ambiguity, read [the study guide](research/ambiguity/README.md) and [contributor guide](CONTRIBUTING.md) first. Run `python3 research/ambiguity/check.py`. Preserve dated results and append review decisions separately. Use the top-20,000 study for new work. The 457 drafts belong to the original top-5,000 sample. Never assume a research label is approved or shipped.
 
 ## Working agreements
 
