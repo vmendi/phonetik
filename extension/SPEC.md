@@ -39,6 +39,10 @@ Use the first pronunciation for ordinary light blue marks. For the [curated S an
 
 Highlight only matching sounds in dark IPA on rounded light blue backgrounds within ordinary spelling. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
 
+### Agreed next step · not yet implemented
+
+Apply ambiguity detection across the dictionary when a selected sound varies, regardless of frequency or whether a card exists. Show every listed reading on hover. Include verified explanations and examples when available. Otherwise show the readings alone. Preserve the existing visual distinction without relying on color. The [study queues](../research/ambiguity/README.md) prioritize editorial review only.
+
 ## Selection menu
 
 Show Add and Hear near a nonempty selection on ordinary HTTP and HTTPS pages after dragging ends. Offer Remove for converted words. Unknown words with a dashed marker do not count as IPA.

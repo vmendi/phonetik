@@ -98,6 +98,10 @@ Phonetik needs site access to show the selection menu and change text on ordinar
 - Sound Focus estimates how letters match sounds. It can miss words, especially across formatting boundaries. Highlighting can change line breaks.
 - Chrome’s internal pages, the Chrome Web Store, PDF viewers, editors and embedded frames are outside the supported scope.
 
+## Help explain a word
+
+[Contribute a pronunciation example](CONTRIBUTING.md) with no installation required. The [study guide](research/ambiguity/README.md) explains the sample, evidence and review queues. From the repository root, run `python3 research/ambiguity/check.py --queue draft --limit 10` to list pending drafts. Run `python3 research/ambiguity/check.py --frequency` with wordfreq 3.1.1 installed to verify the study ranks.
+
 ## For developers
 
 Use Node.js 22.18 or later in the 22.x line and npm. To reproduce the Chrome Web Store build with the Apache-licensed Phonon 31M model, run these commands in a POSIX shell.

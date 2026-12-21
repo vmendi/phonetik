@@ -1,0 +1,54 @@
+name: Explain a pronunciation
+description: Help learners choose between readings of one English word.
+title: "[Pronunciation] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please put the word in the title. Search existing issues for the spelling first.
+        See the [contributor guide](https://github.com/vmendi/phonetik/blob/main/CONTRIBUTING.md).
+        One word is enough. Use original sentences and public sources. Leave private webpage text out.
+  - type: input
+    id: spelling
+    attributes:
+      label: Word or inflected form
+      placeholder: learned
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What explains the difference?
+      options:
+        - Grammar or tense
+        - Meaning or phrase
+        - Stress or emphasis
+        - Weaker vowel or shorter form
+        - Multiple readings for the same context
+        - Unsure or conflicting evidence
+        - Missing or incorrect pronunciation
+    validations:
+      required: true
+  - type: textarea
+    id: explanation
+    attributes:
+      label: What should the learner hear?
+      description: Give a short example for each reading you can explain. IPA is welcome. Mention any remaining variants or exceptions.
+      placeholder: |
+        A learned scholar — two syllables in learned.
+        A learned response — one syllable.
+        We learned together — one syllable.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+      description: Link a dictionary entry or other public reference and say which US reading it supports. If you have only a personal observation, say so.
+    validations:
+      required: true
+  - type: input
+    id: origin
+    attributes:
+      label: Study or extension version, if known
+      placeholder: "2026-12-21 frequent sample, or Phonetik 1.0.3"

@@ -10,6 +10,10 @@ A successful page conversion sets a document-local flag until the last annotatio
 
 The toolbar sends page commands to frame zero of the active tab without extra permissions. Build its entry separately so shared Sound Focus code creates no module imports in the classic content script. Restore existing annotations before converting a detached body range. Use the original text node as the hover playback passage to avoid reading the entire page. Adjust scroll for reflow using a visible block when available.
 
+## Research boundary
+
+The [ambiguity studies](research/ambiguity/README.md) are separate from the extension build. Keep detection based on the packaged readings. Editorial review decides which explanations accompany those readings. Do not bundle study CSVs, issue text or unreviewed drafts. Reviewers can trace decisions through the study ID and spelling.
+
 ## Pronunciation
 
 Build a local index from a pinned CMU Pronouncing Dictionary release. Preserve ordered variants. Document the ARPAbet mapping, syllable stress placement and rhotic vowel conventions with examples before generating the index. Use broad learner-friendly American IPA. Dictionary entries cannot reliably predict reductions, flaps or contextual readings. Use Cambridge as a presentation reference only.

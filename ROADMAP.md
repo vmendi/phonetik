@@ -1,5 +1,12 @@
 # Phonetik roadmap
 
+## Pronunciation ambiguity
+
+- [x] Saved the [two experiments and review queues](research/ambiguity/README.md). Verified all 941 ranks and the 842-word sample. The 269 supported candidates include 66 context-dependent entries.
+- [ ] Detect focused-sound ambiguity independently of card coverage and word frequency. Verify *use*, *uses*, *doesn’t* and missing alignments against the [specification](extension/SPEC.md).
+- [ ] Review the 66 priority candidates, checking six existing cards, then the other 203. Record decisions in [reviews.csv](research/ambiguity/reviews.csv).
+- [ ] Work through the 13 partial, 457 draft and 103 held entries as evidence arrives. Keep their original study labels intact.
+
 ## V1 local build
 
 - [x] Separated `extension/` and `recorder/`. Verified all four extension tests and the recorder build and self-test after the move.
