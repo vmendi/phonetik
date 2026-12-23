@@ -5,8 +5,11 @@
 - [x] Consolidated the [top-20,000 study](research/ambiguity/README.md) into one review queue. Verified all 2,371 eligible spellings, ranks and IPA.
 - [x] Local 1.1.0 compares focused sounds across dictionary variants. An offline scan of all 8,437 spellings found 6,530 with an ambiguity cue in at least one of the six filters. Differences outside the filters and incomplete alignments can leave a word without a cue. Full IPA retains every reading.
 - [x] Reviewed [269 candidates](research/ambiguity/reviews.csv) and retained all 16 original cards. Six overlapped, giving 279 distinct cards. All 24 tests passed on both 31M and 40M, including offline hover, Full IPA and restoration. The lexicon hash is unchanged.
-- [ ] Classify 1,529 unreviewed spellings in a later phase, starting with the 34 grammar and eight meaning leads.
-- [ ] Work through the 13 partial, 457 draft and 103 held entries as evidence arrives. Keep their original study labels intact.
+- [x] Local 1.1.3 covers [613 two-reading spellings](research/ambiguity/README.md#reviewing-the-613-pairs) across all sounds. Added 187 practice readings, 16 contextual cards and 410 sound comparisons. Verified 6,396 spellings with orange cues, all 31 tests on both 31M and 40M, and an unchanged lexicon.
+- [x] Local 1.1.4 screens for optional /j/ before /uː/. Six reviewed pairs including *new* now use blue /uː/ with both readings on hover. Verified exactly six affected spellings, 6,390 with orange cues, the unchanged lexicon and all 31 tests on both 31M and 40M.
+- [x] Local 1.1.5 uses the same blue for every sound and adds a solid underline where the reading varies. Checked light and dark backgrounds, hover, dotted alternatives, Full IPA and restoration. All 31 tests passed on both voice models. The same 6,390 spellings retain ambiguity cues.
+- [ ] Classify 1,175 unreviewed spellings, starting with the 34 grammar and eight meaning leads.
+- [ ] Work through the nine partial, 237 draft and 65 remaining held entries as evidence arrives. Keep their original study labels intact.
 
 ## V1 local build
 
@@ -35,6 +38,8 @@
 - [x] Fixed negative contractions in Sound Focus. Verified both apostrophes, S and Z exceptions, combined Schwas and Chrome restoration. All 16 tests passed on both 31M and 40M.
 - [x] Local 1.0.2 adds amber S and Z cues and offline grammar cards for 16 spellings. Verified Exceptions only, mixed filters, hover, Full IPA expansion and restoration. All 19 tests passed on 31M and 40M.
 - [x] Local 1.0.3 distinguishes regular and ambiguous marks by brightness, shape and underline. Verified in Chrome with grayscale emulation. All 19 tests passed on the 40M build.
+- [x] Local 1.1.1 adds U sounds with independent Cut / Cute and Pull / Pool pairs. Verified both menus, saved choices, hover and restoration offline. The scan now finds ambiguity cues for 6,590 spellings with the same dictionary. All 26 tests passed on both 31M and 40M.
+- [x] Local 1.1.2 defaults to 14 reviewed weak forms and keeps dotted underlines with all readings on hover. Added *to*, *the* and *for* for 282 cards total. Verified 6,576 spellings with orange cues and an unchanged lexicon. All 29 tests passed on both 31M and 40M.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification

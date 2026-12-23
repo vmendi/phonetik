@@ -1,3 +1,5 @@
+import practice from './practice.json' with { type: 'json' }
+
 // Focus is a union. Full IPA has its own value outside the filter flags.
 export const ALL = 8,
   VOWELS = 1,
@@ -7,17 +9,20 @@ export const ALL = 8,
   TH = 32,
   ED = 64,
   SZ_EXCEPTIONS = 128,
-  VF_EXCEPTIONS = 256
+  VF_EXCEPTIONS = 256,
+  CUT_CUTE = 512,
+  PULL_POOL = 1024,
+  U_SOUNDS = CUT_CUTE | PULL_POOL
 // Keep the stored Full IPA value (8) distinct from every filter combination.
 const filters =
-  VOWELS | SZ | SCHWAS | VF | TH | ED | SZ_EXCEPTIONS | VF_EXCEPTIONS
+  VOWELS | SZ | SCHWAS | VF | TH | ED | SZ_EXCEPTIONS | VF_EXCEPTIONS | U_SOUNDS
 export function normalize(mask: number) {
   if (!Number.isInteger(mask) || mask < 1 || mask > filters || mask & ALL)
     return ALL
   if (!(mask & SZ)) mask &= ~SZ_EXCEPTIONS
   if (!(mask & VF)) mask &= ~VF_EXCEPTIONS
   if (!mask) return ALL
-  return mask & VOWELS ? mask & ~SCHWAS : mask
+  return mask & VOWELS ? mask & ~(SCHWAS | U_SOUNDS) : mask
 }
 
 export function focusNames(mask: number) {
@@ -29,6 +34,9 @@ export function focusNames(mask: number) {
   if (mask & TH) names.push('TH')
   if (mask & ED) names.push('-ed')
   if (mask & SCHWAS) names.push('Schwas')
+  if ((mask & U_SOUNDS) === U_SOUNDS) names.push('U sounds')
+  else if (mask & CUT_CUTE) names.push('Cut / Cute')
+  else if (mask & PULL_POOL) names.push('Pull / Pool')
   return names
 }
 
@@ -40,6 +48,33 @@ export function addLabel(mask: number) {
 }
 
 type Part = { text: string; sound: boolean; ambiguous?: boolean }
+
+// Reviewed defaults for neutral speech. Keep the full, ordered list for hover.
+// A change to a card label must never change pronunciation selection.
+const weakForms: Record<string, string> = {
+  a: 'ə', an: 'ən', and: 'ənd', are: 'ɚ', can: 'kən', for: 'fɚ',
+  has: 'həz', her: 'hɚ', or: 'ɚ', than: 'ðən', the: 'ðə', them: 'ðəm',
+  to: 'tə', was: 'wəz',
+}
+
+// Each review covers exactly one pair. A new or changed reading needs review.
+const pairs: Record<string, string[]> = practice
+export function practiceReading(original: string, variants: string[]) {
+  if (variants.length !== 2) return
+  const word = original.toLowerCase().replaceAll('’', "'")
+  if (!Object.hasOwn(pairs, word)) return
+  const [target, other] = pairs[word]
+  if (variants.includes(target) && variants.includes(other)) return target
+}
+
+export function inlineReadings(original: string, variants: string[]) {
+  if (variants.length < 2) return variants
+  const word = original.toLowerCase()
+  const weak = Object.hasOwn(weakForms, word) && weakForms[word]
+  if (weak && variants.includes(weak)) return [weak]
+  const target = practiceReading(original, variants)
+  return target ? [target] : variants
+}
 
 type Step = { letters: string; phone: string; cost: number; next?: Step }
 const vowels = new Set('ɑ æ ʌ ɔ aʊ aɪ ɛ ɝ eɪ ɪ iː oʊ ɔɪ ʊ uː ə ɚ i'.split(' '))
@@ -79,7 +114,7 @@ const spellings: Record<string, string> = {
   kw: 'qu',
   juː: 'u ew eu eau ue iew',
   jʊ: 'u',
-  ɚ: 'er or ar ir ur yr re our ear',
+  ɚ: 'er or ar ir ur yr re our ear are',
   ɝ: 'er ir ur or ear our yr ere',
   aɪ: 'i y igh ie ei eye uy ye ai',
   aʊ: 'ou ow',
@@ -155,6 +190,7 @@ function align(word: string, ipa: string) {
     for (const rule of byLetter.get(word[i]) ?? []) {
       // In doesn't, the schwa before n has no letter of its own.
       if (rule.phone === 'ən' && word.slice(i) !== "n't") continue
+      if (rule.letters === 'are' && word !== 'are') continue
       if (!word.startsWith(rule.letters, i) || !ipa.startsWith(rule.phone, j))
         continue
       const next = visit(i + rule.letters.length, j + rule.phone.length)
@@ -233,13 +269,26 @@ function segments(original: string, pronunciation: string, mask: number): Segmen
   let phoneOffset = 0
   let foundStress = false
   while (step?.next) {
-    const { letters, phone } = step
+    let { letters, phone } = step
+    // For U practice, /juː/ is one target whether spelled together (cute)
+    // or aligned in separate steps (y + ou in you). Skip intervening silence.
+    if (mask & U_SOUNDS && phone === 'j' && ipa.startsWith('juː', phoneOffset)) {
+      while (step.next && phone !== 'juː') {
+        step = step.next
+        letters += step.letters
+        phone += step.phone
+      }
+    }
     const text = original.slice(offset, offset + letters.length)
     const glide = /^[jw]/.test(phone) && vowels.has(phone.slice(1))
     const nucleus = glide ? phone.slice(1) : phone
     const vowel = vowels.has(nucleus)
+    const includeGlide = Boolean(mask & CUT_CUTE) && phone === 'juː'
     const match = Boolean(
       (mask & VOWELS && vowel) ||
+        includeGlide ||
+        (mask & CUT_CUTE && phone === 'ʌ') ||
+        (mask & PULL_POOL && (nucleus === 'ʊ' || phone === 'uː')) ||
         (mask & SCHWAS && ['ə', 'ʌ', 'ɚ'].includes(nucleus)) ||
         (mask & TH && (phone === 'ð' || phone === 'θ')) ||
         matchesVF(phone, letters, mask) ||
@@ -250,7 +299,7 @@ function segments(original: string, pronunciation: string, mask: number): Segmen
       parts.push({ text: 'ə', sound: true }, { text: text[0], sound: false })
     } else if (
       match &&
-      (phone === 'ts' || phone === 'ks' || phone === 'ɡz' || glide)
+      (phone === 'ts' || phone === 'ks' || phone === 'ɡz' || (glide && !includeGlide))
     ) {
       parts.push(
         { text: phone[0], sound: false },
@@ -265,10 +314,10 @@ function segments(original: string, pronunciation: string, mask: number): Segmen
     offset += letters.length
     result.push({
       end: offset, parts, stressed, vowel,
-      splitVowel: match && letters.length === 1 && ['aɪ', 'eɪ', 'oʊ', 'iː', 'juː', 'uː'].includes(phone),
+      splitVowel: match && step.letters.length === 1 && ['aɪ', 'eɪ', 'oʊ', 'iː', 'juː', 'uː'].includes(phone),
       silentE: letters === 'e' && !phone && offset === word.length,
     })
-    step = step.next
+    step = step.next ?? null
   }
   return result
 }
@@ -316,7 +365,9 @@ export function focusParts(
   if (original.length > 80) return []
   const word = original.toLowerCase().replaceAll('’', "'")
   const variants = Object.hasOwn(index, word) ? index[word] : []
-  const readings = variants.includes(pronunciation) ? variants : [pronunciation]
+  const readings = variants.includes(pronunciation)
+    ? inlineReadings(word, variants)
+    : [pronunciation]
   // Verify the base once per spelling. A reduced stem (asked /æst/) can
   // still have exactly the same ending as the full reading (/æskt/).
   const ending = mask & ED && word.endsWith('ed') &&

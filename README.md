@@ -68,9 +68,15 @@ Click Phonetik once on each page to enable the selection menu. The shortcut and 
 | Vowels | How the same letter can represent different sounds | s**ɪ**t, s**aɪ**d |
 | Full IPA | Complete pronunciation, including stress | design → dɪˈzaɪn |
 
-**An underlined white letter on dark orange means the sound depends on the reading.** With S and Z enabled, try “She doesn’t use the old design.” Hover over *use* to compare the verb /juːz/ with the noun /juːs/. The underline stays on the original letter in Exceptions only too. The /z/ sounds in *doesn’t* and *design* stay dark on light blue. [See the original S and Z examples](extension/READINGS.md).
+**Blue highlights the selected sound. A solid underline means the sound can change.** In the 1.1.5 development build, try “She doesn’t use the old design” with **S and Z**. The /z/ in *design* has a plain blue highlight. The **s** in *use* keeps its spelling and gets a solid underline on the same blue. Hover to compare the verb /juːz/ and the noun /juːs/. [See the S and Z examples](extension/READINGS.md).
 
-In the 1.1.0 development build, try **Vowels** on “I read every day” and “I read it yesterday.” Hover over **ea** to compare both readings. Try **TH** on *with* or **Vowels** on *either* for sounds that can vary in the same phrase. The extension explains 279 spellings and lists every available pronunciation on hover even when there’s no explanation.
+In the development build, try **Vowels** on “I read every day” and “I read it yesterday.” Hover over **ea** to compare both readings. Try **TH** on *with* or **Vowels** on *either* for sounds that can vary in the same phrase. The extension offers guidance for 895 spellings and lists every available pronunciation on hover even when there’s no explanation.
+
+The 1.1.1 development build adds **U sounds**. Choose **Cut / Cute** for /ʌ/ and /juː/ or **Pull / Pool** for /ʊ/ and /uː/. Check **U sounds** to practice both pairs together. Try “You put food in a cup.” Each of those four sounds appears once.
+
+In the 1.1.2 development build, **a dotted underline** on a word like *to* means you can hover for other readings. Phonetik uses the [weak form of 14 common words](extension/READINGS.md#weak-forms) for ordinary speech. Try “I can go to the pool.” **U sounds** marks only *pool*. **Schwas** marks the /ə/ in *can*, *to* and *the* in blue.
+
+The 1.1.4 development build uses [practice readings](extension/READINGS.md#practice-readings) for 193 words. Try **U sounds** on “Good news today.” The /ʊ/ in *good* and /uː/ in *news* are blue. *Today* stays plain. Hover over *new* to see the practice reading /nuː/ and the alternative /njuː/.
 
 ![S and Z contrast example with the hover card](docs/sound-cues.png)
 
@@ -96,13 +102,15 @@ For quick practice, select text and press **Option + Shift + P** on Mac or **Alt
 
 Phonetik needs site access to show the selection menu and change text on ordinary HTTP and HTTPS pages. Pronunciation lookup and speech run on your device. Phonetik saves your preferences locally. It doesn’t save passages, send them to a server or collect analytics. The page itself can see changes to its text. Read the [privacy policy](PRIVACY.md).
 
-- The dictionary uses the first listed pronunciation. Words like *read* can sound different in context. The voice reads the original English and may choose a different pronunciation. Hover to check alternatives.
+- Phonetik uses the first dictionary pronunciation unless a reviewed weak form or practice reading applies. It cannot tell which word you want to emphasize. The voice reads the original English and may choose a different pronunciation. Hover to check alternatives.
 - Sound Focus estimates how letters match sounds. It can miss words, especially across formatting boundaries. Highlighting can change line breaks.
 - Chrome’s internal pages, the Chrome Web Store, PDF viewers, editors and embedded frames are outside the supported scope.
 
 ## Help explain a word
 
 [Contribute a pronunciation example](CONTRIBUTING.md) with no installation required. Browse the [2,371 eligible words](research/ambiguity/words.csv) or run `python3 research/ambiguity/check.py` for the pending list. The [study guide](research/ambiguity/README.md) explains the evidence and how to verify the selection with `python3 research/ambiguity/check.py --frequency` after building the extension and installing wordfreq 3.1.1.
+
+Run `python3 research/ambiguity/check.py --yod --limit 0` to find pairs like /nuː/ and /njuː/ and see which already have a practice reading.
 
 ## For developers
 

@@ -8,7 +8,7 @@ For example, “The design” could appear as “ðə dɪˈzaɪn” when using t
 
 - Hover over a converted word to see the original spelling and IPA in slashes.
 - Highlight only the word associated with the open popup, including while using its audio controls. Clear the highlight when the popup closes.
-- Show the first distinct dictionary pronunciation. Use a subtle dotted underline when alternatives exist and list all distinct forms on hover. Dictionary order cannot establish the intended meaning of “read”.
+- Show the reviewed weak form or practice reading when available. Otherwise use the first dictionary pronunciation. Use a subtle dotted underline when alternatives exist and list all distinct forms on hover. Dictionary order cannot establish the intended meaning of “read”.
 - Keep unknown words unchanged with a subtle distinct marker. Never invent a pronunciation.
 - Preserve size, color and spacing where practical. Prefer a locally available IPA-capable font. Verify legibility and allow normal reflow.
 - Select text and choose **Remove**, or restore through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
@@ -25,7 +25,9 @@ Add IPA to page replaces previous annotations using the shared Sound Focus choic
 
 ## Sound Focus
 
-The arrow beside Add opens checkboxes and Apply. Default to **Full IPA**, which includes and disables the other choices. Combine any of **Vowels**, **S and Z**, **V and F**, **Voiced and unvoiced TH**, **-ed endings** and **Schwas** by union. Verify V and F marks /v/ in *of* and /f/ in *phone* in both menus. TH marks /ð/ in *this* and /θ/ in *think*, leaving *Thomas* unchanged. Vowels includes and disables Schwas (ə, ʌ and ɚ). Disable Apply for an empty choice. Remember the explicitly applied choice locally across pages. A one-off Full IPA selection on a converted page must never change this choice.
+The arrow beside Add opens checkboxes and Apply. Default to **Full IPA**, which includes and disables the other choices. Combine any of **Vowels**, **S and Z**, **V and F**, **Voiced and unvoiced TH**, **-ed endings**, **Schwas** and **U sounds** by union. Verify V and F marks /v/ in *of* and /f/ in *phone* in both menus. TH marks /ð/ in *this* and /θ/ in *think*, leaving *Thomas* unchanged. Vowels includes and disables Schwas (ə, ʌ and ɚ) and all three U checkboxes. Disable Apply for an empty choice. Remember the explicitly applied choice locally across pages. A one-off Full IPA selection on a converted page must never change this choice.
+
+**U sounds** selects or clears both pairs. Show a partial check when only one pair is selected. Keep both pairs independently editable. **Cut / Cute** marks /ʌ/ and the entire /juː/ in words like *cute* and *you*. **Pull / Pool** marks /ʊ/ and /uː/, excluding the /uː/ in /juː/. Verify *book* and *food*. Mark /uː/ in *new* in blue under Pull / Pool and U sounds. Leave *new* plain under Cut / Cute and *about* plain under both pairs. Use **Add U sounds** for both pairs together and the pair name for one.
 
 Show **Exceptions only** under S and Z when selected. Default it off, remember it on Apply and clear it when S and Z is deselected. Restrict only that filter to s/ss pronounced /z/ and z pronounced /s/, including the /s/ in zz pronounced /ts/. Verify *design*, *blitz*, *quartz* and *pizza* while skipping *city*, *system* and *zoo*.
 
@@ -35,16 +37,21 @@ V and F has an independent **Exceptions only** option with the same visibility, 
 
 For **-ed endings**, mark /t/ in *walked*, /d/ in *played* and the extra syllable in *wanted* /ɪd/ or *needed* /əd/. Require a plausible dictionary base. Leave *red* and *seed* alone. Mark each ending once when combined with Vowels.
 
-Use the first dictionary reading for ordinary dark IPA marks on rounded light blue. Highlight only matching sounds. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
+Use the same default reading as Full IPA for ordinary dark IPA marks on rounded light blue. Highlight only matching sounds. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
 
 ### Multiple readings
 
-Compare selected sounds across all alignable dictionary readings regardless of frequency or explanation coverage. Where a selected sound changes or disappears, preserve the original letters in white on dark orange with square corners and an underline. Vowels also marks changes in explicit primary stress. An alternative alone can trigger Exceptions only. Keep unrelated sounds independent.
+For [reviewed weak forms](READINGS.md#weak-forms), focus only the neutral pronunciation. Keep the dotted underline and all readings on hover when annotated. In “I can go to the pool”, U sounds marks only *pool*. Schwas marks /ə/ in *can*, *to* and *the* in blue. Full IPA and one-off expansions use /kən/, /tə/ and /ðə/. Never guess emphasis from capitalization or position.
+
+For [reviewed practice pairs](READINGS.md#practice-readings), use the practice reading in all three paths. Retain the dotted underline and show **Practice** and **Also listed** on hover. In U sounds, mark /ʊ/ in *good* and /ʌ/ in *just* in blue, leave *today* plain and underline **oo** in *boogie* on blue. Use /uː/ without /j/ in *new*, *news*, *due*, *duty*, *tube* and *revenues*. Hover over *new* to see /nuː/ and /njuː/. Full IPA uses /ˈtɪʃuː/ for *tissue*, even though the dictionary lists it second. If either IPA changes or a third reading appears, compare the readings again.
+
+For other words, compare selected sounds across all alignable dictionary readings regardless of frequency or explanation coverage. Where a selected sound changes or disappears, preserve the original letters and add a solid underline to the same rounded blue highlight. Use the same pale blue word background on hover for both styles. Skip the dotted word underline when a solid underline is present. Restore the dotted underline on expansion to Full IPA. Vowels also marks changes in explicit primary stress. An alternative alone can trigger Exceptions only. Keep unrelated sounds independent.
 
 - Check both S and Z modes on *use*, *uses* and *vase*. The first s of *uses* is ambiguous. Its final /z/ and the /z/ in *doesn’t* keep the ordinary mark.
 - With Vowels, check the whole **ea** of *read*, the two stressed positions in *inside* and the original silent e in *live*. TH distinguishes both readings of *with*. Check *needed* and *learned* under -ed, and keep *asked* at /t/ in both readings.
 - Hover over an annotated word in any mode for every IPA reading, including those that could not be aligned. Show [reviewed examples](READINGS.md) where available. Verify the past and present of *read*, the two adjective senses of *learned*, optional variation in *either*, and all three readings of *record* without a speculative explanation.
-- Preserve dictionary order for inline Full IPA. Never infer the intended meaning from the page.
+- Preserve dictionary order for words without a reviewed default. Never infer the intended meaning from the page.
+- Use examples for supported roles such as the noun and verb *transfer*. Allow overlap. Where only the sound difference is clear, describe it without assigning a role or frequency.
 
 ## Selection menu
 

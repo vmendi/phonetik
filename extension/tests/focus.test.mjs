@@ -14,6 +14,9 @@ import {
   TH,
   ED,
   SCHWAS,
+  U_SOUNDS,
+  CUT_CUTE,
+  PULL_POOL,
 } from '../src/focus.ts'
 const index = JSON.parse(readFileSync('dist/lexicon.json'))
 test('Add names the selected sound group and treats exceptions as modifiers', () => {
@@ -26,6 +29,10 @@ test('Add names the selected sound group and treats exceptions as modifiers', ()
   assert.equal(addLabel(VF | VF_EXCEPTIONS), 'Add V/F exceptions')
   assert.equal(addLabel(TH), 'Add TH')
   assert.equal(addLabel(ED), 'Add -ed endings')
+  assert.equal(addLabel(CUT_CUTE), 'Add Cut / Cute')
+  assert.equal(addLabel(PULL_POOL), 'Add Pull / Pool')
+  assert.equal(addLabel(CUT_CUTE | PULL_POOL), 'Add U sounds')
+  assert.equal(addLabel(U_SOUNDS | SCHWAS), 'Add Sound Focus')
   assert.equal(addLabel(SZ | SCHWAS), 'Add Sound Focus')
 })
 
@@ -62,6 +69,49 @@ test('focus matches sounds, not just letters', () => {
   assert.equal(render('bird', SCHWAS), 'bird')
   assert.equal(render('system', VOWELS | SZ), '[s][ɪ][s]t[ə]m')
   assert.deepEqual(focusParts('odd', 'zzzzz', SZ, index), [])
+})
+test('U pairs distinguish /juː/ from /uː/ across spellings and within a word', () => {
+  for (const [word, pair, expected] of [
+    ['cut', CUT_CUTE, 'c[ʌ]t'],
+    ['cute', CUT_CUTE, 'c[juː]t'],
+    ['music', CUT_CUTE, 'm[juː]sic'],
+    ['few', CUT_CUTE, 'f[juː]'],
+    ['you', CUT_CUTE, '[juː]'],
+    ['yule', CUT_CUTE, '[juː]l'],
+    ['blood', CUT_CUTE, 'bl[ʌ]d'],
+    ['pull', PULL_POOL, 'p[ʊ]ll'],
+    ['pool', PULL_POOL, 'p[uː]l'],
+    ['book', PULL_POOL, 'b[ʊ]k'],
+    ['rule', PULL_POOL, 'r[uː]l'],
+    ['through', PULL_POOL, 'thr[uː]'],
+  ]) {
+    assert.equal(render(word, pair), expected, word)
+    assert.equal(render(word, U_SOUNDS), expected, word)
+    assert.equal(render(word, U_SOUNDS ^ pair), word, word)
+  }
+  assert.equal(render('supercomputer', CUT_CUTE), 'supercomp[juː]ter')
+  assert.equal(render('supercomputer', PULL_POOL), 's[uː]percomputer')
+  assert.equal(render('supercomputer', U_SOUNDS), 's[uː]percomp[juː]ter')
+  assert.equal(render('about', U_SOUNDS), 'about')
+  assert.equal(render('yellow', U_SOUNDS), 'yellow')
+  assert.equal(render('above', U_SOUNDS | SCHWAS), '[ə]b[ʌ]ve')
+  assert.equal(render('cubed', CUT_CUTE | ED), 'c[juː]b[d]')
+  assert.equal(render('music', CUT_CUTE | SZ), 'm[juː][z]ic')
+})
+test('neutral weak forms use ordinary marks only for matching sounds', () => {
+  for (const [word, expected] of Object.entries({
+    a: '[ə]', an: '[ə]n', and: '[ə]nd', are: '[ɚ]', can: 'c[ə]n',
+    for: 'f[ɚ]', has: 'h[ə]s', her: 'h[ɚ]', or: '[ɚ]', than: 'th[ə]n',
+    the: 'th[ə]', them: 'th[ə]m', to: 't[ə]', was: 'w[ə]s',
+  })) {
+    for (const mask of [SCHWAS, VOWELS]) assert.equal(render(word, mask), expected, word)
+    assert.equal(render(word, U_SOUNDS), word, word)
+  }
+  assert.equal(render('The', SCHWAS | TH), '[ð][ə]')
+  assert.equal(render('has', SCHWAS | SZ | SZ_EXCEPTIONS), 'h[ə][z]')
+  assert.equal(render('TO', PULL_POOL), 'TO')
+  assert.equal(render('two', PULL_POOL), 'tw[uː]')
+  assert.equal(render('too', PULL_POOL), 't[uː]')
 })
 test('regular endings follow the dictionary and combine with sound filters', () => {
   for (const [word, expected] of Object.entries({
@@ -140,6 +190,8 @@ test('inclusive choices win', () => {
   assert.equal(normalize(VF | SZ), VF | SZ)
   assert.equal(normalize(ALL | VOWELS), ALL)
   assert.equal(normalize(SCHWAS | SZ | VOWELS), VOWELS | SZ)
+  assert.equal(normalize(U_SOUNDS | TH | VOWELS), VOWELS | TH)
+  assert.equal(normalize(SCHWAS | CUT_CUTE), SCHWAS | CUT_CUTE)
   assert.equal(normalize(SCHWAS | SZ), SCHWAS | SZ)
 })
 
@@ -201,12 +253,40 @@ test('all alignable readings can change a selected letter, sound group or stress
       .map(p => p.ambiguous ? '{'+p.text+'}' : p.sound ? '['+p.text+']' : p.text).join('')
   }
   assert.equal(marked('READ', VOWELS), 'R{EA}D')
+  assert.equal(marked('Good', PULL_POOL), 'G[ʊ]d')
+  assert.equal(marked('good', CUT_CUTE), '')
+  assert.equal(marked('just', CUT_CUTE | SZ), 'j[ʌ][s]t')
+  assert.equal(marked('today', U_SOUNDS), '')
+  assert.equal(marked('today', U_SOUNDS | SCHWAS), 't[ə]day')
+  assert.equal(marked('tissue', PULL_POOL), 'tiss[uː]')
+  assert.equal(marked('tissue', CUT_CUTE), '')
+  assert.equal(marked('service', VOWELS), 's[ɝ]v[ɪ]ce')
+  assert.equal(marked('transfer', VOWELS), 'tr{a}nsf{er}')
+  assert.equal(marked('good', PULL_POOL, {good:['ɡʊd','ɡəd']}), 'g{oo}d')
+  for (const [word, expected] of Object.entries({
+    New: 'N[uː]', news: 'n[uː]s', due: 'd[uː]', duty: 'd[uː]ty',
+    tube: 't[uː]b', revenues: 'reven[uː]s',
+  })) {
+    assert.equal(marked(word, U_SOUNDS), expected, word)
+    assert.equal(marked(word, PULL_POOL), expected, word)
+    assert.equal(marked(word, CUT_CUTE), '', word)
+  }
+  assert.equal(marked('news', U_SOUNDS | SZ), 'n[uː][z]')
+  assert.equal(marked('new', U_SOUNDS, {new:['njuː','nuː','nʊ']}), 'n{ew}')
+  for (const mask of [CUT_CUTE, PULL_POOL, U_SOUNDS]) {
+    assert.equal(marked('knew', mask), 'kn{ew}')
+    assert.equal(marked('putting', mask), 'p{u}tting')
+    assert.equal(marked('tuna', mask), 't{u}na')
+  }
+  assert.equal(marked('use', CUT_CUTE | SZ), '[juː]{s}')
   assert.equal(marked('either', VOWELS), '{ei}th[ɚ]')
   assert.equal(marked('either', TH), 'ei[ð]er')
   assert.equal(marked('with', TH), 'wi{th}')
   assert.equal(marked('clothes', TH), 'clo{th}es')
   assert.equal(marked('with', VOWELS), 'w[ɪ]th')
-  assert.equal(marked('can', SCHWAS), 'c{a}n')
+  assert.equal(marked('can', SCHWAS), 'c[ə]n')
+  assert.equal(marked('that', SCHWAS), 'th{a}t')
+  assert.equal(marked('into', PULL_POOL), 'int{o}')
   assert.equal(marked('needed', ED | VOWELS), 'n[iː]d{ed}')
   assert.equal(marked('learned', ED), 'learn{ed}')
   assert.equal(marked('asked', ED), 'ask[t]')
@@ -232,7 +312,7 @@ test('scan every dictionary variant without consulting the card list', () => {
   for (const [word, variants] of Object.entries(index)) {
     if (variants.length < 2) continue
     count++
-    const parts = [VOWELS, SCHWAS, SZ, VF, TH, ED].flatMap(mask =>
+    const parts = [VOWELS, SCHWAS, SZ, VF, TH, ED, CUT_CUTE, PULL_POOL, U_SOUNDS].flatMap(mask =>
       focusParts(word, variants[0], mask, index))
     if (!parts.length) withoutMatches++
     const ambiguous = parts.filter(p => p.ambiguous)
@@ -243,5 +323,6 @@ test('scan every dictionary variant without consulting the card list', () => {
   }
   assert.equal(count, 8437)
   console.log({ ambiguousSpellings: count, marked, withoutMatches })
-  assert.ok(marked >= 6530, 'check for lost coverage in one or more filters')
+  // 14 weak forms and 186 of the 193 practice pairs previously had ambiguity cues.
+  assert.equal(marked, 6590 - 14 - 186)
 })

@@ -836,18 +836,26 @@ test('ambiguous S/Z marks show grammatical examples offline and restore by word'
   assert.equal(await letter.innerText(), 's')
   const appearance = mark => mark.evaluate(el => {
     const css = getComputedStyle(el)
-    return [css.color, css.backgroundColor, css.textDecorationLine, css.borderRadius]
+    return {
+      ink: css.color, fill: css.backgroundColor, radius: css.borderRadius,
+      font: css.fontFamily, weight: css.fontWeight, line: css.textDecorationLine,
+      style: css.textDecorationStyle,
+    }
   })
   const ordinary = page.locator('p').first().getByText('z', {exact:true}).last()
-  assert.deepEqual(await appearance(letter), ['rgb(255, 255, 255)', 'rgb(163, 59, 0)', 'underline', '0px'])
-  const [ink, fill, line, radius] = await appearance(ordinary)
-  assert.deepEqual([ink, fill, line], ['rgb(8, 44, 85)', 'rgb(168, 217, 255)', 'none'])
-  assert.notEqual(radius, '0px')
+  const normal = await appearance(ordinary)
+  assert.deepEqual([normal.ink, normal.fill, normal.line], ['rgb(8, 44, 85)', 'rgb(168, 217, 255)', 'none'])
+  assert.notEqual(normal.radius, '0px')
+  assert.deepEqual(await appearance(letter), { ...normal, line: 'underline', style: 'solid' })
+  const word = page.locator('em > span > span')
+  assert.equal(await word.evaluate(el => getComputedStyle(el).textDecorationLine), 'none')
   await letter.hover()
   const card = page.locator('[popover]')
   for (const text of ['Verb','/juːz/','use a tool','Noun','/juːs/','a good use']) {
     await card.getByText(text, {exact:true}).waitFor()
   }
+  assert.equal(await word.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(220, 238, 255)')
+  assert.deepEqual(await appearance(letter), { ...normal, line: 'underline', style: 'solid' })
   if (process.env.FOCUS_PREVIEW)
     await page.screenshot({path:process.env.FOCUS_PREVIEW,clip:{x:30,y:45,width:480,height:310}})
   await page.locator('b').hover()
@@ -862,13 +870,17 @@ test('ambiguous S/Z marks show grammatical examples offline and restore by word'
   await page.getByRole('button', {name:'Add Full IPA'}).click()
   await page.getByText('juːs', {exact:true}).first().waitFor()
   assert.equal(await letter.count(),0)
+  assert.deepEqual(await word.evaluate(el => {
+    const css = getComputedStyle(el)
+    return [css.textDecorationStyle, css.textDecorationThickness]
+  }), ['dotted', '1px'])
   await page.locator('em').hover()
   await card.getByText('use a tool').waitFor()
   await popup.locator('#remove').click()
   await page.waitForFunction(html=>document.body.innerHTML===html, original)
 })
 
-test('dictionary-wide cues and reviewed cards work offline with and without explanations', async t => {
+async function offlineFocusFixture(t, body) {
   const dir = process.cwd() + '/dist'
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium', headless: true,
@@ -882,8 +894,7 @@ test('dictionary-wide cues and reviewed cards work offline with and without expl
     contentType: 'text/html',
     body: `<!doctype html><meta charset=utf-8>
       <style>body{margin:220px 64px 0;font:28px/1.6 Georgia;color:#142c34;background:#fafaf8}</style>
-      <p>I <em>read</em> <b>with</b> <i>either</i> teacher.</p>
-      <p>A <u>vase</u>, an <strong>associate</strong> and a <small>record</small>.</p>`,
+      ${body}`,
   }))
   await page.goto('https://example.org/')
   await activateToolbar(page, worker)
@@ -891,6 +902,178 @@ test('dictionary-wide cues and reviewed cards work offline with and without expl
   const popup = await context.newPage()
   await popup.goto(await worker.evaluate(() => chrome.action.getPopup({})))
   await page.bringToFront()
+  return { page, popup }
+}
+
+test('U sounds shares both pairs and partial choices between menus offline', async t => {
+  const { page, popup } = await offlineFocusFixture(t,
+    '<p>Cut, <em>cute</em>. Pull, pool! <b>New</b> about.</p>')
+  await popup.setViewportSize({ width: 332, height: 578 })
+  const original = await page.locator('body').innerHTML()
+  const button = (target, name) => target.getByRole('button', { name, exact: true })
+  const box = (target, name) => target.getByRole('checkbox', { name, exact: true })
+  const select = async () => {
+    await page.locator('p').evaluate(el => getSelection().selectAllChildren(el))
+    await button(page, 'Hear').waitFor()
+  }
+  const restore = async () => {
+    await popup.locator('#remove').click()
+    await page.waitForFunction(html => document.body.innerHTML === html, original)
+  }
+  const pairs = ['Cut / Cute', 'Pull / Pool']
+  await button(popup, 'Sound Focus').click()
+  for (const mode of ['Full IPA', 'Vowels']) {
+    await box(popup, mode).check()
+    for (const name of ['U sounds', ...pairs]) {
+      assert.ok(await box(popup, name).isDisabled())
+      assert.ok(await box(popup, name).isChecked())
+    }
+    await box(popup, mode).uncheck()
+  }
+  await box(popup, 'U sounds').check()
+  for (const name of pairs) assert.ok(await box(popup, name).isChecked())
+  await box(popup, 'U sounds').uncheck()
+  assert.ok(await button(popup, 'Apply').isDisabled())
+  await box(popup, 'Pull / Pool').check()
+  await button(popup, 'Apply').click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  assert.equal(await popup.locator('#mode').innerText(), 'Pull / Pool')
+  assert.equal(await page.locator('p').innerText(), 'Cut, cute. Pʊll, puːl! Nuː about.')
+  const vowel = page.locator('b').getByText('uː', { exact: true })
+  assert.deepEqual(await vowel.evaluate(el => [
+    getComputedStyle(el).backgroundColor, getComputedStyle(el.parentElement).textDecorationStyle,
+  ]), ['rgb(168, 217, 255)', 'dotted'])
+  await vowel.hover()
+  await page.locator('[popover]').getByText('Practice /nuː/').waitFor()
+  await page.locator('[popover]').getByText('Also listed /njuː/').waitFor()
+  await page.mouse.move(5, 5)
+  await restore()
+
+  await select()
+  await button(page, 'Add Pull / Pool').waitFor()
+  await button(page, 'Sound Focus').click()
+  assert.ok(await box(page, 'U sounds').evaluate(el => el.indeterminate))
+  assert.ok(await box(page, 'Pull / Pool').isChecked())
+  await box(page, 'Cut / Cute').check()
+  assert.ok(await box(page, 'U sounds').isChecked())
+  await box(page, 'Pull / Pool').uncheck()
+  await button(page, 'Apply').click()
+  await page.locator('em').getByText('juː', { exact: true }).waitFor()
+  assert.equal(await page.locator('p').innerText(), 'Cʌt, cjuːt. Pull, pool! New about.')
+  assert.equal(await page.locator('b span').count(), 0)
+  await restore()
+
+  await button(popup, 'Sound Focus').click()
+  assert.ok(await box(popup, 'Cut / Cute').isChecked())
+  assert.ok(!await box(popup, 'Pull / Pool').isChecked())
+  await box(popup, 'U sounds').click()
+  await button(popup, 'Apply').click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  assert.equal(await popup.locator('#mode').innerText(), 'U sounds')
+  assert.equal(await page.locator('p').innerText(), 'Cʌt, cjuːt. Pʊll, puːl! Nuː about.')
+  await restore()
+  await select()
+  await button(page, 'Add U sounds').waitFor()
+})
+
+test('reviewed weak forms retain dotted underlines and every reading offline', async t => {
+  const { page, popup } = await offlineFocusFixture(t,
+    '<p>I <i>can</i> go <em>to</em> <b>the</b> pool <u>for</u> a swim.</p>')
+  const original = await page.locator('body').innerHTML()
+  const apply = async (mode, previous) => {
+    await popup.getByRole('button', { name: 'Sound Focus' }).click()
+    await popup.getByLabel(previous, { exact: true }).uncheck()
+    await popup.getByLabel(mode, { exact: true }).check()
+    await popup.getByRole('button', { name: 'Apply' }).click()
+    await popup.getByText('IPA applied to this page.').waitFor()
+  }
+  const dotted = async tag => {
+    const word = page.locator(tag + ' > span > span')
+    assert.deepEqual(await word.evaluate(el => {
+      const css = getComputedStyle(el)
+      return [css.textDecorationLine, css.textDecorationStyle]
+    }), ['underline', 'dotted'])
+  }
+  const hover = async (tag, texts) => {
+    await page.locator(tag).hover()
+    for (const text of texts)
+      await page.locator('[popover]').getByText(text).waitFor()
+    await page.mouse.move(5, 5)
+    await page.locator('[popover]').waitFor({ state: 'hidden' })
+  }
+  await apply('U sounds', 'Full IPA')
+  assert.equal(await page.locator('p').innerText(), 'I can go to the puːl for a swim.')
+  assert.equal(await page.locator('p span span span').count(), 1)
+  await apply('Schwas', 'U sounds')
+  assert.equal(await page.locator('p').innerText(), 'I cən go tə thə pool fɚ ə swim.')
+  for (const tag of ['i', 'em', 'b', 'u']) {
+    await dotted(tag)
+    const mark = page.locator(tag + ' span span span')
+    assert.equal(await mark.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(168, 217, 255)')
+  }
+  const to = ['Weak', '/tə/', 'go to the pool', 'Strong', '/tuː/', 'Also listed /tɪ/']
+  await hover('em', to)
+  await hover('b', ['/ðə/', '/ði/', 'Also listed /ðʌ/'])
+  await hover('u', ['/fɚ/', '/fɔr/', 'Also listed /frɚ/'])
+  await page.locator('i').evaluate(el => getSelection().selectAllChildren(el))
+  await page.getByRole('button', { name: 'Add Full IPA' }).click()
+  await page.locator('i').getByText('kən', { exact: true }).waitFor()
+  await dotted('i')
+  await hover('i', ['Weak', '/kən/', 'Strong', '/kæn/'])
+  await apply('Full IPA', 'Schwas')
+  assert.equal(await page.locator('p').innerText(), 'aɪ kən ɡoʊ tə ðə puːl fɚ ə swɪm.')
+  await dotted('em')
+  await hover('em', to)
+  await popup.locator('#remove').click()
+  await page.waitForFunction(html => document.body.innerHTML === html, original)
+})
+
+test('practice readings and comparisons retain all alternatives offline', async t => {
+  const { page, popup } = await offlineFocusFixture(t,
+    '<p><em>Good</em> <b>tissue</b>, today. <i>New</i> <strong>transfer</strong>! <u>Boogie</u>.</p>')
+  const original = await page.locator('body').innerHTML()
+  const hover = async (tag, texts) => {
+    await page.locator(tag).hover()
+    for (const text of texts) await page.locator('[popover]').getByText(text).waitFor()
+    await page.mouse.move(5, 5)
+    await page.locator('[popover]').waitFor({ state: 'hidden' })
+  }
+  await popup.getByRole('button', { name: 'Sound Focus' }).click()
+  await popup.getByLabel('Full IPA').uncheck()
+  await popup.getByLabel('U sounds', { exact: true }).check()
+  await popup.getByRole('button', { name: 'Apply' }).click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  assert.equal(await page.locator('p').innerText(), 'Gʊd tissuː, today. Nuː transfer! Boogie.')
+  assert.deepEqual(await page.locator('u').getByText('oo', { exact: true }).evaluate(el => {
+    const css = getComputedStyle(el)
+    return [css.backgroundColor, css.textDecorationLine, css.textDecorationStyle]
+  }), ['rgb(168, 217, 255)', 'underline', 'solid'])
+  assert.deepEqual(await page.locator('em > span > span').evaluate(el => [
+    getComputedStyle(el).textDecorationStyle, getComputedStyle(el.firstElementChild).backgroundColor,
+  ]), ['dotted', 'rgb(168, 217, 255)'])
+  await hover('em', ['Practice /ɡʊd/', 'Also listed /ɡɪd/'])
+  await hover('i', ['Practice /nuː/', 'Also listed /njuː/'])
+  await hover('u', ['Compare /ʊ/ as in pull with /uː/ as in pool.'])
+  await page.locator('b').evaluate(el => getSelection().selectAllChildren(el))
+  await page.getByRole('button', { name: 'Add Full IPA' }).click()
+  await page.locator('b').getByText('ˈtɪʃuː', { exact: true }).waitFor()
+  await hover('b', ['Practice /ˈtɪʃuː/', 'Also listed /ˈtɪsˌjuː/'])
+  await popup.getByRole('button', { name: 'Sound Focus' }).click()
+  await popup.getByLabel('Full IPA').check()
+  await popup.getByRole('button', { name: 'Apply' }).click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  assert.equal(await page.locator('p').innerText(), 'ɡʊd ˈtɪʃuː, təˈdeɪ. nuː trænsˈfɝ! ˈbuːɡi.')
+  await hover('i', ['Practice /nuː/', 'Also listed /njuː/'])
+  await hover('strong', [/^Noun$/, 'a bank transfer', /^Verb$/, 'transfer the money',
+    'The verb can also start with a stressed syllable.'])
+  await popup.locator('#remove').click()
+  await page.waitForFunction(html => document.body.innerHTML === html, original)
+})
+
+test('dictionary-wide cues and reviewed cards work offline with and without explanations', async t => {
+  const { page, popup } = await offlineFocusFixture(t, `
+      <p>I <em>read</em> <b>with</b> <i>either</i> teacher.</p>
+      <p>A <u>vase</u>, an <strong>associate</strong> and a <small>record</small>.</p>`)
   const original = await page.locator('body').innerHTML()
   await popup.getByRole('button', {name:'Sound Focus'}).click()
   await popup.getByLabel('Full IPA').uncheck()
@@ -901,8 +1084,11 @@ test('dictionary-wide cues and reviewed cards work offline with and without expl
   const card = page.locator('[popover]')
   const mark = (tag, text) => page.locator('p ' + tag).getByText(text, {exact:true})
   for (const [tag, letter] of [['em','ea'],['b','th'],['i','ei'],['u','s']]) {
-    const css = await mark(tag, letter).evaluate(el => getComputedStyle(el).textDecorationLine)
-    assert.equal(css, 'underline', tag)
+    const style = await mark(tag, letter).evaluate(el => {
+      const css = getComputedStyle(el)
+      return [css.backgroundColor, css.textDecorationLine, css.textDecorationStyle]
+    })
+    assert.deepEqual(style, ['rgb(168, 217, 255)', 'underline', 'solid'], tag)
   }
   await mark('em', 'ea').hover()
   for (const text of ['I read it yesterday', 'I read every day', '/rɛd/', '/riːd/'])

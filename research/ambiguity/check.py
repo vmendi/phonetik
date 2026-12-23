@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import re
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -20,6 +21,53 @@ def read(name):
 def check(condition, message):
     if not condition:
         raise SystemExit(message)
+
+
+def yod_pair(variants):
+    """Find an existing /uː/ reading differing only by /j/ after /n t d/."""
+    if len(variants) != 2:
+        return None
+    plain, glide = sorted(variants, key=len)
+    # The IPA converter places stress before the onset. In revenues, nˌjuː
+    # becomes ˌnuː. Preserve the stress level and all other sounds.
+    candidate, count = re.subn(r"([ntd])([ˈˌ]?)juː", r"\2\1uː", glide, count=1)
+    if count and candidate == plain:
+        return [plain, glide]
+    return None
+
+
+def check_pair_reviews(rows, active, show_yod):
+    # Reconstruct the original screen from immutable evidence, independently
+    # of today's cards and approvals. This check never chooses a pronunciation.
+    pairs = {}
+    for w, row in rows.items():
+        ipa = row["Existing IPA"].split(" · ")
+        matches = row["Matches by reading (raw POS candidates)"].split(" | ")
+        if row["Match stage"] != "one reading matched" or len(ipa) != 2:
+            continue
+        us = [i for i, match in enumerate(matches) if "  US " in match]
+        if len(matches) == 2 and len(us) == 1 and matches[1-us[0]].endswith("  unmatched"):
+            pairs[w] = [ipa[us[0]], ipa[1-us[0]]]
+    check(len(pairs) == 613, "Study pair screen changed")
+    practice = json.loads((EXTENSION / "src/practice.json").read_text(encoding="utf-8"))
+    contrasts = json.loads((EXTENSION / "src/contrasts.json").read_text(encoding="utf-8"))
+    notes = [w for words in contrasts.values() for w in words]
+    check(len(set(notes)) == len(notes), "Duplicate contrast note")
+    check(active.isdisjoint(notes) and active.isdisjoint(practice) and set(notes).isdisjoint(practice),
+          "Overlapping pronunciation reviews")
+    for w, pair in practice.items():
+        check(pair == pairs.get(w), f"Check practice IPA and US evidence for {w}")
+    if show_yod:
+        for w, row in rows.items():
+            match = yod_pair(row["Existing IPA"].split(" · "))
+            if match:
+                status = "practice" if practice.get(w) == match else "compare"
+                evidence = "single US match" if pairs.get(w) == match else "outside screen"
+                print(w, *match, evidence, status, sep="\t")
+    active.update(practice)
+    active.update(notes)
+    check(pairs.keys() <= active, f"Missing pair reviews: {sorted(pairs.keys() - active)}")
+    print(f"{len(pairs)} pairs covered, {len(practice)} practice readings, {len(notes)} contrast notes.")
 
 
 def verify_frequency(rows, excluded):
@@ -43,6 +91,7 @@ def verify_frequency(rows, excluded):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frequency", action="store_true", help="Recompute with wordfreq and the built dictionary")
+    parser.add_argument("--yod", action="store_true", help="Show optional /j/ before /uː/ after /n t d/")
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--tier", choices=sorted(TIERS), help="Filter the pending list by evidence")
     args = parser.parse_args()
@@ -72,10 +121,12 @@ def main():
     active = set(json.loads((EXTENSION / "src/readings.json").read_text(encoding="utf-8")))
     explanations = json.loads((EXTENSION / "src/explanations.json").read_text(encoding="utf-8"))
     check(active.isdisjoint(explanations), "Explanation would override an existing card")
-    for w in explanations.keys() & rows.keys():
-        check(decisions.get(w) in {"approved", "published"}, f"Review required for {w}")
+    original = active.copy()
     active.update(explanations)
-    print(f"{len(active)} cards in source, {len(active.intersection(rows))} in the study.")
+    check_pair_reviews(rows, active, args.yod)
+    for w in (active - original) & rows.keys():
+        check(decisions.get(w) in {"approved", "published"}, f"Review required for {w}")
+    print(f"{len(active)} spellings with hover guidance, {len(active.intersection(rows))} in the study.")
     pending = [w for w in rows if decisions.get(w, "reopen") == "reopen"]
     print(f"{len(rows)} eligible, {len(pending)} pending. Decisions:", dict(Counter(decisions.values())))
     print("Pending by evidence:", dict(Counter(rows[w]["Evidence tier"] for w in pending)))

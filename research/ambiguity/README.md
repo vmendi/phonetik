@@ -11,6 +11,7 @@ Run from the repository root with Python 3. The default command lists pending wo
 ```sh
 python3 research/ambiguity/check.py
 python3 research/ambiguity/check.py --tier Unreviewed --limit 10
+python3 research/ambiguity/check.py --yod --limit 0
 ```
 
 Append decisions to [reviews.csv](reviews.csv) by exact spelling. Include an ISO date, decision, public source or issue URL, reason and, for publication, the card commit. The last row wins. Use `approved`, `deferred`, `rejected` or `published` to take a word out of the queue and `reopen` to return it. Keep original evidence intact. Track words outside the list in issues.
@@ -21,7 +22,31 @@ Check [current cards](../../extension/READINGS.md) before editing. The study’s
 
 The 1.1.0 local build includes the 269 supported candidates. Six were already curated. The review used the study’s matched readings and part-of-speech evidence, checked examples against the bundled IPA and consulted extra sources for disputed mappings such as *putting*. The original study rows remain unchanged. The 203 variation notes describe a sound difference in an example without asserting a universal grammar or regional rule. Decisions record an AI-assisted editorial review. Independent corrections are welcome.
 
-The remaining 2,102 entries include all 1,529 unclassified spellings. Keep them out of the explanation file until reviewed. Earlier curated cards such as *uses* remain available even when the study draft is pending.
+Local 1.1.2 added [weak forms](../../extension/READINGS.md#weak-forms) for 11 existing cards and three entries originally on hold (*to*, *the*, *for*). The extra dictionary reading for each of those three remains unclassified on hover. This brought the review log to 272 approved spellings.
+
+Local 1.1.3 covers 613 more spellings, bringing the total to 885 approvals and 1,486 pending. The pending group includes 1,175 Unreviewed, 237 AI drafts, 65 Hold and nine Partial support. Earlier curated cards such as *uses* remain available even when the study draft is pending.
+
+## Reviewing the 613 pairs
+
+The screen covers all sounds. Each spelling has two existing IPA strings, one US-tagged match and one unmatched reading in the original study. The check reconstructs this set from [words.csv](words.csv) and verifies coverage against the extension and review log. A missing match cannot tell us how often a reading occurs or why a speaker uses it.
+
+| Approved treatment | Spellings | What the decision covers |
+| --- | ---: | --- |
+| [Practice](../../extension/src/practice.json) | 193 | One supported target for reading aloud. The other reading remains on hover. |
+| [Examples](../../extension/src/explanations.json) | 16 | A role or meaning supported by additional evidence. Some readings fit multiple roles. |
+| [Sound comparison](../../extension/src/contrasts.json) | 404 | The difference between the packaged strings. No inference that both work in the same context. |
+
+This was an AI-assisted editorial review. We grouped pairs by changes in CMU phones and stress and cross-checked them with Grady Ward’s public-domain [Moby Pronunciator II](https://www.gutenberg.org/cache/epub/3205/pg3205.html). The [main list](https://www.gutenberg.org/files/3205/files/mpron.txt) had 464 exact spellings. The SHA-256 of the input was `55580c3b258873723fed33497fe3a438b26167370bbe016431b3fc65fea67f2d`. We excluded its separate CMU file. We compared approximate phone sequences and primary stress, ignoring vowel length and secondary stress. Moby’s vowel notation can collapse distinctions such as /ə/ and /ʌ/. A related headword supports only a shared feature, such as the vowel of *return* in *returning*. Moby and Cambridge are research references. Their dictionaries are not bundled.
+
+Practice choices require support for the relevant contrast from another reference or the related headword. We kept comparisons for changes in grammatical role, contrasting endings such as *needed*, competing evidence and uncertain cases. The [*cot* and *caught* distinction](https://acoustics.org/pressroom/httpdocs/158th/esposito.htm) and [unstressed vowel variation](https://web.mit.edu/flemming/www/paper/rosasroses.pdf) illustrate why speakers can differ. The log records the scope of each approval. For comparison-only decisions, stronger claims about usage remain open to evidence.
+
+Of 521 spellings in this group that initially signaled ambiguity in at least one filter, 335 still do. Of 40 originally flagged in U sounds, 13 now have ordinary blue highlights, 13 have no matching practice sound and 14 retain the ambiguity cue. Version 1.1.5 shows that cue as a solid underline on blue. These counts depend on the selected filters and successful alignment.
+
+### Optional /j/ before /uː/
+
+The offline `--yod` screen finds 11 spellings with exactly two readings differing only by /j/ after /n/, /t/ or /d/ before /uː/. It preserves stress, including a shift of the printed syllable boundary from /nˌjuː/ to /ˌnuː/ in *revenues*. It reports the evidence and current treatment without changing any files.
+
+Six pairs fall within the 613. The US study match and [additional evidence](../../extension/READINGS.md#practice-readings) support practice without /j/ in *new*, *news*, *due*, *duty*, *tube* and *revenues*. Their revised decisions appear at the end of the review log. The other five have evidence for both readings and retain comparisons. A word such as *cute* with only /kjuːt/ never qualifies.
 
 ## Evidence at consolidation
 

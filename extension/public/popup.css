@@ -224,11 +224,11 @@ footer {
 .focus {
   position: absolute;
   top: 74px;
-  max-height: calc(100vh - 164px);
+  max-height: calc(100vh - 148px);
   overflow-y: auto;
   width: 100%;
   z-index: 1;
-  padding: 14px;
+  padding: 10px 14px;
   background: #112f39;
   color: white;
   border-radius: 12px;
@@ -242,7 +242,7 @@ footer {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 9px 5px;
+  padding: 4px 5px;
   cursor: pointer;
   border-radius: 6px;
 }

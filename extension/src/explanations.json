@@ -1,6 +1,6 @@
 {
   "a": {"rows":[
-    {"role":"Light","ipa":["ə"],"example":"a glass of water"},
+    {"role":"Weak","ipa":["ə"],"example":"a glass of water"},
     {"role":"Strong","ipa":["eɪ"],"example":"I asked for A ticket, just one"}
   ]},
   "accept": {"example":"accept the offer","note":"The first vowel can be /æ/ or a lighter /ə/."},
@@ -19,20 +19,28 @@
     {"role":"Age","ipa":["eɪdʒd"],"example":"a child aged ten"},
     {"role":"Elderly","ipa":["ˈeɪdʒɪd"],"example":"an aged relative"}
   ]},
+  "allies": {"rows":[
+    {"role":"Noun","ipa":["ˈælaɪz"],"example":"our closest allies"},
+    {"role":"Verb","ipa":["əˈlaɪz"],"example":"she allies herself with them"}
+  ]},
   "always": {"example":"always on time","note":"The last syllable can have a full /eɪ/ or a lighter /i/."},
   "an": {"rows":[
-    {"role":"Strong","ipa":["æn"],"example":"AN apple, just one"},
-    {"role":"Light","ipa":["ən"],"example":"an apple a day"}
+    {"role":"Weak","ipa":["ən"],"example":"an apple a day"},
+    {"role":"Strong","ipa":["æn"],"example":"AN apple, just one"}
   ]},
   "ancient": {"example":"an ancient city","note":"Listen for /tʃ/ as in “chew” or /ʃ/ as in “shoe.”"},
   "and": {"rows":[
-    {"role":"Light","ipa":["ənd"],"example":"tea and toast"},
+    {"role":"Weak","ipa":["ənd"],"example":"tea and toast"},
     {"role":"Strong","ipa":["ænd"],"example":"both you AND me"}
   ]},
   "anywhere": {"example":"anywhere nearby","note":"Some speakers pronounce wh with a breath of /h/ before /w/."},
+  "appropriate": {"rows":[
+    {"role":"Verb","ipa":["əˈproʊpriˌeɪt"],"example":"appropriate the funds"},
+    {"role":"Adjective","ipa":["əˈproʊpriət"],"example":"an appropriate answer"}
+  ]},
   "are": {"rows":[
-    {"role":"Strong","ipa":["ɑr"],"example":"yes, we ARE"},
-    {"role":"Light","ipa":["ɚ"],"example":"we are ready"}
+    {"role":"Weak","ipa":["ɚ"],"example":"we are ready"},
+    {"role":"Strong","ipa":["ɑr"],"example":"yes, we ARE"}
   ]},
   "aren't": {"example":"we aren’t ready","note":"Listen for an extra /ə/ or a single syllable ending in /rnt/."},
   "article": {"example":"a short article","note":"Listen for /ə/ or /ɪ/ after the t."},
@@ -43,6 +51,10 @@
   ],"note":"The ending changes with the role. The c can sound like /s/ or /ʃ/ in either."},
   "associated": {"example":"associated with risk","note":"The c can sound like /s/ or /ʃ/."},
   "association": {"example":"a neighborhood association","note":"The c can sound like /s/ or /ʃ/."},
+  "attribute": {"rows":[
+    {"role":"Verb","ipa":["əˈtrɪˌbjuːt"],"example":"attribute it to luck"},
+    {"role":"Noun","ipa":["ˈætrəˌbjuːt"],"example":"a useful attribute"}
+  ]},
   "audience": {"example":"a large audience","note":"Listen for /ɑ/ or /ɔ/ at the start."},
   "awesome": {"example":"an awesome view","note":"Listen for /ɑ/ or /ɔ/ at the start."},
   "awful": {"example":"an awful smell","note":"Listen for /ɑ/ or /ɔ/ at the start."},
@@ -55,6 +67,10 @@
     {"role":"Reduced","ipa":["bɪkəz"],"example":"I left because I was tired"}
   ],"note":"The last syllable can lose stress and reduce to /kəz/."},
   "before": {"example":"before dawn","note":"The first vowel can be /ɪ/ or a more prominent /iː/."},
+  "beloved": {"rows":[
+    {"role":"Adjective","ipa":["bɪˈlʌvd","bɪˈlʌvəd"],"example":"a beloved teacher"},
+    {"role":"Noun","ipa":["bɪˈlʌvəd"],"example":"my beloved"}
+  ],"note":"The adjective has two possible endings."},
   "besides": {"example":"besides the cost","note":"The first vowel can be /ɪ/ or a more prominent /iː/."},
   "between": {"example":"between friends","note":"Listen for /ɪ/ or /i/ in the first syllable."},
   "boss": {"example":"my new boss","note":"Listen for /ɑ/ or /ɔ/ before the s."},
@@ -68,8 +84,8 @@
   "calm": {"example":"stay calm","note":"Some speakers pronounce the l. Others go straight from /ɑ/ to /m/."},
   "camera": {"example":"a new camera","note":"The middle vowel can drop out, bringing /m/ and /r/ together."},
   "can": {"rows":[
-    {"role":"Strong","ipa":["kæn"],"example":"yes, I CAN"},
-    {"role":"Light","ipa":["kən"],"example":"I can swim"}
+    {"role":"Weak","ipa":["kən"],"example":"I can swim"},
+    {"role":"Strong","ipa":["kæn"],"example":"yes, I CAN"}
   ]},
   "cannot": {"example":"I cannot stay","note":"Stress can move from CAN to NOT. Listen for the lighter /kə/ in the second form."},
   "carried": {"example":"carried a box","note":"Listen for /æ/ or /ɛ/ before the r."},
@@ -83,14 +99,26 @@
   "climate": {"example":"a dry climate","note":"Listen for /ə/ or /ɪ/ in the last syllable."},
   "clothes": {"example":"warm clothes","note":"The th sound can drop out before /z/. The shorter form sounds like “close” in “close the door.”"},
   "coffee": {"example":"a cup of coffee","note":"Speakers vary between /ɑ/ and /ɔ/ in the first syllable."},
+  "complex": {"rows":[
+    {"role":"Noun","ipa":["ˈkɑmplɛks"],"example":"an apartment complex"},
+    {"role":"Adjective","ipa":["kəmˈplɛks","ˈkɑmplɛks"],"example":"a complex problem"}
+  ],"note":"The adjective can stress either syllable."},
   "conference": {"example":"a conference call","note":"The middle vowel can drop out, bringing /f/ and /r/ together."},
   "conflict": {"rows":[
     {"role":"Noun","ipa":["ˈkɑnflɪkt"],"example":"a scheduling conflict"},
     {"role":"Verb","ipa":["ˈkɑnflɪkt","kənˈflɪkt"],"example":"our plans conflict"}
   ]},
+  "construct": {"rows":[
+    {"role":"Verb","ipa":["kənˈstrʌkt"],"example":"construct a bridge"},
+    {"role":"Noun","ipa":["ˈkɑnstrəkt"],"example":"a social construct"}
+  ]},
   "content": {"rows":[
     {"role":"Material","ipa":["ˈkɑntɛnt"],"example":"the content of a book"},
     {"role":"Satisfied","ipa":["kənˈtɛnt"],"example":"I feel content"}
+  ]},
+  "contents": {"rows":[
+    {"role":"Noun","ipa":["ˈkɑntɛnts"],"example":"the contents of the box"},
+    {"role":"Verb","ipa":["kənˈtɛnts"],"example":"he contents himself with tea"}
   ]},
   "contest": {"rows":[
     {"role":"Noun","ipa":["ˈkɑntɛst"],"example":"win a contest"},
@@ -104,10 +132,22 @@
     {"role":"Plural","ipa":["ˈkɑnˌtrækts"],"example":"two contracts"},
     {"role":"Verb","ipa":["kənˈtrækts"],"example":"metal contracts as it cools"}
   ]},
+  "contrary": {"rows":[
+    {"role":"Opposite","ipa":["ˈkɑntrɛri"],"example":"evidence to the contrary"},
+    {"role":"Stubborn","ipa":["kənˈtrɛri"],"example":"a contrary child"}
+  ]},
   "contrast": {"rows":[
     {"role":"Noun","ipa":["ˈkɑntræst"],"example":"a sharp contrast"},
     {"role":"Verb","ipa":["ˈkɑntræst","kənˈtræst"],"example":"contrast the colors"}
   ],"note":"Stress can vary in the verb."},
+  "converse": {"rows":[
+    {"role":"Verb","ipa":["kənˈvɝs"],"example":"converse with a friend"},
+    {"role":"Noun","ipa":["ˈkɑnvɚs"],"example":"the converse is true"}
+  ]},
+  "coordinate": {"rows":[
+    {"role":"Verb","ipa":["koʊˈɔrdəˌneɪt"],"example":"coordinate the event"},
+    {"role":"Noun","ipa":["koʊˈɔrdənət"],"example":"the missing coordinate"}
+  ]},
   "corporate": {"example":"a corporate office","note":"The middle vowel can drop out, bringing /p/ and /r/ together."},
   "corps": {"rows":[
     {"role":"Singular","ipa":["kɔr"],"example":"one army corps"},
@@ -125,6 +165,10 @@
   "desperate": {"example":"a desperate attempt","note":"The vowel between /p/ and /r/ can drop out."},
   "detail": {"example":"a small detail","note":"As a noun, this can have first- or second-syllable stress."},
   "details": {"example":"check the details","note":"Main stress can fall on the first or second syllable."},
+  "dictate": {"rows":[
+    {"role":"Noun","ipa":["ˈdɪkˌteɪt"],"example":"a dictate of conscience"},
+    {"role":"Verb","ipa":["dɪkˈteɪt","ˈdɪkˌteɪt"],"example":"dictate the message"}
+  ],"note":"First-syllable stress also works for the verb."},
   "difference": {"example":"a big difference","note":"The middle vowel can drop out, bringing /f/ and /r/ together."},
   "different": {"example":"a different route","note":"The middle vowel can drop out, bringing /f/ and /r/ together."},
   "direct": {"example":"a direct flight","note":"Listen to the first syllable. The main stress stays on RECT."},
@@ -150,6 +194,10 @@
   "enjoying": {"example":"enjoying the view","note":"The first vowel can be /ɛ/ or /ɪ/. Stress stays on JOY."},
   "entertainment": {"example":"live entertainment","note":"The first t can drop out after the n."},
   "era": {"example":"a new era","note":"Listen for /ɛ/ or /ɪ/ before the r."},
+  "escort": {"rows":[
+    {"role":"Noun","ipa":["ˈɛskɔrt"],"example":"a police escort"},
+    {"role":"Verb","ipa":["ɛˈskɔrt"],"example":"escort the guests"}
+  ]},
   "especially": {"example":"especially useful","note":"Listen for an optional /ə/ between /ʃ/ and /l/."},
   "essay": {"rows":[
     {"role":"Noun","ipa":["ˈɛˌseɪ"],"example":"a short essay"},
@@ -165,12 +213,20 @@
   ]},
   "every": {"example":"every day","note":"The middle vowel can drop out, leaving two syllables."},
   "everywhere": {"example":"look everywhere","note":"Some speakers pronounce wh with a breath of /h/ before /w/."},
+  "excerpt": {"rows":[
+    {"role":"Verb","ipa":["ɛkˈsɝpt"],"example":"excerpt a chapter"},
+    {"role":"Noun","ipa":["ˈɛksɚpt"],"example":"a short excerpt"}
+  ]},
   "existence": {"example":"proof of existence","note":"Listen for /ɛ/ or /ɪ/ in the first syllable."},
   "fall": {"example":"a fall day","note":"Listen for /ɔ/ or /ɑ/ before the l."},
   "family": {"example":"a family trip","note":"Listen for three syllables or two. The middle /ə/ can drop out."},
   "festival": {"example":"a music festival","note":"Listen for /ə/ or /ɪ/ after the t."},
   "fifth": {"example":"the fifth floor","note":"The second f can drop out before th."},
   "fire": {"example":"a small fire","note":"The vowel can glide straight into /r/ or pass through /ɚ/."},
+  "for": {"rows":[
+    {"role":"Weak","ipa":["fɚ"],"example":"a seat for two"},
+    {"role":"Strong","ipa":["fɔr"],"example":"What is this FOR?"}
+  ]},
   "forest": {"example":"a pine forest","note":"Listen for /ə/ or /ɪ/ after the r."},
   "fortune": {"example":"a small fortune","note":"Listen for /ə/ or /uː/ after the /tʃ/ sound."},
   "friendly": {"example":"a friendly smile","note":"The d can drop out between /n/ and /l/."},
@@ -188,13 +244,13 @@
   "handling": {"example":"handling a complaint","note":"Listen for an optional /ə/ between /d/ and /l/."},
   "hands": {"example":"wash your hands","note":"The d can drop out between /n/ and /z/."},
   "has": {"rows":[
-    {"role":"Strong","ipa":["hæz"],"example":"yes, she HAS"},
-    {"role":"Light","ipa":["həz"],"example":"she has gone home"}
+    {"role":"Weak","ipa":["həz"],"example":"she has gone home"},
+    {"role":"Strong","ipa":["hæz"],"example":"yes, she HAS"}
   ]},
   "headquarters": {"example":"company headquarters","note":"The qu can sound like /kw/ or simply /k/."},
   "her": {"rows":[
-    {"role":"Strong","ipa":["hɝ"],"example":"I meant HER"},
-    {"role":"Light","ipa":["hɚ"],"example":"I saw her today"}
+    {"role":"Weak","ipa":["hɚ"],"example":"I saw her today"},
+    {"role":"Strong","ipa":["hɝ"],"example":"I meant HER"}
   ]},
   "hero": {"example":"a local hero","note":"Listen for /ɪ/ or /iː/ before the r."},
   "heroes": {"example":"local heroes","note":"Listen for /ɪ/ or /iː/ before the r."},
@@ -277,8 +333,8 @@
   "officers": {"example":"two officers","note":"Listen for /ə/ or /ɪ/ after the f."},
   "often": {"example":"quite often","note":"With or without a t sound, the meaning stays the same."},
   "or": {"rows":[
-    {"role":"Strong","ipa":["ɔr"],"example":"either this OR that"},
-    {"role":"Light","ipa":["ɚ"],"example":"tea or coffee"}
+    {"role":"Weak","ipa":["ɚ"],"example":"tea or coffee"},
+    {"role":"Strong","ipa":["ɔr"],"example":"either this OR that"}
   ]},
   "originally": {"example":"originally from Texas","note":"Listen for an optional /ə/ between /dʒ/ and /n/."},
   "ourselves": {"example":"we made it ourselves","note":"The first part can sound like “hour” or “are.”"},
@@ -356,6 +412,10 @@
     {"role":"Verb","ipa":["səˈspɛkt"],"example":"I suspect a mistake"},
     {"role":"Noun","ipa":["ˈsʌˌspɛkt"],"example":"the main suspect"}
   ]},
+  "syndicate": {"rows":[
+    {"role":"Noun","ipa":["ˈsɪndɪkət"],"example":"a news syndicate"},
+    {"role":"Verb","ipa":["ˈsɪndəˌkeɪt"],"example":"syndicate the show"}
+  ]},
   "tear": {"rows":[
     {"role":"Rip","ipa":["tɛr"],"example":"tear the paper"},
     {"role":"Drop","ipa":["tɪr"],"example":"a tear in her eye"}
@@ -365,23 +425,35 @@
     {"role":"Drops","ipa":["tɪrz"],"example":"tears of joy"}
   ]},
   "than": {"rows":[
-    {"role":"Strong","ipa":["ðæn"],"example":"I said THAN twice"},
-    {"role":"Light","ipa":["ðən"],"example":"taller than me"}
+    {"role":"Weak","ipa":["ðən"],"example":"taller than me"},
+    {"role":"Strong","ipa":["ðæn"],"example":"I said THAN twice"}
   ]},
   "that": {"rows":[
     {"role":"Pointing","ipa":["ðæt"],"example":"that one over there"},
     {"role":"Linking","ipa":["ðət"],"example":"I think that it fits"}
   ]},
+  "the": {"rows":[
+    {"role":"Weak","ipa":["ðə"],"example":"the pool"},
+    {"role":"Before a vowel","ipa":["ði"],"example":"the ocean"}
+  ]},
   "them": {"rows":[
-    {"role":"Strong","ipa":["ðɛm"],"example":"I chose THEM"},
-    {"role":"Light","ipa":["ðəm"],"example":"give them a call"}
+    {"role":"Weak","ipa":["ðəm"],"example":"give them a call"},
+    {"role":"Strong","ipa":["ðɛm"],"example":"I chose THEM"}
   ]},
   "themselves": {"example":"they did it themselves","note":"The first vowel can be /ɛ/ or a lighter /ə/."},
   "theories": {"example":"competing theories","note":"Listen for a short /ɪ/ or a longer /iː/ followed by /ɚ/."},
   "theory": {"example":"a new theory","note":"Listen for a short /ɪ/ or a longer /iː/ followed by /ɚ/."},
   "thousand": {"example":"a thousand miles","note":"The final d can drop out after the n."},
   "ticket": {"example":"a train ticket","note":"Listen for /ə/ or /ɪ/ in the last syllable."},
+  "to": {"rows":[
+    {"role":"Weak","ipa":["tə"],"example":"go to the pool"},
+    {"role":"Strong","ipa":["tuː"],"example":"Who did you give it TO?"}
+  ]},
   "toward": {"example":"walk toward me","note":"The two syllables can blend into one, without the /w/."},
+  "transfer": {"rows":[
+    {"role":"Noun","ipa":["ˈtrænsfɚ"],"example":"a bank transfer"},
+    {"role":"Verb","ipa":["trænsˈfɝ","ˈtrænsfɚ"],"example":"transfer the money"}
+  ],"note":"The verb can also start with a stressed syllable."},
   "transmission": {"example":"a radio transmission","note":"Listen for /s/ or /z/ before the m."},
   "transport": {"rows":[
     {"role":"Noun","ipa":["ˈtrænspɔrt"],"example":"public transport"},
@@ -394,6 +466,10 @@
     {"role":"Verb","ipa":["əpˈdeɪt"],"example":"update the file"},
     {"role":"Noun","ipa":["ˈʌpˌdeɪt"],"example":"a software update"}
   ]},
+  "upset": {"rows":[
+    {"role":"Noun","ipa":["ˈʌpˌsɛt"],"example":"a surprise upset"},
+    {"role":"Adjective","ipa":["əpˈsɛt"],"example":"she felt upset"}
+  ],"note":"Listen for stress on the first or second syllable."},
   "valuable": {"example":"a valuable lesson","note":"Listen for a lighter /jə/ or a fuller /juː/."},
   "vehicle": {"example":"a parked vehicle","note":"Listen for the optional /h/ between the first two vowels."},
   "vehicles": {"example":"parked vehicles","note":"Listen for the optional /h/ between the first two vowels."},
@@ -408,8 +484,8 @@
   "wants": {"example":"she wants tea","note":"Listen for /ɑ/ or /ɔ/ before the n."},
   "warriors": {"example":"two warriors","note":"Listen for an extra vowel /i/ or a quick y sound /j/ before /ɚ/."},
   "was": {"rows":[
-    {"role":"Strong","ipa":["wɑz"],"example":"yes, I WAS"},
-    {"role":"Light","ipa":["wəz"],"example":"she was there"}
+    {"role":"Weak","ipa":["wəz"],"example":"she was there"},
+    {"role":"Strong","ipa":["wɑz"],"example":"yes, I WAS"}
   ]},
   "watch": {"example":"watch a movie","note":"Speakers vary between /ɑ/ and /ɔ/ before /tʃ/."},
   "we'll": {"rows":[

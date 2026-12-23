@@ -8,6 +8,9 @@ import {
   TH,
   ED,
   SCHWAS,
+  U_SOUNDS,
+  CUT_CUTE,
+  PULL_POOL,
   normalize,
 } from './focus'
 
@@ -46,9 +49,10 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
       }
       const included =
         (flag !== ALL && mask === ALL) ||
-        (flag === SCHWAS && Boolean(mask & VOWELS))
+        (Boolean(flag & (SCHWAS | U_SOUNDS)) && Boolean(mask & VOWELS))
       input.disabled = included
-      input.checked = included || Boolean(mask & flag)
+      input.checked = included || (mask & flag) === flag
+      input.indeterminate = !input.checked && Boolean(mask & flag)
     }
     submit.disabled = !mask
   }
@@ -62,10 +66,14 @@ export function focusMenu(apply: (mask: number) => void, position: () => void) {
     [TH, 'Voiced and unvoiced TH', 'ð · θ'],
     [ED, '-ed endings', 't · d · ɪd / əd'],
     [SCHWAS, 'Schwas', 'ə · ʌ · ɚ'],
+    [U_SOUNDS, 'U sounds', 'ʌ · juː · ʊ · uː'],
+    [CUT_CUTE, 'Cut / Cute', 'ʌ · juː'],
+    [PULL_POOL, 'Pull / Pool', 'ʊ · uː'],
   ] as const) {
     const label = document.createElement('label')
     const parent = parents.get(flag)
-    if (parent) label.style.marginLeft = '20px'
+    if (parent || flag === CUT_CUTE || flag === PULL_POOL)
+      label.style.marginLeft = '20px'
     const input = document.createElement('input')
     input.type = 'checkbox'
     input.setAttribute(

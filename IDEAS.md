@@ -19,9 +19,15 @@ The [study guide](research/ambiguity/README.md) records the completed comparison
 
 ### Missing alignment or dictionary mismatch
 
+CMUdict lists *good* as G UH1 D and G IH0 D. [Cambridge](https://dictionary.cambridge.org/pronunciation/english/good) gives /ɡʊd/ even in [*good morning*](https://dictionary.cambridge.org/pronunciation/english/good-morning). We now use /ɡʊd/ for practice. Compare recorded US examples of “That’s good,” “a good idea” and “good morning” before teaching /ɡɪd/ as a reduction.
+
+The two *frequent* readings in the index both stress the first syllable. [Cambridge](https://dictionary.cambridge.org/us/pronunciation/english/frequent) gives final stress for the verb. Test “frequent delays” and “we frequent this café” before adding a verb reading or assigning roles. The current card describes only the listed contrast.
+
 The index gives *disability* a second reading ending in /z/ despite the singular spelling. Compare it with *disabilities* before changing alignment rules. Check that Full IPA still lists both readings and that a failed alignment cannot create a false final S and Z cue.
 
 ### Same meaning, different pronunciations
+
+The optional /j/ screen also finds *knew*, *revenue*, *multitude*, *tuna* and *duet*. The study matches both variants as US for the first three and has general English evidence for the last two. Compare “I knew the new plan” and “revenue and revenues” against independent US examples before extending the practice choices beyond the 613 pairs.
 
 Compare *either option* /ˈiːðɚ/ and /ˈaɪðɚ/ ([Cambridge](https://dictionary.cambridge.org/us/dictionary/english/either)) with *a good use* and *use a tool*. Test whether a hover message saying “Both work here” helps learners distinguish optional variation from a change in meaning. Only label a region when documented. Check *diesel* separately before labeling its /s/ and /z/ readings.
 
@@ -41,7 +47,7 @@ A harder case is [used](https://dictionary.cambridge.org/pronunciation/english/u
 | “Yes, we WERE.” | Emphasized *were* can take the strong form /wɝ/. |
 | “Where were you?” | Listen for the contrast between *where* and unstressed *were*. |
 
-**Dictionary coverage.** [Cambridge lists both US forms](https://dictionary.cambridge.org/us/pronunciation/english/were). Try a small, sourced list of strong and weak forms alongside CMUdict. Start by labeling both in the hover card with example sentences. Leave the inline transcription unchanged until we decide how to handle emphasis. Check *was, can, to, for, of,* and *and* next, including variants already present.
+**Dictionary coverage.** [Cambridge lists both US forms](https://dictionary.cambridge.org/us/pronunciation/english/were). The reviewed weak defaults require an existing reading. Check whether to supplement *were* and *of* with missing weak forms. Test *we were ready* and *a cup of tea* alongside emphatic examples.
 
 **Audio accuracy.** In one Easton listening test, isolated *were* sounded almost identical to *where*. The distinction seemed clearer in “We were ready.” Phonon reads the original spelling independently, so adding /wɚ/ to the dictionary alone will not fix playback. Repeat the comparison with other voices and ask the coach which examples are safe to imitate.
 
@@ -55,6 +61,10 @@ Choosing *read* from sentence context is a separate, deferred question. Choosing
 
 ## Other experiments worth keeping
 
+- **Pronunciation feedback from the Mac recorder.** In a blind chat test of six synthetic readings of “Tell me the price/prize again,” the model heard *price* once among four identical copies of *prize*. Try the same contrast with the learner’s own WAVs. Mix in duplicates, allow “unclear” and compare with the coach’s independent judgments. Count false corrections separately from missed differences. Keep the extension offline.
+- **Separate timing from pronunciation.** Compare “the design” with a copy that shortens only the pause between the words. Ask which sounds smoother in random order. For the /s/ and /z/ contrast, compare the same speaker’s *racing* and *raising* in identical phrases. Check duration and voicing together. [American English /z/ can lose voicing](https://www.coli.uni-saarland.de/groups/FK/speech_science/icphs/ICPhS1995/13_ICPhS_1995_Vol_1/p13.1_380.pdf), so a gap in the pitch trace alone cannot establish a mistake.
+- **Emphasis and position.** Compare the neutral default in “go to the pool” with “I don’t want to” and “TO me, not FROM me.” Also compare *the pool* with *the ocean*. Check whether a manual choice would help before inferring emphasis. Look for evidence for the unclassified readings /tɪ/, /ðʌ/ and /frɚ/.
+- **U sounds exceptions.** Before adding Exceptions only, try defining the expected sound for *food*, *foot* and *blood*. Check whether the rule helps learners with *put* and *cut* and avoids treating regular patterns like *rule* as surprises.
 - **Voice Lab.** If the choice of voice remains unclear, compare Phonon voices, the previous 31M model and Kokoro offline using the same material. Check licensing before distribution. Include *design, business, comfortable, women, thought*, minimal pairs like *ship/sheep*, and full passages. Score clarity, ease of imitation and delay to the first audible sound separately.
 - **Context for -ed.** Compare *she learned* with *a learned scholar*. The first dictionary reading applies to both today. Test whether a user-selected variant should also change the highlighted ending.
 - **V and F in context.** Compare *I have to go* (often /hæf tə/) with *I have two dogs* (/hæv/). Check whether a phrase rule can recognize obligation and preserve the standalone reading.

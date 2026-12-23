@@ -1,4 +1,4 @@
-import { ALL, focusParts } from './focus'
+import { ALL, focusParts, inlineReadings, practiceReading } from './focus'
 import { readingFor } from './cards'
 import { savedFocus } from './focus-menu'
 import {
@@ -23,17 +23,24 @@ function describeReadings(box: HTMLElement, original: string, variants: string[]
   const reading = readingFor(original)
   const format = (ipa: string[]) => ipa.map(v => '/' + v + '/').join('  ·  ')
   if (!reading) {
-    box.append(variants.length ? format(variants) : 'No dictionary entry')
+    const target = practiceReading(original, variants)
+    if (target) {
+      const extra = document.createElement('div')
+      extra.textContent = 'Also listed ' + format(variants.filter(v => v !== target))
+      box.append('Practice ' + format([target]), extra)
+    } else box.append(variants.length ? format(variants) : 'No dictionary entry')
     return
   }
   const note = document.createElement('div')
   note.style.cssText = 'font:14px/1.45 system-ui;color:#f3fafb;margin:5px 0 8px'
   note.textContent = reading.note ?? ''
-  if ('example' in reading) {
+  if (!('rows' in reading)) {
+    box.append(format(variants), note)
+    if (!reading.example) return
     const phrase = document.createElement('div')
     phrase.style.cssText = 'font:italic 14px/1.5 system-ui;color:#ffc399;margin-bottom:10px'
     phrase.textContent = reading.example
-    box.append(format(variants), note, phrase)
+    box.append(phrase)
     return
   }
   const list = document.createElement('div')
@@ -84,9 +91,7 @@ function tooltip() {
     }
     activeWord = word
     if (!word) return
-    const entry = annotations.get(word)
-    const ambiguous = entry?.focused && entry.ambiguous
-    word.style.setProperty('background-color', ambiguous ? '#ffebdc' : '#dceeff', 'important')
+    word.style.setProperty('background-color', '#dceeff', 'important')
     word.style.setProperty('color', '#142c34', 'important')
     word.style.setProperty('border-radius', '0.15em', 'important')
   }
@@ -149,6 +154,11 @@ function fullIPA(span: HTMLElement, ipa: string) {
   )
 }
 
+function underlineAlternatives(span: HTMLElement) {
+  span.style.setProperty('text-decoration', 'underline dotted 1px', 'important')
+  span.style.setProperty('text-underline-offset', '0.17em', 'important')
+}
+
 function convert(index: Index, mask: number, range: Range, wholePage = false) {
   const root = range.commonAncestorContainer
   if (!document.body.contains(root)) return
@@ -185,7 +195,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
       span.style.cssText =
         'all:unset!important;display:inline!important;text-transform:none!important'
       if (mask === ALL) {
-        if (variants.length) fullIPA(span, variants[0])
+        if (variants.length) fullIPA(span, inlineReadings(original, variants)[0])
         else span.textContent = original
       } else {
         if (!variants.length) continue
@@ -201,8 +211,9 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
             'all:unset!important;display:inline!important;background:#a8d9ff!important;color:#082c55!important;border-radius:.22em!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important'
           if (part.ambiguous) {
             hasAmbiguity = true
-            mark.style.cssText =
-              'all:unset!important;display:inline!important;background:#a33b00!important;color:#fff!important;border-radius:0!important;text-decoration:underline solid currentColor!important;text-underline-offset:.08em!important;text-decoration-thickness:.08em!important;font-weight:700!important'
+            mark.style.setProperty('text-decoration', 'underline solid currentColor .1em', 'important')
+            mark.style.setProperty('text-underline-offset', '.06em', 'important')
+            mark.style.setProperty('text-decoration-skip-ink', 'none', 'important')
           }
           mark.textContent = part.text
           owner.set(mark, span)
@@ -214,16 +225,12 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
         rendered: span.textContent!,
         variants,
         focused: mask !== ALL,
-        ambiguous: hasAmbiguity,
         passage,
       }
       annotations.set(span, annotation)
-      if (variants.length !== 1 && !hasAmbiguity) {
-        span.style.setProperty(
-          'text-decoration',
-          variants.length ? 'underline dotted' : 'underline dashed #a97a46',
-          'important',
-        )
+      if (variants.length > 1 && !hasAmbiguity) underlineAlternatives(span)
+      if (!variants.length) {
+        span.style.setProperty('text-decoration', 'underline dashed #a97a46', 'important')
         span.style.setProperty('text-underline-offset', '0.17em', 'important')
       }
       if (
@@ -277,15 +284,11 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
   // can have several nested marks and no longer has its English spelling.
   for (const span of upgrades) {
     const word = annotations.get(span)!
-    word.rendered = word.variants[0]
+    word.rendered = inlineReadings(word.original, word.variants)[0]
     word.focused = false
-    word.ambiguous = false
     word.passage = selectionText ?? word.passage
     fullIPA(span, word.rendered)
-    if (word.variants.length > 1) {
-      span.style.setProperty('text-decoration', 'underline dotted', 'important')
-      span.style.setProperty('text-underline-offset', '0.17em', 'important')
-    }
+    if (word.variants.length > 1) underlineAlternatives(span)
   }
   for (const { node, replacement } of changes) node.replaceWith(replacement)
 }
