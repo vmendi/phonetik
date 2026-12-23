@@ -63,3 +63,5 @@ See [IDEAS.md](IDEAS.md) for deferred Phonon features, pronunciation discoveries
 - [x] Prepared v0.7.6 with Apache-licensed Phonon 31M, four voices and third-party notices. All 13 tests passed. Verified the extracted Chrome ZIP with the Sound Focus demo offline. The local 40M build remains separate.
 
 - [x] Tested v1.0.0 with on-demand site access. All 13 tests passed against the extracted GitHub ZIP with Phonon 40M (CC BY-NC 4.0). The Web Store package uses 31M.
+
+- [x] Verified 1.1.5 on both voice models. All 31 tests passed per build. An unpacked Chromium upgrade from 1.0.0 retained voice, speed, Sound Focus and a test site grant.

@@ -22,6 +22,8 @@ It’s helped me enough that I wanted to share it with other English learners, f
 
 Victor
 
+The examples below use [Phonetik 1.1.5](https://github.com/vmendi/phonetik/releases/tag/v1.1.5). If Chrome still shows **All words** instead of **Full IPA**, you’re using the earlier version.
+
 ## Try it in a minute
 
 1. Click the Phonetik icon in Chrome’s toolbar or Extensions menu. Close the popup and select the sentence below.
@@ -46,7 +48,7 @@ Both versions include the dictionary and four voices. They work offline after in
 
 If you prefer the larger Phonon 40M speech model, install the GitHub build manually. The model is licensed for **noncommercial use only** under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
-1. [Download phonetik-chrome.zip](https://github.com/vmendi/phonetik/releases/download/v1.0.0/phonetik-chrome.zip) from [GitHub Releases](https://github.com/vmendi/phonetik/releases/tag/v1.0.0) and unzip it into a folder you’ll keep.
+1. [Download phonetik-chrome.zip](https://github.com/vmendi/phonetik/releases/download/v1.1.5/phonetik-chrome.zip) from [GitHub Releases](https://github.com/vmendi/phonetik/releases/tag/v1.1.5) and unzip it into a folder you’ll keep.
 2. Open `chrome://extensions` in desktop Chrome 120 or later and turn on **Developer mode**.
 3. Click **Load unpacked** and select the unzipped folder containing `manifest.json`.
 
@@ -68,19 +70,19 @@ Click Phonetik once on each page to enable the selection menu. The shortcut and 
 | Vowels | How the same letter can represent different sounds | s**ɪ**t, s**aɪ**d |
 | Full IPA | Complete pronunciation, including stress | design → dɪˈzaɪn |
 
-**Blue highlights the selected sound. A solid underline means the sound can change.** In the 1.1.5 development build, try “She doesn’t use the old design” with **S and Z**. The /z/ in *design* has a plain blue highlight. The **s** in *use* keeps its spelling and gets a solid underline on the same blue. Hover to compare the verb /juːz/ and the noun /juːs/. [See the S and Z examples](extension/READINGS.md).
+**Blue highlights the selected sound. A solid underline means the sound can change.** Try “She doesn’t use the old design” with **S and Z**. The /z/ in *design* has a plain blue highlight. The **s** in *use* keeps its spelling and gets a solid underline on the same blue. Hover to compare the verb /juːz/ and the noun /juːs/. [See the S and Z examples](extension/READINGS.md).
 
-In the development build, try **Vowels** on “I read every day” and “I read it yesterday.” Hover over **ea** to compare both readings. Try **TH** on *with* or **Vowels** on *either* for sounds that can vary in the same phrase. The extension offers guidance for 895 spellings and lists every available pronunciation on hover even when there’s no explanation.
+Try **Vowels** on “I read every day” and “I read it yesterday.” Hover over **ea** to compare both readings. Try **TH** on *with* or **Vowels** on *either* for sounds that can vary in the same phrase. The extension offers guidance for 895 spellings and lists every available pronunciation on hover even when there’s no explanation.
 
-The 1.1.1 development build adds **U sounds**. Choose **Cut / Cute** for /ʌ/ and /juː/ or **Pull / Pool** for /ʊ/ and /uː/. Check **U sounds** to practice both pairs together. Try “You put food in a cup.” Each of those four sounds appears once.
+For **U sounds**, choose **Cut / Cute** for /ʌ/ and /juː/ or **Pull / Pool** for /ʊ/ and /uː/. Check **U sounds** to practice both pairs together. Try “You put food in a cup.” Each of those four sounds appears once.
 
-In the 1.1.2 development build, **a dotted underline** on a word like *to* means you can hover for other readings. Phonetik uses the [weak form of 14 common words](extension/READINGS.md#weak-forms) for ordinary speech. Try “I can go to the pool.” **U sounds** marks only *pool*. **Schwas** marks the /ə/ in *can*, *to* and *the* in blue.
+**A dotted underline** on a word like *to* means you can hover for other readings. Phonetik uses the [weak form of 14 common words](extension/READINGS.md#weak-forms) for ordinary speech. Try “I can go to the pool.” **U sounds** marks only *pool*. **Schwas** marks the /ə/ in *can*, *to* and *the* in blue.
 
-The 1.1.4 development build uses [practice readings](extension/READINGS.md#practice-readings) for 193 words. Try **U sounds** on “Good news today.” The /ʊ/ in *good* and /uː/ in *news* are blue. *Today* stays plain. Hover over *new* to see the practice reading /nuː/ and the alternative /njuː/.
+Phonetik uses [practice readings](extension/READINGS.md#practice-readings) for 193 words. Try **U sounds** on “Good news today.” The /ʊ/ in *good* and /uː/ in *news* are blue. *Today* stays plain. Hover over *new* to see the practice reading /nuː/ and the alternative /njuː/.
 
 ![S and Z contrast example with the hover card](docs/sound-cues.png)
 
-Combine filters for a practice session. **Vowels** includes **Schwas**. **S and Z** and **V and F** each have an **Exceptions only** checkbox for direct spelling swaps. That keeps words like *city* and *phone* plain. Phonetik remembers your choices. When you practice one selection at a time, the Add button names your saved mode. For example, choose **Schwas** once and use **Add Schwa** on each new selection. With several filters selected, the button reads **Add Sound Focus**.
+Combine filters for a practice session. **Vowels** includes **Schwas** and **U sounds**. **S and Z** and **V and F** each have an **Exceptions only** checkbox for direct spelling swaps. That keeps words like *city* and *phone* plain. Phonetik remembers your choices. When you practice one selection at a time, the Add button names your saved mode. For example, choose **Schwas** once and use **Add Schwa** on each new selection. With several filters selected, the button reads **Add Sound Focus**.
 
 ## Practice with a whole article
 
