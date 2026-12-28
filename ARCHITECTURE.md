@@ -4,11 +4,13 @@ The Chrome extension lives in `extension/`. All extension paths and commands bel
 
 ## Chrome integration
 
-Use Manifest V3, TypeScript and Vite. Route the selection menu, context menu and shortcut through the same toggle logic. Use activeTab and scripting for top-frame reader injection on toolbar, context menu or shortcut activation. Chrome owns optional HTTP(S) grants. The worker reconciles persistent dynamic registration on install, startup and grant changes. Passive status checks never inject. Guard repeated injections in the isolated world. The service worker supplies packaged lexicon JSON only on first conversion. Selection text stays local. A weak map holds each word’s original spelling, dictionary variants, rendered text, focus state and playback passage. Unknown words have no variants. Reuse a wrapper per original text node across additions. Restore only selected spans and return the original text node after its last annotation is removed, preserving intervening site edits. All selections share one hover card. Read current tab state when deciding which action applies.
+Use Manifest V3, TypeScript and Vite. Route the selection menu, context menu and shortcut through the same toggle logic. Use activeTab and scripting for top-frame reader injection on toolbar, context menu or shortcut activation. Chrome owns optional HTTP(S) grants. The worker reconciles persistent dynamic registration on install, startup and grant changes. Passive status checks never inject. Guard repeated injections in the isolated world. The service worker supplies packaged lexicon JSON only on first conversion. Selection text stays local. A weak map holds each word’s original spelling, dictionary variants, rendered text and focus state. Unknown words have no variants. Reuse a wrapper per original text node across additions. Restore only selected spans and return the original text node after its last annotation is removed, preserving intervening site edits. All selections share one hover card. Read current tab state when deciding which action applies.
 
 A successful page conversion sets a document-local flag until the last annotation is removed. While active, selection Add uses Full IPA without writing to storage. Collect touched focused spans once per word, then replace their contents from the original dictionary variants after traversing the selection. Without page IPA, bind the Add label and click to the same saved choice. Discard delayed storage replies after dismissal or reselection.
 
-The toolbar sends page commands to frame zero of the active tab without extra permissions. Build its entry separately so shared Sound Focus code creates no module imports in the classic content script. Restore existing annotations before converting a detached body range. Use the original text node as the hover playback passage to avoid reading the entire page. Adjust scroll for reflow using a visible block when available.
+The toolbar sends page commands to frame zero of the active tab without extra permissions. Build its entry separately so shared Sound Focus code creates no module imports in the classic content script.
+
+The top reader follows visible same-origin frames through `contentDocument` and shares one dictionary and annotation map. Each document uses its own DOM constructors, selection menu and scroll anchor. A frame rewritten with `document.open()` needs new listeners on its replacement root. Restore existing annotations before converting each body, and release saved text nodes when a frame goes away. No reader is injected into child frames.
 
 ## Research boundary
 
@@ -34,11 +36,15 @@ Compare selected phone sequences between spelling boundaries shared by complete 
 
 ## Rendering and restoration
 
-Sound Focus uses a shared blue mark. The reader adds a solid underline to ambiguous parts and suppresses the dotted word underline if any part has one. Full IPA removes the marks and uses the same thin dotted word underline as other words with alternatives. Hover styling is independent of pronunciation.
+Sound Focus and Full IPA inherit the page’s font family and weight through `all: unset` on the inline spans. Chrome handles fallback for missing glyphs. The S/Z exceptions filter narrows the matches and uses the same blue IPA marks as regular S and Z.
+
+The reader adds a solid underline to ambiguous parts and suppresses the dotted word underline if any part has one. Full IPA removes the marks and uses the same thin dotted word underline as other words with alternatives. Hover styling is independent of pronunciation.
+
+The hover card anchors its nearest edge to the word. Transparent padding on the popover keeps the 2 px gap interactive. Near that edge, entering another word waits 150 ms before switching cards so the pointer can cross it on the way to a button.
 
 Map selection offsets to text nodes before changing the page. Keep original nodes and offsets in memory. Use safe DOM methods and scoped styles for inline annotations and hover text. Avoid rewriting parent HTML. Verify restoration across inline elements and avoid overwriting unrelated edits by the site.
 
-Start with Arial, Helvetica, sans-serif for converted text. Inherit size, color and spacing. On macOS run `swift scripts/check-fonts.swift` to inspect direct glyph coverage. This does not test Chrome fallback, layout or other platforms. Bundle a licensed font only if rendering tests justify it.
+On macOS run `swift extension/scripts/check-fonts.swift` from the repository root to inspect direct glyph coverage. Check the fonts Chrome actually uses under **Rendered Fonts** in DevTools.
 
 ## Verification
 
@@ -53,6 +59,8 @@ Use cmu-pronouncing-dictionary 3.0.0 (ISC wrapper, CMU license in public/). Map 
 The standalone Swift app in `recorder/` uses AppKit and AVFoundation. It records mono 24 kHz PCM WAV files in temporary storage and exposes file URLs through the clipboard and drag and drop. It has no connection to the Chrome extension or network.
 
 ## Offline listening
+
+When a known word’s card opens, build a range for its paragraph (`p` or `role="paragraph"`). Otherwise use the contiguous inline text in the nearest block. The selection menu uses the user’s selected range. Both paths recover original English from the live text and annotations, counting each Sound Focus word once and treating line breaks as spaces.
 
 Phonon 40M English (Q8) ships with Easton, Micah, Zoey and Juniper. The build pins Gradium revisions and SHA-256 hashes in extension/scripts/package-voice.mjs. The 31M model and voices are Apache 2.0. The default 40M English build uses CC BY-NC 4.0 weights. A prebuild check verifies assets before Vite clears dist. The 40M weights use the published SHA-256 and config uses the upstream Git blob ID. The phonon-tts 0.9.0 browser runtime (MIT or Apache 2.0) supplies the streaming API and WASM worker. The extension CSP allows packaged WebAssembly and restricts fetches to its own origin.
 

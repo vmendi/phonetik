@@ -91,7 +91,7 @@ export function playback(onState: (state: string) => void = () => {}) {
     }
 
     button('Hear word', () => hearWord(word))
-    if (passage !== word) button('Hear passage', () => play(passage, 'passage'))
+    if (passage && passage !== word) button('Hear passage', () => play(passage, 'passage'))
     const cancel = button('Stop', stop)
     render = () => {
       cancel.hidden = state !== 'loading' && state !== 'playing'

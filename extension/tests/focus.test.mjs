@@ -143,7 +143,7 @@ test('regular endings follow the dictionary and combine with sound filters', () 
   assert.equal(render('needed', VOWELS | ED), 'n[iː]d[ed]')
   assert.equal(normalize(ED | SCHWAS), ED | SCHWAS)
 })
-test('S and Z exceptions only marks swapped spellings', () => {
+test('S and Z exceptions show the sound for swapped spellings', () => {
   const mode = SZ | SZ_EXCEPTIONS
   for (const word of [
     'city',
@@ -158,14 +158,22 @@ test('S and Z exceptions only marks swapped spellings', () => {
   for (const [word, marked] of Object.entries({
     design: 'de[z]ign',
     music: 'mu[z]ic',
+    MUSIC: 'MU[z]IC',
+    dessert: 'de[z]ert',
     quartz: 'quart[s]',
     blitz: 'blit[s]',
     waltz: 'walt[s]',
     pizza: 'pit[s]a',
+    PIZZAS: 'PIt[s]A[z]',
   })) {
     assert.equal(render(word, mode), marked, word)
     assert.equal(render(word, SZ), marked, word)
   }
+  assert.equal(render('scissors', mode), 'sci[z]or[z]')
+  assert.equal(render('scissors', SZ), '[s]i[z]or[z]')
+  assert.equal(render('music', mode | CUT_CUTE), 'm[juː][z]ic')
+  assert.equal(render('used', mode | ED), 'u[z][d]')
+  assert.equal(render('pizza', mode | VOWELS), 'p[iː]t[s][ə]')
   assert.equal(render('system', mode | VOWELS), 's[ɪ]st[ə]m')
   assert.equal(normalize(SZ_EXCEPTIONS | VF), VF)
   assert.equal(normalize(mode), mode)
@@ -212,6 +220,7 @@ test('negative contractions preserve apostrophes and align the extra schwa', () 
     }
   }
   assert.equal(render("doesn't", SZ | SCHWAS), "d[ʌ]e[z][ə]n't")
+  assert.equal(render("doesn't", SZ | SZ_EXCEPTIONS | SCHWAS), "d[ʌ]e[z][ə]n't")
   assert.equal(render("didn't", SCHWAS), "did[n]'t")
   assert.equal(render("mustn't", SZ | SZ_EXCEPTIONS), "mustn't")
   assert.equal(render("don't", SZ | SCHWAS), "don't")
@@ -237,6 +246,7 @@ test('ambiguous keeps the disputed letter, even when only another reading is exc
     .map(p => p.ambiguous ? '{'+p.text+'}' : p.sound ? '['+p.text+']' : p.text).join('')
   assert.equal(parts('USE', SZ | SZ_EXCEPTIONS), 'U{S}E')
   assert.equal(parts('uses', SZ | SZ_EXCEPTIONS), 'u{s}e[z]')
+  assert.equal(parts('uses', SZ), 'u{s}e[z]')
   assert.equal(parts('misuse', SZ), 'mi[s]u{s}e')
   assert.equal(parts('abuse', SZ | SCHWAS), '[ə]bu{s}e')
   assert.equal(parts('use', VOWELS), 'j[uː]s')

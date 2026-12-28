@@ -7,10 +7,11 @@ Click the Phonetik toolbar icon, close the popup and select a passage on an ordi
 For example, “The design” could appear as “ðə dɪˈzaɪn” when using the weak form of “the”. The dictionary supplies pronunciations without sentence interpretation.
 
 - Hover over a converted word to see the original spelling and IPA in slashes.
+- Keep the card close to the word, above or below the line. Moving to either audio button should keep the same card open, even when pausing in the gap or briefly crossing a neighboring word.
 - Highlight only the word associated with the open popup, including while using its audio controls. Clear the highlight when the popup closes.
 - Show the reviewed weak form or practice reading when available. Otherwise use the first dictionary pronunciation. Use a subtle dotted underline when alternatives exist and list all distinct forms on hover. Dictionary order cannot establish the intended meaning of “read”.
 - Keep unknown words unchanged with a subtle distinct marker. Never invent a pronunciation.
-- Preserve size, color and spacing where practical. Prefer a locally available IPA-capable font. Verify legibility and allow normal reflow.
+- Keep the page’s font and weight in both Sound Focus and Full IPA. Let the browser use a fallback font for missing IPA characters. Preserve size, color and spacing where practical and allow normal reflow.
 - Select text and choose **Remove**, or restore through **Restore original text** in the context menu or the same keyboard shortcut. Escape and ordinary clicks leave the conversion intact.
 - Allow multiple conversions. Add converts fully selected plain words. It can also expand focused words while a page conversion is active. Remove restores each converted word touched by the selection, leaving all other words intact. The shortcut and context menu restore selected IPA if present, otherwise convert the selection. With no selection they restore all annotations.
 - Scope V1 to readable webpage text. Leave editable fields and unsupported selections untouched.
@@ -21,7 +22,7 @@ Start with no persistent website access. Under **Show menu when I select text**,
 
 ## Toolbar page actions
 
-Add IPA to page replaces previous annotations using the shared Sound Focus choice across eligible top-level body text, regardless of selection. Remove IPA from page restores all annotations. Preserve the reading position and page interactions. Skip hidden text, editable areas and buttons. Verify switching filters, restoring links and including dynamically appended text only on the next Add. Never automatically reapply after navigation.
+Add IPA to page replaces previous annotations using the shared Sound Focus choice across eligible body text, including visible same-origin frames, regardless of selection. Remove IPA from page restores all annotations. Preserve the reading position in each document and keep page interactions working. Skip hidden text, editable areas, buttons and frames the page cannot access. Verify switching filters, restoring links and including dynamically appended text only on the next Add. Never automatically reapply after navigation.
 
 ## Sound Focus
 
@@ -29,15 +30,15 @@ The arrow beside Add opens checkboxes and Apply. Default to **Full IPA**, which 
 
 **U sounds** selects or clears both pairs. Show a partial check when only one pair is selected. Keep both pairs independently editable. **Cut / Cute** marks /ʌ/ and the entire /juː/ in words like *cute* and *you*. **Pull / Pool** marks /ʊ/ and /uː/, excluding the /uː/ in /juː/. Verify *book* and *food*. Mark /uː/ in *new* in blue under Pull / Pool and U sounds. Leave *new* plain under Cut / Cute and *about* plain under both pairs. Use **Add U sounds** for both pairs together and the pair name for one.
 
-Show **Exceptions only** under S and Z when selected. Default it off, remember it on Apply and clear it when S and Z is deselected. Restrict only that filter to s/ss pronounced /z/ and z pronounced /s/, including the /s/ in zz pronounced /ts/. Verify *design*, *blitz*, *quartz* and *pizza* while skipping *city*, *system* and *zoo*.
+Show **Exceptions only** under S and Z when selected. Default it off, remember it on Apply and clear it when S and Z is deselected. Show a highlighted z for s/ss pronounced /z/ and a highlighted s for z pronounced /s/, including the /s/ in zz pronounced /ts/. Verify *design* becomes *dezign* and *music* becomes *muzic* in both S and Z modes. Skip *city*, *system* and *zoo* in Exceptions only. Other selected filters still show IPA.
 
-Verify that S and Z and its Exceptions only mode mark /z/ in *doesn't*, *isn’t*, *wasn't* and *hasn’t*. Preserve the apostrophe. With Schwas enabled, show the unstressed /ə/ before n when present in the pronunciation.
+Verify that both S and Z modes display /z/ in *doesn't*, *isn’t*, *wasn't* and *hasn’t*. Preserve the apostrophe. With Schwas enabled, show the unstressed /ə/ before n when present in the pronunciation.
 
 V and F has an independent **Exceptions only** option with the same visibility, default and persistence rules. Match f pronounced /v/ in *of* and v pronounced /f/ in *Gustav*. Skip *five*, *off*, *phone* and *laugh*.
 
 For **-ed endings**, mark /t/ in *walked*, /d/ in *played* and the extra syllable in *wanted* /ɪd/ or *needed* /əd/. Require a plausible dictionary base. Leave *red* and *seed* alone. Mark each ending once when combined with Vowels.
 
-Use the same default reading as Full IPA for ordinary dark IPA marks on rounded light blue. Highlight only matching sounds. Leave unknown, unmatched and unaligned words alone. Verify that S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
+Use the same default reading as Full IPA for ordinary dark IPA marks on rounded light blue. Highlight only matching sounds. Leave unknown, unmatched and unaligned words alone. Verify that regular S and Z changes *design* to *dezign*, leaves *island* untouched and marks the /s/ in *city*. Each focused word remains a single unit for playback and removal.
 
 ### Multiple readings
 
@@ -65,7 +66,9 @@ Hear reads the original English of the selection, including converted words, and
 
 ## Listening
 
-For English learners, offer **Hear word** and, for longer selections, **Hear passage** on the hover card of known words. Click a known converted word to hear it immediately. Links and interactive controls retain their normal behavior. Modified clicks and drag selections do not request playback. Stream original English with the selected offline Phonon 40M voice. Begin playback as soon as speech frames are available. Use no system voice fallback. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
+Offer **Hear word** on the hover card of known words. **Hear passage** reads the entire paragraph containing that word in original English, including plain text, links and emphasis. Keep playback within that paragraph regardless of how much text was converted. Omit the passage button when it would repeat the word alone.
+
+Click a known converted word to hear it immediately. Links and interactive controls retain their normal behavior. Modified clicks and drag selections do not request playback. Stream original English with the selected offline Phonon 40M voice. Begin playback as soon as speech frames are available. Use no system voice fallback. Explain that the voice may differ from the IPA. Offer Stop and stop on restore.
 
 ## Toolbar settings
 
@@ -75,9 +78,10 @@ Offer four US voices (Easton by default, Micah, Zoey, Juniper), a consistent spo
 
 - Preview all voices offline. Reopen the panel and check that voice and speed persist. Verify both settings after the audio document restarts.
 
-- Try “design” and the whole selection offline. Check Stop, restoration during playback, offline restart after idle, and playback starting before the full passage is generated.
+- Convert only “design” in a paragraph, then convert two paragraphs together. In both cases verify that **Hear passage** reads exactly the paragraph containing “design” and the selection menu’s **Hear** reads only the selection. Check Stop, restoration during playback, offline restart after idle, and playback starting before the full passage is generated.
 
 - Load the unpacked build in Chrome. Try one paragraph and a selection spanning paragraphs on an ordinary article.
+- Check an article written into a blank same-origin frame with no matching words on the outer page. Verify Sound Focus, hover, selection expansion, Full IPA and restoration. Leave hidden and isolated frames alone.
 - Apply Schwas to a page containing *above* and *design*. Expand a highlighted sound in *above* and an untouched *design*. Check mixed selections, already transcribed words and original link restoration. Remove page IPA and verify **Add Schwa** for successive individual selections.
 - Verify selection menu, context menu and shortcut activation and restoration. Test Escape, normal clicks, disjoint additions, repeated words, and partial restoration across mixed selections.
 - Check “design” → “dɪˈzaɪn”, both forms of “read”, an unknown token, original spelling on hover, punctuation, partial selections, emphasis and a working link.

@@ -22,8 +22,6 @@ It’s helped me enough that I wanted to share it with other English learners, f
 
 Victor
 
-The examples below use [Phonetik 1.1.5](https://github.com/vmendi/phonetik/releases/tag/v1.1.5). If Chrome still shows **All words** instead of **Full IPA**, you’re using the earlier version.
-
 ## Try it in a minute
 
 1. Click the Phonetik icon in Chrome’s toolbar or Extensions menu. Close the popup and select the sentence below.
@@ -31,8 +29,8 @@ The examples below use [Phonetik 1.1.5](https://github.com/vmendi/phonetik/relea
    > The design of the new music room was simple.
 
 2. Open the arrow beside **Add Full IPA**. Uncheck **Full IPA**, choose **S and Z**, check **Exceptions only**, and click **Apply**.
-3. Read the sentence aloud. The highlighted **z** in de**z**ign and mu**z**ic tells you where to use your voice. The **s** in *simple* stays plain.
-4. Click a highlighted word to hear it. Hover for the full IPA or choose **Hear passage** to listen to the sentence. Select the words again and click **Remove** to practice without the hints.
+3. Read the sentence aloud. The blue z in *dezign* and *muzic* tells you to say /z/. The s in *simple* stays plain.
+4. Click a highlighted word to hear it. Hover for the full IPA or choose **Hear passage** to listen to the whole paragraph, even if you converted just one word. Select the words again and click **Remove** to practice without the hints.
 
 You can also select any passage and click **Hear** to listen without changing the text.
 
@@ -48,7 +46,7 @@ Both versions include the dictionary and four voices. They work offline after in
 
 If you prefer the larger Phonon 40M speech model, install the GitHub build manually. The model is licensed for **noncommercial use only** under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 
-1. [Download phonetik-chrome.zip](https://github.com/vmendi/phonetik/releases/download/v1.1.5/phonetik-chrome.zip) from [GitHub Releases](https://github.com/vmendi/phonetik/releases/tag/v1.1.5) and unzip it into a folder you’ll keep.
+1. [Download phonetik-chrome.zip](https://github.com/vmendi/phonetik/releases/download/v1.1.6/phonetik-chrome.zip) from [GitHub Releases](https://github.com/vmendi/phonetik/releases/tag/v1.1.6) and unzip it into a folder you’ll keep.
 2. Open `chrome://extensions` in desktop Chrome 120 or later and turn on **Developer mode**.
 3. Click **Load unpacked** and select the unzipped folder containing `manifest.json`.
 
@@ -58,11 +56,12 @@ Click Phonetik once on each page to enable the selection menu. The shortcut and 
 
 ## Choose what to practice
 
-**Sound Focus** keeps the rest of each word in ordinary spelling. In the examples below, bold text shows the sound Phonetik highlights.
+**Sound Focus** highlights the sounds you choose in blue. Both Sound Focus and Full IPA keep the page’s font and weight. Chrome uses a fallback font for any missing IPA characters. Bold letters in this table indicate where the highlights appear.
 
 | Choose | What to listen for | Try saying |
 | --- | --- | --- |
 | S and Z | When an **s** sounds like /z/ | de**z**ign, mu**z**ic |
+| S and Z with Exceptions only | Where s sounds like /z/ or z sounds like /s/ | de**z**ign, quart**s** |
 | V and F | The difference between *of* and *off* | o**v**, o**f** |
 | Voiced and unvoiced TH | The buzz in *this* and the air in *think* | **ð**is, **θ**ink |
 | -ed endings | Which past-tense verbs add a syllable | walk**t**, play**d**, want**ɪd** |
@@ -70,7 +69,7 @@ Click Phonetik once on each page to enable the selection menu. The shortcut and 
 | Vowels | How the same letter can represent different sounds | s**ɪ**t, s**aɪ**d |
 | Full IPA | Complete pronunciation, including stress | design → dɪˈzaɪn |
 
-**Blue highlights the selected sound. A solid underline means the sound can change.** Try “She doesn’t use the old design” with **S and Z**. The /z/ in *design* has a plain blue highlight. The **s** in *use* keeps its spelling and gets a solid underline on the same blue. Hover to compare the verb /juːz/ and the noun /juːs/. [See the S and Z examples](extension/READINGS.md).
+**Blue highlights the selected sound. A solid underline means the sound can change.** Try “She doesn’t use the old design” with **S and Z** and **Exceptions only**. The z in *dezign* has a plain blue highlight. The s in *use* keeps its spelling and gets a solid underline on the same blue. Hover to compare the verb /juːz/ and the noun /juːs/. [See the S and Z examples](extension/READINGS.md).
 
 Try **Vowels** on “I read every day” and “I read it yesterday.” Hover over **ea** to compare both readings. Try **TH** on *with* or **Vowels** on *either* for sounds that can vary in the same phrase. The extension offers guidance for 895 spellings and lists every available pronunciation on hover even when there’s no explanation.
 
@@ -106,7 +105,7 @@ Phonetik needs site access to show the selection menu and change text on ordinar
 
 - Phonetik uses the first dictionary pronunciation unless a reviewed weak form or practice reading applies. It cannot tell which word you want to emphasize. The voice reads the original English and may choose a different pronunciation. Hover to check alternatives.
 - Sound Focus estimates how letters match sounds. It can miss words, especially across formatting boundaries. Highlighting can change line breaks.
-- Chrome’s internal pages, the Chrome Web Store, PDF viewers, editors and embedded frames are outside the supported scope.
+- Phonetik also reads articles in visible frames that share the page’s origin. Chrome’s internal pages, the Chrome Web Store, PDF viewers, editors and frames isolated from the page remain outside the supported scope.
 
 ## Help explain a word
 

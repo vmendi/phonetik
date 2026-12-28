@@ -9,6 +9,7 @@ import {
   rmSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { SZ } from '../src/focus.ts'
 
 // Use a genuine Chrome toolbar gesture, with no test host permissions.
 async function activateToolbar(page, worker) {
@@ -51,10 +52,16 @@ test('offline reading and restore', async (t) => {
     let finishedAtFirstFrame = false
     const stream = PhononTTS.prototype.stream
     let voice
-    let originalSelection
+    let sample
+    const samples = {
+      word: 'read',
+      selection: 'design',
+      secondParagraph: 'I read, Zzqqvxx! Don’t.',
+      formattedParagraph: 'The design of the system. It works.',
+    }
     let finished = false
     PhononTTS.prototype.stream = function(...args) {
-      originalSelection = args[0] === "design"
+      sample = Object.keys(samples).find(key => samples[key] === args[0])
       voice = args[1].voice
       finished = false
       const result = stream.apply(this,args)
@@ -76,7 +83,7 @@ test('offline reading and restore', async (t) => {
       return start.call(this,time)
     }
     AudioContext.prototype.close = function(){
-      chrome.runtime.sendMessage({probe:true, originalSelection, voice, speed:preferences().speed, frames, onset, first, gaps, finishedAtFirstFrame})
+      chrome.runtime.sendMessage({probe:true, sample, voice, speed:preferences().speed, frames, onset, first, gaps, finishedAtFirstFrame})
       frames = first = gaps = next = 0
       onset = null
       return close.call(this)
@@ -162,10 +169,8 @@ test('offline reading and restore', async (t) => {
     }, html)
     assert.equal(await page.locator('article p').count(), 3)
     assert.equal((await trigger()).title, 'Restore original text')
-    const count = await page
-      .locator('article span[style*="font-family"]')
-      .count()
-    console.log('Article words converted', count)
+    const count = await page.locator('article span > span').count()
+    console.log('Article words annotated', count)
     assert.ok(count > 60)
     assert.equal((await trigger('shortcut')).title, 'Convert to IPA')
     assert.equal(await page.locator('article').innerHTML(), before)
@@ -192,6 +197,11 @@ test('offline reading and restore', async (t) => {
     'dashed',
   )
   assert.equal(await page.locator('em').innerText(), 'dɪˈzaɪn')
+  const designIPA = page.locator('em > span > span')
+  assert.equal(await designIPA.evaluate(el => getComputedStyle(el).fontFamily), 'Georgia')
+  const style = await page.addStyleTag({ content: 'em { font-family: monospace }' })
+  assert.equal(await designIPA.evaluate(el => getComputedStyle(el).fontFamily), 'monospace')
+  await style.evaluate(el => el.remove())
   const read = page.getByText('rɛd', { exact: true }).last()
   const unknown = page.locator('article').getByText('Zzqqvxx', { exact: true })
   const background = (word) =>
@@ -255,6 +265,7 @@ test('offline reading and restore', async (t) => {
   assert.equal(await background(read), highlight)
   await stop.waitFor({ state: 'hidden', timeout: 10000 })
   const wordResult = await stats(1)
+  assert.equal(wordResult.sample, 'word')
   assert.notEqual(wordResult.onset, null)
   console.log(
     'word click to scheduling ms',
@@ -268,6 +279,7 @@ test('offline reading and restore', async (t) => {
   await page.waitForTimeout(250)
   await stop.click({ timeout: 1500 })
   const passageResult = await stats(2)
+  assert.equal(passageResult.sample, 'secondParagraph')
   console.log(
     'passage click to scheduling ms',
     passageResult.first - passageStart,
@@ -322,7 +334,7 @@ test('offline reading and restore', async (t) => {
   await select()
   assert.equal((await trigger()).title, 'Convert to IPA')
   await article.evaluate((el) => {
-    el.contentEditable = 'false'
+    el.removeAttribute('contenteditable')
     el.textContent =
       'We need to design a better solution for our customers. '.repeat(12)
   })
@@ -364,19 +376,57 @@ test('offline reading and restore', async (t) => {
   assert.notEqual(long.onset, null)
   await trigger()
   await article.evaluate((el) => {
-    el.textContent = 'design'
-    getSelection().selectAllChildren(el)
+    el.textContent = 'The design works.'
+    getSelection().setBaseAndExtent(el.firstChild, 4, el.firstChild, 10)
   })
   const menuButton = (name) => page.getByRole('button', { name, exact: true })
   await menuButton('Add Full IPA').click({ timeout: 2000 })
-  await page.getByText('dɪˈzaɪn', { exact: true }).waitFor({ timeout: 2000 })
-  await select()
+  await article.getByText('dɪˈzaɪn', { exact: true })
+    .evaluate(el => getSelection().selectAllChildren(el))
   await menuButton('Hear').click({ timeout: 2000 })
   await menuButton('Stop').waitFor({ timeout: 2000 })
   await menuButton('Hear').waitFor({ timeout: 8000 })
-  assert.ok((await stats(6)).originalSelection)
+  assert.equal((await stats(6)).sample, 'selection')
   await menuButton('Remove').click({ timeout: 2000 })
-  assert.equal(await article.innerText(), 'design')
+  assert.equal(await article.innerText(), 'The design works.')
+
+  // The same full paragraph should reach the voice from a single converted
+  // word and from a page with Sound Focus marks inside links and emphasis.
+  await article.evaluate(el => {
+    el.innerHTML = '<p>The <em>design</em> of the <a href="#">system</a>.<br>It works.' +
+      '<button>Skip</button><span aria-hidden="true">Skip</span></p><p>Another paragraph.</p>'
+    getSelection().selectAllChildren(el.querySelector('em'))
+  })
+  await trigger('shortcut')
+  async function checkParagraph(count) {
+    await page.locator('em').hover()
+    await passage.click({ timeout: 1500 })
+    await waitPlaying()
+    await stop.click({ timeout: 1500 })
+    assert.equal((await stats(count)).sample, 'formattedParagraph')
+    await page.mouse.move(1, 1)
+  }
+  await checkParagraph(7)
+  await worker.evaluate(async mask => {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true })
+    await chrome.tabs.sendMessage(tab.id, { action: 'page-add', mask })
+  }, SZ)
+  assert.equal(await page.locator('em').innerText(), 'dezign')
+  await checkParagraph(8)
+
+  // An untagged run of inline text between two blocks is one paragraph too.
+  await article.evaluate(el => {
+    const p = el.querySelector('p')
+    p.replaceWith(...p.childNodes)
+    const heading = document.createElement('h2')
+    heading.textContent = 'Previous heading'
+    el.prepend(heading)
+    getSelection().selectAllChildren(el.querySelector('em'))
+  })
+  await menuButton('Add Full IPA').click({ timeout: 2000 })
+  assert.equal(await page.locator('em').innerText(), 'dɪˈzaɪn')
+  await checkParagraph(9)
+  await trigger()
   await article.evaluate((el) => {
     el.textContent =
       'We need to design a better solution for our customers. '.repeat(12)
@@ -529,14 +579,18 @@ test('release selection menu on ordinary web pages', async (t) => {
   await choose('S and Z').check()
   assert.ok(!(await choose('Exceptions only for S and Z').isChecked()))
   await choose('Exceptions only for S and Z').check()
+  const exceptions = article.getByText('z', { exact: true })
   await change('Apply', 'dezign the dezign')
-  assert.equal(await article.getByText('z', { exact: true }).count(), 2)
+  assert.equal(await exceptions.count(), 2)
   await selectOffsets(2, 3)
   await change('Remove', 'design the dezign')
+  assert.equal(await exceptions.count(), 1)
   await selectOffsets(0, 6)
   await change('Add S/Z exceptions', 'dezign the dezign')
+  assert.equal(await exceptions.count(), 2)
   await selectOffsets(0, 17)
   await change('Remove', 'design the design')
+  assert.equal(await article.innerHTML(), 'design the design')
   await article.evaluate((el) => {
     el.textContent = 'system'
   })
@@ -669,6 +723,7 @@ test('toolbar applies and replaces page IPA without selecting text', async (t) =
   await popup.getByLabel('-ed endings').check()
   await run('Apply', 'IPA applied to this page.')
   assert.equal(await page.locator('p').innerText(), 'dezign system')
+  assert.equal(await page.locator('p').getByText('z', { exact: true }).count(), 1)
   assert.equal(await page.locator('p a span').count(), 0)
   assert.equal(await page.evaluate(() => scrollY), 1350)
   assert.equal(
@@ -846,7 +901,11 @@ test('ambiguous S/Z marks show grammatical examples offline and restore by word'
   const normal = await appearance(ordinary)
   assert.deepEqual([normal.ink, normal.fill, normal.line], ['rgb(8, 44, 85)', 'rgb(168, 217, 255)', 'none'])
   assert.notEqual(normal.radius, '0px')
-  assert.deepEqual(await appearance(letter), { ...normal, line: 'underline', style: 'solid' })
+  assert.equal(normal.font, 'Georgia')
+  assert.equal(normal.weight, '400')
+  assert.equal((await appearance(page.locator('b span span span'))).weight, '700')
+  const ambiguous = { ...normal, line: 'underline', style: 'solid' }
+  assert.deepEqual(await appearance(letter), ambiguous)
   const word = page.locator('em > span > span')
   assert.equal(await word.evaluate(el => getComputedStyle(el).textDecorationLine), 'none')
   await letter.hover()
@@ -855,7 +914,7 @@ test('ambiguous S/Z marks show grammatical examples offline and restore by word'
     await card.getByText(text, {exact:true}).waitFor()
   }
   assert.equal(await word.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(220, 238, 255)')
-  assert.deepEqual(await appearance(letter), { ...normal, line: 'underline', style: 'solid' })
+  assert.deepEqual(await appearance(letter), ambiguous)
   if (process.env.FOCUS_PREVIEW)
     await page.screenshot({path:process.env.FOCUS_PREVIEW,clip:{x:30,y:45,width:480,height:310}})
   await page.locator('b').hover()
@@ -872,8 +931,8 @@ test('ambiguous S/Z marks show grammatical examples offline and restore by word'
   assert.equal(await letter.count(),0)
   assert.deepEqual(await word.evaluate(el => {
     const css = getComputedStyle(el)
-    return [css.textDecorationStyle, css.textDecorationThickness]
-  }), ['dotted', '1px'])
+    return [css.fontFamily, css.textDecorationStyle, css.textDecorationThickness]
+  }), ['Georgia', 'dotted', '1px'])
   await page.locator('em').hover()
   await card.getByText('use a tool').waitFor()
   await popup.locator('#remove').click()
@@ -904,6 +963,134 @@ async function offlineFocusFixture(t, body) {
   await page.bringToFront()
   return { page, popup }
 }
+
+test('page actions reach an article written into a same-origin frame offline', async t => {
+  const { page, popup } = await offlineFocusFixture(t, `
+    <iframe id="story" sandbox="allow-same-origin allow-scripts allow-forms"
+      style="width:520px;height:320px"></iframe>
+    <script>
+      const doc = document.querySelector('#story').contentDocument
+      doc.open()
+      doc.write('<!doctype html><body-text style="display:block;margin-top:600px">The <a href="#music">design</a> of music.</body-text><div style="height:600px"></div>')
+      doc.close()
+    </script>
+    <iframe hidden srcdoc="<p>design</p>"></iframe>
+    <iframe aria-hidden="true" srcdoc="<p>design</p>"></iframe>
+    <iframe sandbox srcdoc="<p>design</p>"></iframe>`)
+  const story = page.frameLocator('#story')
+  const body = story.locator('body')
+  const original = await body.innerHTML()
+  await body.evaluate(() => {
+    window.link = document.querySelector('a')
+    window.spelling = link.firstChild
+    scrollTo(0, 490)
+  })
+  const open = () => popup.getByRole('button', { name: 'Sound Focus' }).click()
+  const apply = async () => {
+    await popup.getByRole('button', { name: 'Apply' }).click()
+    await popup.getByText('IPA applied to this page.').waitFor()
+  }
+  await open()
+  await popup.getByLabel('Full IPA').uncheck()
+  await popup.getByLabel('S and Z', { exact: true }).check()
+  await popup.getByLabel('Exceptions only for S and Z').check()
+  await apply()
+  const article = story.locator('body-text')
+  assert.equal(await article.innerText(), 'The dezign of muzic.')
+  assert.equal(await body.evaluate(() => scrollY), 490)
+  for (const selector of ['iframe[hidden]', 'iframe[aria-hidden]', 'iframe[sandbox=""]'])
+    assert.equal(await page.frameLocator(selector).locator('p').innerHTML(), 'design')
+  const mark = article.getByText('z', { exact: true }).last()
+  await mark.hover()
+  await story.getByRole('button', { name: 'Hear passage' }).waitFor()
+  await mark.evaluate(el => getSelection().selectAllChildren(el))
+  await story.getByRole('button', { name: 'Add Full IPA' }).click()
+  await article.getByText('ˈmjuːzɪk', { exact: true }).waitFor()
+  assert.equal(await article.innerText(), 'The dezign of ˈmjuːzɪk.')
+  await open()
+  await popup.getByLabel('Full IPA').check()
+  await apply()
+  assert.equal(await article.innerText(), 'ðə dɪˈzaɪn ʌv ˈmjuːzɪk.')
+  await popup.locator('#remove').click()
+  await popup.getByText('Original text restored.').waitFor()
+  assert.equal(await body.innerHTML(), original)
+  assert.ok(await body.evaluate(() =>
+    document.querySelector('a') === window.link && link.firstChild === window.spelling))
+
+  await popup.locator('#add').click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  await page.locator('#story').evaluate(el => el.remove())
+  await popup.locator('#remove').click()
+  await popup.getByText('No IPA to remove.').waitFor()
+})
+
+test('a frame added later accepts selections without changing the outer page', async t => {
+  const { page, popup } = await offlineFocusFixture(t, '<p>design</p>')
+  await popup.locator('#add').click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  await page.evaluate(() => {
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    const doc = frame.contentDocument
+    doc.open()
+    doc.write('<!doctype html><p>design</p>')
+    doc.close()
+  })
+  const story = page.frameLocator('iframe')
+  const select = async () => {
+    await story.locator('p').evaluate(el => {
+      window.focus()
+      getSelection().selectAllChildren(el)
+    })
+  }
+  assert.equal(await story.locator('p').innerHTML(), 'design')
+  await select()
+  await story.getByRole('button', { name: 'Add Full IPA' }).click()
+  await story.getByText('dɪˈzaɪn', { exact: true }).waitFor()
+  await select()
+  await popup.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({active:true, currentWindow:true})
+    await chrome.tabs.sendMessage(tab.id, 'toggle-frame', {frameId:0})
+  })
+  assert.equal(await story.locator('p').innerHTML(), 'design')
+  assert.equal(await page.locator('p').innerText(), 'dɪˈzaɪn')
+  await popup.locator('#remove').click()
+  await popup.getByText('Original text restored.').waitFor()
+  assert.equal(await page.locator('p').innerHTML(), 'design')
+})
+
+test('the hover card stays open from the word to either audio button', async t => {
+  const { page, popup } = await offlineFocusFixture(t,
+    '<p style="position:fixed;top:0">The design works.</p><p style="margin-top:400px">They built a new system.</p>')
+  await popup.locator('#add').click()
+  await popup.getByText('IPA applied to this page.').waitFor()
+  const card = page.locator('[popover]')
+  for (const [ipa, spelling, above, button] of [
+    ['dɪˈzaɪn', 'design', false, 'Hear passage'],
+    ['ˈsɪstəm', 'system', true, 'Hear word'],
+  ]) {
+    const word = page.locator('p').getByText(ipa, { exact: true })
+    await word.hover()
+    const r = await word.boundingBox()
+    const box = await card.locator('div').first().boundingBox()
+    const edge = above ? r.y : r.y + r.height
+    const gap = above ? edge - (box.y + box.height) : box.y - edge
+    assert.ok(gap >= 0 && gap <= 3, `Unexpected hover gap of ${gap}px`)
+
+    // Pause between the highlight and the visible card past the dismissal delay.
+    await page.mouse.move(r.x + r.width / 2, edge + (above ? -1 : 1))
+    await page.waitForTimeout(450)
+    assert.ok(await card.isVisible())
+    await card.getByRole('button', { name: button }).hover()
+    assert.equal(await card.locator('strong').innerText(), spelling)
+  }
+
+  // The diagonal path from "a" to Hear word clips the edge of "built".
+  await page.locator('p').getByText('ə', { exact: true }).hover()
+  const hear = await card.getByRole('button', { name: 'Hear word' }).boundingBox()
+  await page.mouse.move(hear.x + hear.width / 2, hear.y + hear.height / 2, { steps: 16 })
+  assert.equal(await card.locator('strong').innerText(), 'a')
+})
 
 test('U sounds shares both pairs and partial choices between menus offline', async t => {
   const { page, popup } = await offlineFocusFixture(t,
@@ -1009,7 +1196,10 @@ test('reviewed weak forms retain dotted underlines and every reading offline', a
   for (const tag of ['i', 'em', 'b', 'u']) {
     await dotted(tag)
     const mark = page.locator(tag + ' span span span')
-    assert.equal(await mark.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(168, 217, 255)')
+    assert.deepEqual(await mark.evaluate(el => {
+      const css = getComputedStyle(el)
+      return [css.backgroundColor, css.fontWeight]
+    }), ['rgb(168, 217, 255)', tag === 'b' ? '700' : '400'])
   }
   const to = ['Weak', '/tə/', 'go to the pool', 'Strong', '/tuː/', 'Also listed /tɪ/']
   await hover('em', to)

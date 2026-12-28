@@ -40,13 +40,13 @@ chrome.tabs.onUpdated.addListener((_, change, tab) => {
 chrome.runtime.onStartup.addListener(refresh)
 
 const busy = new Set<number>()
-async function toggle(tab?: chrome.tabs.Tab) {
+async function toggle(tab?: chrome.tabs.Tab, inFrame = false) {
   const target = tab?.id
   if (!target || busy.has(target)) return
   busy.add(target)
   try {
     await activate(target)
-    await ask(target, 'toggle')
+    await ask(target, inFrame ? 'toggle-frame' : 'toggle')
   } catch (error) {
     console.warn('Cannot run Phonetik on this page', error)
   } finally {
@@ -55,7 +55,7 @@ async function toggle(tab?: chrome.tabs.Tab) {
   }
 }
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === id && !info.frameId) void toggle(tab)
+  if (info.menuItemId === id) void toggle(tab, !!info.frameId)
 })
 chrome.commands.onCommand.addListener((name, tab) => {
   if (name === 'toggle-ipa') void toggle(tab)

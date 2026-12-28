@@ -8,6 +8,7 @@
 - [x] Local 1.1.3 covers [613 two-reading spellings](research/ambiguity/README.md#reviewing-the-613-pairs) across all sounds. Added 187 practice readings, 16 contextual cards and 410 sound comparisons. Verified 6,396 spellings with orange cues, all 31 tests on both 31M and 40M, and an unchanged lexicon.
 - [x] Local 1.1.4 screens for optional /j/ before /uː/. Six reviewed pairs including *new* now use blue /uː/ with both readings on hover. Verified exactly six affected spellings, 6,390 with orange cues, the unchanged lexicon and all 31 tests on both 31M and 40M.
 - [x] Local 1.1.5 uses the same blue for every sound and adds a solid underline where the reading varies. Checked light and dark backgrounds, hover, dotted alternatives, Full IPA and restoration. All 31 tests passed on both voice models. The same 6,390 spellings retain ambiguity cues.
+- [x] Local 1.1.6 shows IPA for S/Z exceptions. Sound Focus and Full IPA inherit the page’s font and weight. Verified the original phonetic output across all 20,481 matching entries and checked Chrome’s fallback for missing IPA characters on a Georgia page. All 32 tests passed on both voice models.
 - [ ] Classify 1,175 unreviewed spellings, starting with the 34 grammar and eight meaning leads.
 - [ ] Work through the nine partial, 237 draft and 65 remaining held entries as evidence arrives. Keep their original study labels intact.
 
@@ -19,6 +20,8 @@
 - [x] Reproducible offline IPA index, 126,046 dictionary keys, attribution and pronunciation tests.
 - [x] Hover details, variants, unknown markers, partial selections and multi-paragraph restoration.
 - [x] Highlight the word associated with the hover card. Chrome tests verify moving between words, using audio controls and clearing the highlight on dismissal.
+- [x] Keep the hover card 2 px from the word. Verified pauses above and below the line and diagonal movement to the audio controls in Chromium. All 32 tests passed on both 31M and 40M.
+- [x] **Hear passage** reads the hovered word’s paragraph. Verified the text sent to offline speech for single-word and multi-paragraph conversions, page Sound Focus and Full IPA expansion. All 32 tests passed on both 31M and 40M.
 - [x] Click a converted word for offline pronunciation. Verified direct playback, modified clicks and link navigation in Chrome for Testing.
 - [x] Automated Chrome checks, timing measurements and installation guide in README.md.
 - [x] Phonon 31M streaming playback with Easton replaces system speech. Verified generation, interruption, restore, and idle restart offline in Chrome for Testing.
@@ -40,6 +43,7 @@
 - [x] Local 1.0.3 distinguishes regular and ambiguous marks by brightness, shape and underline. Verified in Chrome with grayscale emulation. All 19 tests passed on the 40M build.
 - [x] Local 1.1.1 adds U sounds with independent Cut / Cute and Pull / Pool pairs. Verified both menus, saved choices, hover and restoration offline. The scan now finds ambiguity cues for 6,590 spellings with the same dictionary. All 26 tests passed on both 31M and 40M.
 - [x] Local 1.1.2 defaults to 14 reviewed weak forms and keeps dotted underlines with all readings on hover. Added *to*, *the* and *for* for 282 cards total. Verified 6,576 spellings with orange cues and an unchanged lexicon. All 29 tests passed on both 31M and 40M.
+- [x] Local 1.1.6 reads visible same-origin frames without extra permissions. Verified Sound Focus, hover, selection expansion, Full IPA and exact restoration on an embedded article. All 34 tests passed on both voice models.
 - [ ] Hands-on check of native right-click and keyboard activation in the intended Chrome profile.
 
 ## Verification
@@ -65,3 +69,4 @@ See [IDEAS.md](IDEAS.md) for deferred Phonon features, pronunciation discoveries
 - [x] Tested v1.0.0 with on-demand site access. All 13 tests passed against the extracted GitHub ZIP with Phonon 40M (CC BY-NC 4.0). The Web Store package uses 31M.
 
 - [x] Verified 1.1.5 on both voice models. All 31 tests passed per build. An unpacked Chromium upgrade from 1.0.0 retained voice, speed, Sound Focus and a test site grant.
+- [x] Verified 1.1.6 from extracted 31M and 40M ZIPs with all 34 tests passing on each. A Chromium upgrade from 1.1.5 retained voice, speed, Sound Focus and a test site grant.

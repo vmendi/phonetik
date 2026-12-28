@@ -7,13 +7,13 @@ import {
   selectionMenu,
   selectedText,
   selectionKinds,
-  english,
+  paragraphText,
 } from './selection'
 import { playback } from './speech'
 import { words, type Index } from './words'
 
 let index: Index | undefined
-// A toolbar conversion belongs to this document, independent of saved filters.
+// The top page and its readable frames share the current toolbar conversion.
 let pageApplied = false
 // Reuse one wrapper for each original text node, even across disjoint additions.
 const wrappers = new Map<HTMLElement, Text>()
@@ -68,6 +68,8 @@ function describeReadings(box: HTMLElement, original: string, variants: string[]
 
 function tooltip() {
   const audio = playback()
+  const gap = 2
+  const margin = 6
   let timer: number | undefined
   const keep = () => window.clearTimeout(timer)
   const leave = () => {
@@ -77,11 +79,11 @@ function tooltip() {
   const host = document.createElement('div')
   host.popover = 'manual'
   host.style.cssText =
-    'all:initial!important;position:fixed!important;inset:auto!important;pointer-events:auto!important'
+    'all:initial!important;position:fixed!important;inset:auto!important;pointer-events:auto!important;width:max-content!important'
   const root = host.attachShadow({ mode: 'open' })
   const box = document.createElement('div')
   box.style.cssText =
-    'background:#142c34;color:#a8d9ff;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;max-width:min(310px,80vw);max-height:calc(100vh - 36px);overflow:auto;overflow-wrap:anywhere;text-align:left'
+    'background:#142c34;color:#a8d9ff;border:1px solid #30505b;border-radius:10px;padding:10px 14px;box-shadow:0 5px 18px #00152233;font:17px/1.45 Arial,sans-serif;box-sizing:border-box;max-width:min(340px,calc(80vw + 30px));overflow:auto;overflow-wrap:anywhere;text-align:left'
   root.append(box)
   let activeWord: HTMLElement | undefined
   function highlight(word?: HTMLElement) {
@@ -102,40 +104,62 @@ function tooltip() {
   }
   host.onpointerenter = keep
   host.onpointerleave = leave
-  function show(
-    word: HTMLElement,
-    original: string,
-    variants: string[],
-    passage: string,
-  ) {
+  function enter(word: HTMLElement, pointer?: PointerEvent) {
     keep()
+    if (activeWord === word) return
+    if (activeWord && pointer) {
+      // A diagonal move to a button can briefly cross a neighboring word.
+      // Only defer a switch near the card, leaving the line's center responsive.
+      const card = host.getBoundingClientRect()
+      const distance = Math.max(card.top - pointer.clientY, pointer.clientY - card.bottom)
+      if (
+        pointer.clientX >= card.left && pointer.clientX <= card.right &&
+        distance < activeWord.getBoundingClientRect().height * 0.4
+      ) {
+        timer = window.setTimeout(() => show(word), 150)
+        return
+      }
+    }
+    show(word)
+  }
+  function show(word: HTMLElement) {
+    const document = word.ownerDocument
+    if (!word.isConnected || !document.defaultView) return
+    const { innerHeight, innerWidth } = document.defaultView
+    const { original, variants } = annotations.get(word)!
     const title = document.createElement('strong')
     title.style.cssText =
       'display:block;color:white;font:600 14px/1.6 system-ui'
     title.textContent = original
     box.replaceChildren(title)
     describeReadings(box, original, variants)
-    if (variants.length) audio.warm()
-    if (variants.length) audio.controls(box, original, passage)
+    if (variants.length) {
+      audio.warm()
+      audio.controls(box, original, paragraphText(word))
+    }
+    box.style.maxHeight = ''
     document.documentElement.append(host)
     host.showPopover()
     highlight(word)
     const r = word.getBoundingClientRect()
-    const x = r.left + (r.width - host.offsetWidth) / 2
-    const y = r.top - host.offsetHeight - 8
+    const width = host.offsetWidth
+    const x = r.left + (r.width - width) / 2
+    const below = innerHeight - r.bottom
+    const above = r.top >= box.offsetHeight + gap + margin || r.top > below
+    box.style.maxHeight = Math.max(0, (above ? r.top : below) - gap - margin) + 'px'
+    // The transparent padding keeps the pointer over the popover all the way
+    // to the word. Anchor that edge even when the playback controls resize.
+    host.style.setProperty('padding', above ? `0 0 ${gap}px` : `${gap}px 0 0`, 'important')
+    host.style.setProperty('bottom', above ? `calc(100% - ${r.top}px)` : 'auto', 'important')
+    host.style.setProperty('top', above ? 'auto' : r.bottom + 'px', 'important')
     host.style.setProperty(
       'left',
-      Math.max(6, Math.min(innerWidth - host.offsetWidth - 6, x)) + 'px',
-      'important',
-    )
-    host.style.setProperty(
-      'top',
-      (y < 6 ? Math.min(r.bottom + 8, innerHeight - host.offsetHeight - 6) : y) + 'px',
+      Math.max(margin, Math.min(innerWidth - width - margin, x)) + 'px',
       'important',
     )
   }
   return {
-    show,
+    enter,
     hide,
     leave,
     hearWord: audio.hearWord,
@@ -145,15 +169,6 @@ function tooltip() {
   }
 }
 
-function fullIPA(span: HTMLElement, ipa: string) {
-  span.textContent = ipa
-  span.style.setProperty(
-    'font-family',
-    'Arial,Helvetica,sans-serif',
-    'important',
-  )
-}
-
 function underlineAlternatives(span: HTMLElement) {
   span.style.setProperty('text-decoration', 'underline dotted 1px', 'important')
   span.style.setProperty('text-underline-offset', '0.17em', 'important')
@@ -161,8 +176,8 @@ function underlineAlternatives(span: HTMLElement) {
 
 function convert(index: Index, mask: number, range: Range, wholePage = false) {
   const root = range.commonAncestorContainer
-  if (!document.body.contains(root)) return
-  const selectionText = wholePage ? undefined : english(range)
+  const document = root.ownerDocument
+  if (!document?.body?.contains(root)) return
   const changes: { node: Text; replacement: Node }[] = []
   const upgrades = new Set<HTMLElement>()
   for (const { node: n, parent, start, end } of selectedText(range)) {
@@ -184,7 +199,6 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
       )
     )
       continue
-    const passage = selectionText ?? n.data.trim()
     const tokens = words(n.data, start, end, index)
     if (!tokens.length) continue
     const wrapper = document.createDocumentFragment()
@@ -195,8 +209,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
       span.style.cssText =
         'all:unset!important;display:inline!important;text-transform:none!important'
       if (mask === ALL) {
-        if (variants.length) fullIPA(span, inlineReadings(original, variants)[0])
-        else span.textContent = original
+        span.textContent = inlineReadings(original, variants)[0] ?? original
       } else {
         if (!variants.length) continue
         const parts = focusParts(original, variants[0], mask, index)
@@ -208,7 +221,7 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
           }
           const mark = document.createElement('span')
           mark.style.cssText =
-            'all:unset!important;display:inline!important;background:#a8d9ff!important;color:#082c55!important;border-radius:.22em!important;font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important'
+            'all:unset!important;display:inline!important;background:#a8d9ff!important;color:#082c55!important;border-radius:.22em!important'
           if (part.ambiguous) {
             hasAmbiguity = true
             mark.style.setProperty('text-decoration', 'underline solid currentColor .1em', 'important')
@@ -225,7 +238,6 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
         rendered: span.textContent!,
         variants,
         focused: mask !== ALL,
-        passage,
       }
       annotations.set(span, annotation)
       if (variants.length > 1 && !hasAmbiguity) underlineAlternatives(span)
@@ -247,15 +259,16 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
             event.ctrlKey ||
             event.metaKey ||
             event.shiftKey ||
-            !getSelection()?.isCollapsed
+            !document.getSelection()?.isCollapsed
           )
             return
+          tip?.enter(span)
           tip?.hearWord(original)
         }
       }
       span.onpointerenter = (event) => {
-        if (!event.buttons && getSelection()?.isCollapsed)
-          tip?.show(span, original, variants, annotation.passage)
+        if (!event.buttons && document.getSelection()?.isCollapsed)
+          tip?.enter(span, event)
       }
       span.onpointerleave = () => tip?.leave()
       wrapper.append(n.data.slice(pos, offset), span)
@@ -274,20 +287,16 @@ function convert(index: Index, mask: number, range: Range, wholePage = false) {
     }
   }
   if (!changes.length && !upgrades.size) return
-  if (!tip) {
-    tip = tooltip()
-    document.addEventListener('scroll', tip.hide, true)
-  }
+  tip ??= tooltip()
   tip.warm()
-  getSelection()?.removeAllRanges()
+  document.getSelection()?.removeAllRanges()
   // Apply once per word, after walking the live range. A highlighted word
   // can have several nested marks and no longer has its English spelling.
   for (const span of upgrades) {
     const word = annotations.get(span)!
     word.rendered = inlineReadings(word.original, word.variants)[0]
     word.focused = false
-    word.passage = selectionText ?? word.passage
-    fullIPA(span, word.rendered)
+    span.textContent = word.rendered
     if (word.variants.length > 1) underlineAlternatives(span)
   }
   for (const { node, replacement } of changes) node.replaceWith(replacement)
@@ -300,12 +309,13 @@ function restore(range?: Range) {
   tip?.hide()
   tip?.stop()
   for (const [wrapper, node] of wrappers) {
-    if (!wrapper.isConnected) {
+    const view = wrapper.ownerDocument.defaultView
+    if (!wrapper.isConnected || !view) {
       wrappers.delete(wrapper)
       continue
     }
     for (const child of Array.from(wrapper.children)) {
-      if (!(child instanceof HTMLElement) || (targets && !targets.has(child)))
+      if (!(child instanceof view.HTMLElement) || (targets && !targets.has(child)))
         continue
       const word = annotations.get(child)
       if (!word) continue
@@ -314,7 +324,7 @@ function restore(range?: Range) {
     }
     if (
       Array.from(wrapper.children).some(
-        (el) => el instanceof HTMLElement && annotations.has(el),
+        (el) => el instanceof view.HTMLElement && annotations.has(el),
       )
     )
       continue
@@ -323,37 +333,68 @@ function restore(range?: Range) {
       wrapper.replaceWith(node)
     else wrapper.replaceWith(...wrapper.childNodes)
   }
-  getSelection()?.removeAllRanges()
-  if (!wrappers.size) pageApplied = false
-  if (!wrappers.size && tip) {
-    document.removeEventListener('scroll', tip.hide, true)
-    tip.dispose()
-    tip = undefined
+  range?.commonAncestorContainer.ownerDocument?.getSelection()?.removeAllRanges()
+  resetIfEmpty()
+}
+
+function resetIfEmpty() {
+  if (wrappers.size) return
+  pageApplied = false
+  tip?.hide()
+  tip?.dispose()
+  tip = undefined
+}
+
+// A reading site may put the entire article in an iframe. contentDocument
+// only exposes documents the containing page can already access.
+function frameDocument(frame: HTMLIFrameElement) {
+  const doc = frame.contentDocument
+  if (
+    !doc?.defaultView || !doc.body || frame.isContentEditable ||
+    frame.closest('[hidden],[inert],[aria-hidden="true"],[role="button"],[role="textbox"]') ||
+    !frame.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ||
+    !frame.clientWidth || !frame.clientHeight
+  ) return null
+  return doc
+}
+
+function* pageDocuments(doc: Document): Generator<Document> {
+  yield doc
+  for (const frame of doc.querySelectorAll('iframe')) {
+    const child = frameDocument(frame)
+    if (child) yield* pageDocuments(child)
   }
 }
 
-function shouldRestore() {
-  if (!wrappers.size) return false
-  const sel = getSelection()
+function focusedDocument() {
+  let doc: Document | null = document
+  while (doc?.defaultView && doc.activeElement instanceof doc.defaultView.HTMLIFrameElement)
+    doc = frameDocument(doc.activeElement)
+  return doc
+}
+
+function shouldRestore(doc = focusedDocument()) {
+  if (!doc || !wrappers.size) return false
+  const sel = doc.getSelection()
   return (
     !sel?.rangeCount || sel.isCollapsed || selectionKinds(sel.getRangeAt(0)).ipa
   )
 }
 
 let busy = false
-async function toggle(action?: 'add' | 'remove', mask?: number) {
+async function toggle(doc: Document, action?: 'add' | 'remove', mask?: number) {
   if (busy) return
   busy = true
   try {
-    menu.dismiss()
-    const selection = getSelection()
+    watch(doc).dismiss()
+    const selection = doc.getSelection()
     const range =
       selection?.rangeCount && !selection.isCollapsed
         ? selection.getRangeAt(0)
         : undefined
     // A stale popup must never turn a selection-only removal into restore-all.
     if (action && !range) return
-    if (action === 'remove' || (!action && shouldRestore())) {
+    if (action === 'remove' || (!action && shouldRestore(doc))) {
       restore(range)
     } else if (range && selection) {
       mask ??= pageApplied ? ALL : await savedFocus()
@@ -369,27 +410,56 @@ async function toggle(action?: 'add' | 'remove', mask?: number) {
 function refreshMenu() {
   if (chrome.runtime.id) void chrome.runtime.sendMessage('passage-changed')
 }
-let menu: ReturnType<typeof selectionMenu>
+const menus = new WeakMap<Node, ReturnType<typeof selectionMenu>>()
 const state = globalThis as typeof globalThis & { phonetikReady?: boolean }
 if (!state.phonetikReady) {
   state.phonetikReady = true
   install()
 }
 
-function install() {
-  menu = selectionMenu(
+function watch(doc: Document) {
+  // document.open() can reuse a blank frame's Document while replacing its
+  // root and clearing its event listeners. Attach again to the new article.
+  const key = doc === document ? doc : doc.documentElement
+  const current = menus.get(key)
+  if (current) return current
+  const menu = selectionMenu(
+    doc,
     () => pageApplied,
     () => tip?.hide(),
     async (action, mask) => {
-      await toggle(action, mask)
+      await toggle(doc, action, mask)
       refreshMenu()
     },
   )
+  menus.set(key, menu)
+  if (doc !== document) {
+    // The top page can outlive the article. Release its saved text nodes
+    // when the frame navigates or is removed.
+    doc.defaultView!.addEventListener('pagehide', event => {
+      if (event.persisted) return
+      menu.dismiss()
+      for (const wrapper of wrappers.keys())
+        if (wrapper.ownerDocument === doc) wrappers.delete(wrapper)
+      resetIfEmpty()
+    })
+  }
   let menuTimer = 0
-  document.addEventListener('selectionchange', () => {
+  doc.addEventListener('selectionchange', () => {
     clearTimeout(menuTimer)
     if (wrappers.size) menuTimer = window.setTimeout(refreshMenu, 80)
   })
+  // An embedded reader can finish loading after toolbar activation.
+  doc.addEventListener('load', event => {
+    if (!doc.defaultView || !(event.target instanceof doc.defaultView.HTMLIFrameElement)) return
+    const child = frameDocument(event.target)
+    if (child) for (const nested of pageDocuments(child)) watch(nested)
+  }, true)
+  return menu
+}
+
+function install() {
+  for (const doc of pageDocuments(document)) watch(doc)
   chrome.runtime.onMessage.addListener((command, _, reply) => {
     if (command?.action === 'page-add' || command?.action === 'page-remove') {
       changePage(command.action === 'page-add', command.mask).then(reply, () =>
@@ -398,39 +468,59 @@ function install() {
       return true
     }
     if (command === 'status') reply(shouldRestore())
-    if (command !== 'toggle') return
-    toggle().finally(() => reply(shouldRestore()))
+    if (command !== 'toggle' && command !== 'toggle-frame') return
+    const doc = focusedDocument()
+    if (!doc || (command === 'toggle-frame' && doc === document)) {
+      reply(false)
+      return
+    }
+    toggle(doc).finally(() => reply(shouldRestore()))
     return true
   })
 }
 
-// Keep the visible block in place even if earlier paragraphs wrap differently.
+// Keep the visible block in each viewport in place across both restoration
+// and conversion, even if earlier paragraphs wrap differently.
+function rememberPosition(doc: Document) {
+  const view = doc.defaultView!
+  const { scrollX, scrollY, innerWidth, innerHeight } = view
+  const anchor = doc
+    .elementFromPoint(innerWidth / 2, innerHeight / 3)
+    ?.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote,article,section,div')
+  const top = anchor?.getBoundingClientRect().top ?? 0
+  return () => {
+    if (!doc.defaultView) return
+    const target =
+      scrollY && anchor?.isConnected
+        ? view.scrollY + (anchor.getBoundingClientRect().top - top)
+        : scrollY
+    view.scrollTo({ left: scrollX, top: target, behavior: 'instant' })
+  }
+}
+
 async function changePage(add: boolean, mask: number) {
   if (busy || !document.body) return 'Page is busy. Try again.'
   busy = true
   try {
-    menu.dismiss()
     if (add)
       index ??= JSON.parse(await chrome.runtime.sendMessage('dictionary'))
-    const x = scrollX,
-      y = scrollY
-    const anchor = document
-      .elementFromPoint(innerWidth / 2, innerHeight / 3)
-      ?.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote,article,section,div')
-    const top = anchor?.getBoundingClientRect().top ?? 0
+    const docs = Array.from(pageDocuments(document))
+    const positions = docs.map(rememberPosition)
+    for (const doc of docs) {
+      watch(doc).dismiss()
+      doc.getSelection()?.removeAllRanges()
+    }
     const hadWords = wrappers.size > 0
     restore()
     if (add && index) {
-      const range = document.createRange()
-      range.selectNodeContents(document.body)
-      convert(index, mask, range, true)
+      for (const doc of docs) {
+        const range = doc.createRange()
+        range.selectNodeContents(doc.body)
+        convert(index, mask, range, true)
+      }
       pageApplied = wrappers.size > 0
     }
-    const target =
-      y && anchor?.isConnected
-        ? scrollY + (anchor.getBoundingClientRect().top - top)
-        : y
-    scrollTo({ left: x, top: target, behavior: 'instant' })
+    for (const reposition of positions) reposition()
     refreshMenu()
     if (add)
       return wrappers.size

@@ -12,18 +12,23 @@ export const annotations = new WeakMap<
     rendered: string
     variants: string[]
     focused: boolean
-    passage: string
   }
 >()
 
 export function* selectedText(range: Range) {
   const root = range.commonAncestorContainer
+  // Each frame has its own DOM constructors, even on the same origin.
+  const document = root.ownerDocument
+  if (!document?.defaultView) return
+  const { Text, HTMLBRElement, HTMLElement } = document.defaultView
+  let lineBreak = false
   const walker = document.createTreeWalker(
     root,
     NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
     {
       acceptNode(node) {
         if (!range.intersectsNode(node)) return NodeFilter.FILTER_REJECT
+        if (node instanceof HTMLBRElement) lineBreak = true
         return node instanceof Text
           ? NodeFilter.FILTER_ACCEPT
           : NodeFilter.FILTER_SKIP
@@ -48,17 +53,21 @@ export function* selectedText(range: Range) {
       continue
     const start = range.startContainer === n ? range.startOffset : 0
     const end = range.endContainer === n ? range.endOffset : n.length
-    if (end > start)
-      yield { node: n, parent: owner.get(parent) ?? parent, start, end }
+    if (end > start) {
+      yield { node: n, parent: owner.get(parent) ?? parent, start, end, lineBreak }
+      lineBreak = false
+    }
   }
 }
 
 // Read original English even when a range crosses IPA and plain text.
-export function english(range: Range) {
+function english(range: Range, scope: 'selection' | 'paragraph' = 'selection') {
   const parts: string[] = []
   const seen = new Set<HTMLElement>()
   let block: Element | null = null
-  for (const { node: n, parent: el, start, end } of selectedText(range)) {
+  for (const { node: n, parent: el, start, end, lineBreak } of selectedText(range)) {
+    if (scope === 'paragraph' && el.closest('[inert],[aria-hidden="true"],[role="button"]'))
+      continue
     const annotation = annotations.get(el)
     if (annotation) {
       if (seen.has(el)) continue
@@ -68,12 +77,44 @@ export function english(range: Range) {
     const parent = el.closest(
       'p,div,li,td,h1,h2,h3,h4,h5,h6,article,section,blockquote',
     )
-    if (parent !== block || n.previousSibling instanceof HTMLBRElement)
-      parts.push(' ')
+    if (parent !== block || lineBreak) parts.push(' ')
     block = parent
     parts.push(annotation?.original ?? text)
   }
   return parts.join('').replace(/\s+/g, ' ').trim()
+}
+
+function isInline(node: Node) {
+  const view = node.ownerDocument?.defaultView
+  if (!view || !(node instanceof view.Element)) return true
+  const { display } = view.getComputedStyle(node)
+  return display.startsWith('inline') || display === 'contents' || display === 'none'
+}
+
+export function paragraphText(word: HTMLElement) {
+  const document = word.ownerDocument
+  const range = document.createRange()
+  const paragraph = word.closest('p,[role="paragraph"]')
+  if (paragraph) {
+    range.selectNodeContents(paragraph)
+  } else {
+    // Stop at neighboring blocks, even when the text is directly in an
+    // article or list item that also contains other paragraphs.
+    let first: Node = word
+    while (
+      first.parentElement &&
+      first.parentElement !== document.body &&
+      isInline(first.parentElement)
+    )
+      first = first.parentElement
+    let last = first
+    while (first.previousSibling && isInline(first.previousSibling))
+      first = first.previousSibling
+    while (last.nextSibling && isInline(last.nextSibling)) last = last.nextSibling
+    range.setStartBefore(first)
+    range.setEndAfter(last)
+  }
+  return english(range, 'paragraph')
 }
 
 export function selectionKinds(range: Range) {
@@ -93,10 +134,13 @@ export function selectionKinds(range: Range) {
 }
 
 export function selectionMenu(
+  document: Document,
   pageActive: () => boolean,
   hideHover: () => void,
   change: (action: 'add' | 'remove', mask?: number) => Promise<void>,
 ) {
+  const window = document.defaultView!
+  const { Element, HTMLElement } = window
   const host = document.createElement('div')
   host.popover = 'manual'
   host.style.cssText =
@@ -171,13 +215,13 @@ export function selectionMenu(
   let dragging = false
   function dismiss() {
     revision++
-    clearTimeout(timer)
+    window.clearTimeout(timer)
     focus.close()
     host.remove()
     if (playing) audio.stop()
   }
   function show() {
-    const sel = getSelection()
+    const sel = document.getSelection()
     if (
       !chrome.runtime.id ||
       !sel?.rangeCount ||
@@ -201,6 +245,7 @@ export function selectionMenu(
         return
     }
     const rect = range.getBoundingClientRect()
+    const { innerHeight, innerWidth } = window
     if (!rect.height || rect.bottom < 0 || rect.top > innerHeight) return
     hideHover()
     const { plain, ipa, focused } = selectionKinds(range)
@@ -239,9 +284,9 @@ export function selectionMenu(
     )
   }
   function queue() {
-    clearTimeout(timer)
+    window.clearTimeout(timer)
     const current = ++revision
-    if (!dragging && getSelection()?.isCollapsed === false)
+    if (!dragging && document.getSelection()?.isCollapsed === false)
       timer = window.setTimeout(async () => {
         if (!chrome.runtime.id) return
         const mask = pageActive() ? ALL : await savedFocus()
@@ -260,7 +305,7 @@ export function selectionMenu(
   listen.onclick = (e) => {
     if (!e.isTrusted) return
     if (playing) return audio.stop()
-    const selection = getSelection()
+    const selection = document.getSelection()
     if (!selection?.rangeCount) return
     const text = english(selection.getRangeAt(0))
     if (text) void audio.play(text, 'selection')
@@ -304,6 +349,7 @@ export function selectionMenu(
   document.addEventListener(
     'scroll',
     () => {
+      hideHover()
       if (host.isConnected) queue()
     },
     true,
